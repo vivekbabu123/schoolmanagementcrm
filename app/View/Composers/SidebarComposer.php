@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\View\Composers;
 
 use App\Enums\Role;
+use App\Models\AcademicSession;
 use App\Models\LeaveApplication;
 use App\Models\ParentTask;
 use App\Models\User;
@@ -18,9 +19,45 @@ class SidebarComposer
         $user = Auth::user();
 
         $view->with([
-            'sidebarPendingLeaves' => $this->pendingLeavesCount($user),
-            'sidebarPendingTasks'  => $this->pendingTasksCount($user),
+            'sidebarPendingLeaves'   => $this->pendingLeavesCount($user),
+            'sidebarPendingTasks'    => $this->pendingTasksCount($user),
+            'sidebarCurrentSession'  => $this->currentSession($user),
+            'sidebarViewingSession'  => $this->viewingSession($user),
+            'sidebarAllSessions'     => $this->allSessions($user),
         ]);
+    }
+
+    // Only Admin manages/browses academic sessions for now.
+    private function currentSession(?User $user)
+    {
+        if (! $user || $user->role !== Role::Admin || ! $user->institute_id) {
+            return null;
+        }
+
+        return AcademicSession::currentFor($user->institute_id);
+    }
+
+    private function viewingSession(?User $user)
+    {
+        if (! $user || $user->role !== Role::Admin || ! $user->institute_id) {
+            return null;
+        }
+
+        $viewingId = session('viewing_academic_session_id');
+        if (! $viewingId) {
+            return null;
+        }
+
+        return AcademicSession::where('institute_id', $user->institute_id)->find($viewingId);
+    }
+
+    private function allSessions(?User $user)
+    {
+        if (! $user || $user->role !== Role::Admin || ! $user->institute_id) {
+            return collect();
+        }
+
+        return AcademicSession::where('institute_id', $user->institute_id)->orderByDesc('start_date')->get();
     }
 
     // Admin reviews employee leaves, teacher reviews student leaves.

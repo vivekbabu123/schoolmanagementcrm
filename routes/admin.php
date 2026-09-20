@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\LeaveController           as AdminLeaveController
 use App\Http\Controllers\Admin\DocumentController        as AdminDocumentController;
 use App\Http\Controllers\Admin\SelfAttendanceController  as AdminSelfAttController;
 use App\Http\Controllers\Admin\TimetableController       as AdminTimetableController;
+use App\Http\Controllers\Admin\AcademicSessionController  as AdminAcademicSessionController;
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
@@ -86,4 +87,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/timetable',                        [AdminTimetableController::class, 'store'])->name('timetable.store');
         Route::delete('/timetable/{timetable}',          [AdminTimetableController::class, 'destroy'])->name('timetable.destroy');
         Route::delete('/timetable/clear/bulk',           [AdminTimetableController::class, 'bulkClear'])->name('timetable.clear');
+
+        // Academic Sessions
+        Route::get('/academic-sessions',                  [AdminAcademicSessionController::class, 'index'])->name('academic-sessions.index');
+        Route::post('/academic-sessions',                 [AdminAcademicSessionController::class, 'store'])->name('academic-sessions.store');
+        Route::post('/academic-sessions/reset',            [AdminAcademicSessionController::class, 'reset'])->name('academic-sessions.reset');
+        Route::post('/academic-sessions/{academicSession}/switch', [AdminAcademicSessionController::class, 'switch'])->name('academic-sessions.switch');
     });

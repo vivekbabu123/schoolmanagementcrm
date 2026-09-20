@@ -140,6 +140,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('admin.academic-sessions.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.academic-sessions.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-range me-2"></i> Academic Sessions
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('admin.leaves.index') }}"
                            class="nav-link {{ request()->routeIs('admin.leaves.*') ? 'active' : '' }}">
                             <i class="bi bi-calendar-minus me-2"></i> Leave Requests
@@ -458,6 +464,55 @@
                         <i class="bi {{ auth()->user()->institute->typeIcon() }} me-1"></i>
                         {{ auth()->user()->institute->name }}
                     </span>
+                @endif
+
+                @if(auth()->user()->isAdmin() && $sidebarCurrentSession)
+                    <div class="dropdown">
+                        <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-1 {{ $sidebarViewingSession ? 'btn-warning' : 'btn-outline-secondary' }}"
+                                data-bs-toggle="dropdown">
+                            <i class="bi bi-calendar-range"></i>
+                            <span class="d-none d-md-inline">
+                                {{ $sidebarViewingSession ? 'Viewing '.$sidebarViewingSession->label : $sidebarCurrentSession->label }}
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header">Academic Session</h6></li>
+                            @if($sidebarViewingSession)
+                                <li>
+                                    <div class="px-3 py-1 small text-muted">
+                                        Browsing historical data. New records still go into {{ $sidebarCurrentSession->label }}.
+                                    </div>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ route('admin.academic-sessions.reset') }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="bi bi-arrow-counterclockwise me-2"></i>Back to current ({{ $sidebarCurrentSession->label }})
+                                        </button>
+                                    </form>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                            @endif
+                            @foreach($sidebarAllSessions as $s)
+                                <li>
+                                    <form method="POST" action="{{ route('admin.academic-sessions.switch', $s) }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item d-flex align-items-center justify-content-between"
+                                                {{ ($sidebarViewingSession?->id ?? $sidebarCurrentSession->id) === $s->id ? 'disabled' : '' }}>
+                                            {{ $s->label }}
+                                            @if($s->is_current)<span class="badge bg-success ms-2">Current</span>@endif
+                                        </button>
+                                    </form>
+                                </li>
+                            @endforeach
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a href="{{ route('admin.academic-sessions.index') }}" class="dropdown-item">
+                                    <i class="bi bi-gear me-2"></i>Manage Sessions
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 @endif
 
                 <div class="dropdown">
