@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Enums\Status;
+use App\Models\AcademicSession;
 use App\Models\Institute;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -52,6 +53,8 @@ class RegisterController extends Controller
                 'phone'  => $request->institute_phone,
                 'status' => Status::Active->value,
             ]);
+
+            AcademicSession::createDefaultFor($institute->id);
 
             $user = User::create([
                 'institute_id' => $institute->id,

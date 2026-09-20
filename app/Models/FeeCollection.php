@@ -1,13 +1,16 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToAcademicSession;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FeeCollection extends Model
 {
+    use BelongsToAcademicSession;
+
     protected $fillable = [
-        'fee_structure_id','student_id','amount','paid_amount',
+        'academic_session_id','fee_structure_id','student_id','amount','paid_amount',
         'due_date','paid_date','status','receipt_number','remarks','collected_by',
     ];
 
@@ -18,6 +21,7 @@ class FeeCollection extends Model
         'paid_date'   => 'date',
     ];
 
+    public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function feeStructure(): BelongsTo { return $this->belongsTo(FeeStructure::class); }
     public function student(): BelongsTo      { return $this->belongsTo(User::class, 'student_id'); }
     public function collectedBy(): BelongsTo  { return $this->belongsTo(User::class, 'collected_by'); }

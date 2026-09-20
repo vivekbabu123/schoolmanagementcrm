@@ -30,11 +30,12 @@ class GenerateFeeCollectionsAction
             }
 
             FeeCollection::create([
-                'fee_structure_id' => $fee->id,
-                'student_id'       => $student->id,
-                'amount'           => $fee->amount,
-                'due_date'         => $dueDate,
-                'status'           => 'pending',
+                'academic_session_id' => $fee->academic_session_id,
+                'fee_structure_id'    => $fee->id,
+                'student_id'          => $student->id,
+                'amount'              => $fee->amount,
+                'due_date'            => $dueDate,
+                'status'              => 'pending',
             ]);
             $count++;
         }

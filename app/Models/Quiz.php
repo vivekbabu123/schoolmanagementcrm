@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToAcademicSession;
 use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -8,10 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Quiz extends Model
 {
-    use BelongsToInstitute;
+    use BelongsToInstitute, BelongsToAcademicSession;
 
     protected $fillable = [
-        'institute_id','edu_class_id','created_by','title','subject',
+        'institute_id','academic_session_id','edu_class_id','created_by','title','subject',
         'description','duration_minutes','total_marks','is_active','starts_at','ends_at',
     ];
 
@@ -22,6 +23,7 @@ class Quiz extends Model
     ];
 
     public function institute(): BelongsTo  { return $this->belongsTo(Institute::class); }
+    public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function eduClass(): BelongsTo   { return $this->belongsTo(EduClass::class,'edu_class_id'); }
     public function creator(): BelongsTo    { return $this->belongsTo(User::class,'created_by'); }
     public function questions(): HasMany    { return $this->hasMany(QuizQuestion::class)->orderBy('sort_order'); }

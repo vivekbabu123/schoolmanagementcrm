@@ -1,5 +1,6 @@
 <?php
 namespace App\Models;
+use App\Models\Concerns\BelongsToAcademicSession;
 use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -7,15 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Exam extends Model
 {
-    use BelongsToInstitute;
+    use BelongsToInstitute, BelongsToAcademicSession;
 
     protected $fillable = [
-        'institute_id','edu_class_id','name','subject','exam_date',
+        'institute_id','academic_session_id','edu_class_id','name','subject','exam_date',
         'start_time','duration_minutes','max_marks','pass_marks',
         'status','instructions','created_by',
     ];
     protected $casts = ['exam_date'=>'date'];
 
+    public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function eduClass(): BelongsTo { return $this->belongsTo(EduClass::class,'edu_class_id'); }
     public function creator(): BelongsTo  { return $this->belongsTo(User::class,'created_by'); }
     public function results(): HasMany    { return $this->hasMany(ExamResult::class); }
