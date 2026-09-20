@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\DocumentController        as AdminDocumentControl
 use App\Http\Controllers\Admin\SelfAttendanceController  as AdminSelfAttController;
 use App\Http\Controllers\Admin\TimetableController       as AdminTimetableController;
 use App\Http\Controllers\Admin\AcademicSessionController  as AdminAcademicSessionController;
+use App\Http\Controllers\Admin\PromotionController        as AdminPromotionController;
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
@@ -93,4 +94,8 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('/academic-sessions',                 [AdminAcademicSessionController::class, 'store'])->name('academic-sessions.store');
         Route::post('/academic-sessions/reset',            [AdminAcademicSessionController::class, 'reset'])->name('academic-sessions.reset');
         Route::post('/academic-sessions/{academicSession}/switch', [AdminAcademicSessionController::class, 'switch'])->name('academic-sessions.switch');
+
+        // Promotion
+        Route::get('/promotion',                          [AdminPromotionController::class, 'index'])->name('promotion.index');
+        Route::post('/promotion',                         [AdminPromotionController::class, 'store'])->name('promotion.store');
     });

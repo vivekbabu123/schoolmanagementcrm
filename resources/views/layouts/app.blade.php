@@ -146,6 +146,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('admin.promotion.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.promotion.*') ? 'active' : '' }}">
+                            <i class="bi bi-arrow-up-right-circle me-2"></i> Promote Students
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('admin.leaves.index') }}"
                            class="nav-link {{ request()->routeIs('admin.leaves.*') ? 'active' : '' }}">
                             <i class="bi bi-calendar-minus me-2"></i> Leave Requests
