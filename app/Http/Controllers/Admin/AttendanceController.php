@@ -3,6 +3,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\MarkAttendanceRequest;
+use App\Http\Requests\Admin\SaveAttendanceRequest;
 use App\Models\Attendance;
 use App\Models\EduClass;
 use App\Models\Section;
@@ -22,14 +24,8 @@ class AttendanceController extends Controller
         return view('admin.attendance.index', compact('institute','classes','today'));
     }
 
-    public function mark(Request $request)
+    public function mark(MarkAttendanceRequest $request)
     {
-        $request->validate([
-            'edu_class_id' => ['required','exists:edu_classes,id'],
-            'section_id'   => ['nullable','exists:sections,id'],
-            'date'         => ['required','date','before_or_equal:today'],
-        ]);
-
         $institute  = $this->institute();
         $classId    = $request->edu_class_id;
         $sectionId  = $request->section_id;
@@ -51,15 +47,9 @@ class AttendanceController extends Controller
             compact('institute','class','students','date','sectionId','existing'));
     }
 
-    public function save(Request $request)
+    public function save(SaveAttendanceRequest $request)
     {
-        $data = $request->validate([
-            'edu_class_id'     => ['required','exists:edu_classes,id'],
-            'section_id'       => ['nullable','exists:sections,id'],
-            'date'             => ['required','date','before_or_equal:today'],
-            'attendance'       => ['required','array'],
-            'attendance.*'     => ['in:present,absent,late,excused'],
-        ]);
+        $data = $request->validated();
 
         $institute = $this->institute();
         $class = EduClass::where('id', $data['edu_class_id'])

@@ -3,11 +3,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CollectFeeRequest;
+use App\Http\Requests\Admin\GenerateFeeCollectionsRequest;
+use App\Http\Requests\Admin\StoreFeeStructureRequest;
 use App\Models\EduClass;
 use App\Models\FeeCollection;
 use App\Models\FeeStructure;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -32,17 +34,10 @@ class FeeController extends Controller
         return view('admin.fees.index', compact('institute','structures','classes','summary'));
     }
 
-    public function store(Request $request)
+    public function store(StoreFeeStructureRequest $request)
     {
         $institute = $this->institute();
-        $data = $request->validate([
-            'name'         => ['required','string','max:120'],
-            'edu_class_id' => ['nullable','exists:edu_classes,id'],
-            'amount'       => ['required','numeric','min:1'],
-            'frequency'    => ['required','in:one_time,monthly,quarterly,annually'],
-            'due_day'      => ['nullable','integer','min:1','max:28'],
-            'description'  => ['nullable','string','max:255'],
-        ]);
+        $data = $request->validated();
         $data['institute_id'] = $institute->id;
         $data['due_day']      = $data['due_day'] ?? 10;
         FeeStructure::create($data);
@@ -69,10 +64,9 @@ class FeeController extends Controller
     }
 
     // Generate fee collections for all students in the class
-    public function generate(Request $request, FeeStructure $fee)
+    public function generate(GenerateFeeCollectionsRequest $request, FeeStructure $fee)
     {
         abort_if($fee->institute_id !== $this->institute()->id, 403);
-        $request->validate(['due_date' => ['required','date']]);
 
         $query = User::where('institute_id', $fee->institute_id)->where('role', Role::Student->value);
         if ($fee->edu_class_id) {
@@ -101,12 +95,9 @@ class FeeController extends Controller
     }
 
     // Mark a collection as paid
-    public function collect(Request $request, FeeCollection $collection)
+    public function collect(CollectFeeRequest $request, FeeCollection $collection)
     {
-        $data = $request->validate([
-            'paid_amount' => ['required','numeric','min:0.01'],
-            'remarks'     => ['nullable','string','max:255'],
-        ]);
+        $data = $request->validated();
 
         $paid = (float)$data['paid_amount'];
         $status = $paid >= (float)$collection->amount ? 'paid' : 'partial';

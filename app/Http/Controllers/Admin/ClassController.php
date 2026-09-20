@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreEduClassRequest;
+use App\Http\Requests\Admin\StoreSectionRequest;
 use App\Models\EduClass;
 use App\Models\Section;
-use Illuminate\Http\Request;
 
 class ClassController extends Controller
 {
@@ -30,15 +31,11 @@ class ClassController extends Controller
         return view('admin.classes.create', compact('institute'));
     }
 
-    public function store(Request $request)
+    public function store(StoreEduClassRequest $request)
     {
         $institute = $this->institute();
 
-        $data = $request->validate([
-            'name'        => ['required', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:255'],
-            'order'       => ['nullable', 'integer', 'min:0', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $data['institute_id'] = $institute->id;
         $data['order']        = $data['order'] ?? 0;
@@ -73,14 +70,11 @@ class ClassController extends Controller
 
     // ── Section sub-actions ─────────────────────────────────────
 
-    public function storeSection(Request $request, EduClass $class)
+    public function storeSection(StoreSectionRequest $request, EduClass $class)
     {
         $this->authorizeClass($class);
 
-        $data = $request->validate([
-            'name'     => ['required', 'string', 'max:50'],
-            'capacity' => ['nullable', 'integer', 'min:1', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         $data['edu_class_id'] = $class->id;
         Section::create($data);

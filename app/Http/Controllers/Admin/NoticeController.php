@@ -2,8 +2,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreNoticeRequest;
 use App\Models\Notice;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class NoticeController extends Controller
@@ -22,19 +22,10 @@ class NoticeController extends Controller
         return view('admin.notices.index', compact('notices','institute'));
     }
 
-    public function store(Request $request)
+    public function store(StoreNoticeRequest $request)
     {
         $institute = $this->institute();
-        $data = $request->validate([
-            'title'        => ['required','string','max:255'],
-            'content'      => ['required','string'],
-            'type'         => ['required','in:general,academic,finance,urgent'],
-            'target_roles' => ['nullable','array'],
-            'target_roles.*'=> ['in:teacher,student,employee,parent'],
-            'is_pinned'    => ['boolean'],
-            'is_published' => ['boolean'],
-            'expires_at'   => ['nullable','date','after:today'],
-        ]);
+        $data = $request->validated();
 
         Notice::create([
             'institute_id' => $institute->id,

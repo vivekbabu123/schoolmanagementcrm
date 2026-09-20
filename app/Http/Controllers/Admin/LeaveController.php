@@ -2,6 +2,7 @@
 namespace App\Http\Controllers\Admin;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReviewLeaveRequest;
 use App\Models\LeaveApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,15 +31,12 @@ class LeaveController extends Controller
         return view('admin.leaves.index', compact('leaves','status','counts','institute'));
     }
 
-    public function review(Request $request, LeaveApplication $leave)
+    public function review(ReviewLeaveRequest $request, LeaveApplication $leave)
     {
         abort_if($leave->institute_id !== $this->institute()->id, 403);
         abort_if($leave->status !== 'pending', 409, 'Already reviewed.');
 
-        $data = $request->validate([
-            'action'           => ['required','in:approved,rejected'],
-            'reviewer_remarks' => ['nullable','string','max:500'],
-        ]);
+        $data = $request->validated();
 
         $leave->update([
             'status'           => $data['action'],

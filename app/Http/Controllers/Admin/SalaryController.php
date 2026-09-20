@@ -2,6 +2,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\GenerateSalaryRequest;
+use App\Http\Requests\Admin\PaySalaryRequest;
 use App\Models\Salary;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -34,17 +36,10 @@ class SalaryController extends Controller
         ));
     }
 
-    public function generate(Request $request)
+    public function generate(GenerateSalaryRequest $request)
     {
         $institute = $this->institute();
-        $data = $request->validate([
-            'month'        => ['required','integer','min:1','max:12'],
-            'year'         => ['required','integer','min:2020','max:2099'],
-            'basic_salary' => ['required','numeric','min:0'],
-            'allowances'   => ['nullable','numeric','min:0'],
-            'deductions'   => ['nullable','numeric','min:0'],
-            'role'         => ['nullable','in:teacher,employee'],
-        ]);
+        $data = $request->validated();
 
         $query = User::where('institute_id', $institute->id)
             ->whereIn('role', ['teacher','employee']);
@@ -81,14 +76,11 @@ class SalaryController extends Controller
         ])->with('success', "$generated salary record(s) generated.");
     }
 
-    public function pay(Request $request, Salary $salary)
+    public function pay(PaySalaryRequest $request, Salary $salary)
     {
         abort_if($salary->institute_id !== $this->institute()->id, 403);
 
-        $data = $request->validate([
-            'payment_method' => ['required','in:cash,bank_transfer,cheque'],
-            'remarks'        => ['nullable','string','max:255'],
-        ]);
+        $data = $request->validated();
 
         $salary->update([
             'status'         => 'paid',

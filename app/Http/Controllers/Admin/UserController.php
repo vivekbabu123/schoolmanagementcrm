@@ -5,22 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Role;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ImportUsersRequest;
+use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\EduClass;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    private const CREATABLE_ROLES = [
-        Role::Teacher->value,
-        Role::Student->value,
-        Role::Employee->value,
-        Role::Guardian->value,
-    ];
-
     private function institute()
     {
         return Auth::user()->institute;
@@ -99,12 +93,8 @@ class UserController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    public function import(Request $request)
+    public function import(ImportUsersRequest $request)
     {
-        $request->validate([
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
-        ]);
-
         $institute = $this->institute();
         $handle    = fopen($request->file('file')->getPathname(), 'r');
         fgetcsv($handle); // skip header
@@ -121,7 +111,7 @@ class UserController extends Controller
             $role  = strtolower(trim($role));
             $email = strtolower(trim($email));
 
-            if (!in_array($role, self::CREATABLE_ROLES)) { $skipped++; continue; }
+            if (!in_array($role, StoreUserRequest::CREATABLE_ROLES)) { $skipped++; continue; }
             if (User::where('email', $email)->exists()) { $skipped++; continue; }
 
             User::create([
@@ -154,19 +144,9 @@ class UserController extends Controller
         return view('admin.users.create', compact('classes', 'institute', 'guardians'));
     }
 
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
         $institute = $this->institute();
-
-        $request->validate([
-            'name'         => ['required', 'string', 'max:255'],
-            'email'        => ['required', 'email', 'unique:users,email'],
-            'password'     => ['required', 'string', 'min:8'],
-            'role'         => ['required', Rule::in(self::CREATABLE_ROLES)],
-            'edu_class_id' => ['nullable', 'exists:edu_classes,id'],
-            'section_id'   => ['nullable', 'exists:sections,id'],
-            'guardian_id'  => ['nullable', 'exists:users,id'],
-        ]);
 
         User::create([
             'institute_id' => $institute->id,
