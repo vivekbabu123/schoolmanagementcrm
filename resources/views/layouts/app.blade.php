@@ -143,9 +143,8 @@
                         <a href="{{ route('admin.leaves.index') }}"
                            class="nav-link {{ request()->routeIs('admin.leaves.*') ? 'active' : '' }}">
                             <i class="bi bi-calendar-minus me-2"></i> Leave Requests
-                            @php $pendingLeaves = \App\Models\LeaveApplication::where('institute_id', auth()->user()->institute_id ?? 0)->whereHas('applicant', fn($q) => $q->where('role','employee'))->where('status','pending')->count(); @endphp
-                            @if($pendingLeaves > 0)
-                                <span class="sidebar-badge">{{ $pendingLeaves }}</span>
+                            @if($sidebarPendingLeaves > 0)
+                                <span class="sidebar-badge">{{ $sidebarPendingLeaves }}</span>
                             @endif
                         </a>
                     </li>
@@ -221,9 +220,8 @@
                         <a href="{{ route('teacher.leaves.index') }}"
                            class="nav-link {{ request()->routeIs('teacher.leaves.*') ? 'active' : '' }}">
                             <i class="bi bi-calendar-minus me-2"></i> Leave Requests
-                            @php $tlPending = \App\Models\LeaveApplication::where('institute_id', auth()->user()->institute_id ?? 0)->whereHas('applicant', fn($q) => $q->where('role','student'))->where('status','pending')->count(); @endphp
-                            @if($tlPending > 0)
-                                <span class="sidebar-badge">{{ $tlPending }}</span>
+                            @if($sidebarPendingLeaves > 0)
+                                <span class="sidebar-badge">{{ $sidebarPendingLeaves }}</span>
                             @endif
                         </a>
                     </li>
@@ -409,9 +407,8 @@
                         <a href="{{ route('guardian.tasks.index') }}"
                            class="nav-link {{ request()->routeIs('guardian.tasks.*') ? 'active' : '' }}">
                             <i class="bi bi-clipboard2-check me-2"></i> Tasks
-                            @php $gtPending = \App\Models\ParentTask::where('guardian_id', auth()->id())->where('status','pending')->count(); @endphp
-                            @if($gtPending > 0)
-                                <span class="sidebar-badge">{{ $gtPending }}</span>
+                            @if($sidebarPendingTasks > 0)
+                                <span class="sidebar-badge">{{ $sidebarPendingTasks }}</span>
                             @endif
                         </a>
                     </li>
