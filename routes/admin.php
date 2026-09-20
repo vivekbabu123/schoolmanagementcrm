@@ -1,0 +1,89 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardController       as AdminDashboard;
+use App\Http\Controllers\Admin\UserController            as AdminUserController;
+use App\Http\Controllers\Admin\ClassController           as AdminClassController;
+use App\Http\Controllers\Admin\FeeController             as AdminFeeController;
+use App\Http\Controllers\Admin\AttendanceController      as AdminAttendanceController;
+use App\Http\Controllers\Admin\SalaryController          as AdminSalaryController;
+use App\Http\Controllers\Admin\NoticeController          as AdminNoticeController;
+use App\Http\Controllers\Admin\ExamController            as AdminExamController;
+use App\Http\Controllers\Admin\LeaveController           as AdminLeaveController;
+use App\Http\Controllers\Admin\DocumentController        as AdminDocumentController;
+use App\Http\Controllers\Admin\SelfAttendanceController  as AdminSelfAttController;
+use App\Http\Controllers\Admin\TimetableController       as AdminTimetableController;
+
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
+
+        Route::get('/users',              [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('/users/export',       [AdminUserController::class, 'export'])->name('users.export');
+        Route::post('/users/import',      [AdminUserController::class, 'import'])->name('users.import');
+        Route::get('/users/create',       [AdminUserController::class, 'create'])->name('users.create');
+        Route::post('/users',             [AdminUserController::class, 'store'])->name('users.store');
+        Route::delete('/users/{user}',    [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+        // Class & Section management
+        Route::get('/classes',                                         [AdminClassController::class, 'index'])->name('classes.index');
+        Route::post('/classes',                                        [AdminClassController::class, 'store'])->name('classes.store');
+        Route::get('/classes/{class}',                                 [AdminClassController::class, 'show'])->name('classes.show');
+        Route::delete('/classes/{class}',                              [AdminClassController::class, 'destroy'])->name('classes.destroy');
+        Route::post('/classes/{class}/sections',                       [AdminClassController::class, 'storeSection'])->name('classes.sections.store');
+        Route::delete('/classes/{class}/sections/{section}',          [AdminClassController::class, 'destroySection'])->name('classes.sections.destroy');
+
+        // Fee Management
+        Route::get('/fees',                              [AdminFeeController::class, 'index'])->name('fees.index');
+        Route::post('/fees',                             [AdminFeeController::class, 'store'])->name('fees.store');
+        Route::get('/fees/{fee}',                        [AdminFeeController::class, 'show'])->name('fees.show');
+        Route::delete('/fees/{fee}',                     [AdminFeeController::class, 'destroy'])->name('fees.destroy');
+        Route::post('/fees/{fee}/generate',              [AdminFeeController::class, 'generate'])->name('fees.generate');
+        Route::post('/fees/collections/{collection}/collect', [AdminFeeController::class, 'collect'])->name('fees.collect');
+
+        // Attendance
+        Route::get('/attendance',                        [AdminAttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/attendance/mark',                   [AdminAttendanceController::class, 'mark'])->name('attendance.mark');
+        Route::post('/attendance/save',                  [AdminAttendanceController::class, 'save'])->name('attendance.save');
+        Route::get('/attendance/history',                [AdminAttendanceController::class, 'history'])->name('attendance.history');
+
+        // Salary Management
+        Route::get('/salaries',                          [AdminSalaryController::class, 'index'])->name('salaries.index');
+        Route::post('/salaries/generate',                [AdminSalaryController::class, 'generate'])->name('salaries.generate');
+        Route::post('/salaries/{salary}/pay',            [AdminSalaryController::class, 'pay'])->name('salaries.pay');
+        Route::delete('/salaries/{salary}',              [AdminSalaryController::class, 'destroy'])->name('salaries.destroy');
+
+        // Notice Board
+        Route::get('/notices',                           [AdminNoticeController::class, 'index'])->name('notices.index');
+        Route::post('/notices',                          [AdminNoticeController::class, 'store'])->name('notices.store');
+        Route::delete('/notices/{notice}',               [AdminNoticeController::class, 'destroy'])->name('notices.destroy');
+        Route::post('/notices/{notice}/pin',             [AdminNoticeController::class, 'togglePin'])->name('notices.pin');
+
+        // Exams & Results
+        Route::get('/exams',                             [AdminExamController::class, 'index'])->name('exams.index');
+        Route::post('/exams',                            [AdminExamController::class, 'store'])->name('exams.store');
+        Route::get('/exams/{exam}',                      [AdminExamController::class, 'show'])->name('exams.show');
+        Route::post('/exams/{exam}/results',             [AdminExamController::class, 'saveResults'])->name('exams.results');
+        Route::delete('/exams/{exam}',                   [AdminExamController::class, 'destroy'])->name('exams.destroy');
+
+        // Leave Management (Employee leaves)
+        Route::get('/leaves',                            [AdminLeaveController::class, 'index'])->name('leaves.index');
+        Route::post('/leaves/{leave}/review',            [AdminLeaveController::class, 'review'])->name('leaves.review');
+
+        // Documents (staff)
+        Route::get('/documents',                         [AdminDocumentController::class, 'index'])->name('documents.index');
+        Route::post('/documents/{document}/verify',      [AdminDocumentController::class, 'verify'])->name('documents.verify');
+        Route::get('/documents/{document}/view',         [AdminDocumentController::class, 'view'])->name('documents.view');
+
+        // Selfie Attendance view
+        Route::get('/self-attendance',                   [AdminSelfAttController::class, 'index'])->name('self_attendance.index');
+        Route::get('/self-attendance/{attendance}/selfie',[AdminSelfAttController::class, 'selfie'])->name('self_attendance.selfie');
+
+        // Timetable
+        Route::get('/timetable',                         [AdminTimetableController::class, 'index'])->name('timetable.index');
+        Route::post('/timetable',                        [AdminTimetableController::class, 'store'])->name('timetable.store');
+        Route::delete('/timetable/{timetable}',          [AdminTimetableController::class, 'destroy'])->name('timetable.destroy');
+        Route::delete('/timetable/clear/bulk',           [AdminTimetableController::class, 'bulkClear'])->name('timetable.clear');
+    });

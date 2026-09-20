@@ -1,0 +1,21 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SuperAdmin\DashboardController  as SuperAdminDashboard;
+use App\Http\Controllers\SuperAdmin\InstituteController;
+use App\Http\Controllers\SuperAdmin\UserController       as SuperAdminUserController;
+
+Route::middleware(['auth', 'role:superadmin'])
+    ->prefix('superadmin')
+    ->name('superadmin.')
+    ->group(function () {
+        Route::get('/dashboard', [SuperAdminDashboard::class, 'index'])->name('dashboard');
+
+        Route::resource('institutes', InstituteController::class)->except(['create', 'store']);
+
+        Route::post('institutes/{institute}/users',
+            [SuperAdminUserController::class, 'store'])->name('institutes.users.store');
+
+        Route::delete('institutes/{institute}/users/{user}',
+            [SuperAdminUserController::class, 'destroy'])->name('institutes.users.destroy');
+    });
