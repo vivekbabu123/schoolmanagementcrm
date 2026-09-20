@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\EnrollStudentAction;
 use App\Actions\ImportUsersAction;
 use App\Enums\Role;
 use App\Enums\Status;
@@ -116,14 +117,12 @@ class UserController extends Controller
         return view('admin.users.create', compact('classes', 'institute', 'guardians'));
     }
 
-    public function store(StoreUserRequest $request)
+    public function store(StoreUserRequest $request, EnrollStudentAction $enrollAction)
     {
         $institute = $this->institute();
 
-        User::create([
+        $user = User::create([
             'institute_id' => $institute->id,
-            'edu_class_id' => $request->role === Role::Student->value ? $request->edu_class_id : null,
-            'section_id'   => $request->role === Role::Student->value ? $request->section_id : null,
             'guardian_id'  => $request->role === Role::Student->value ? $request->guardian_id : null,
             'name'         => $request->name,
             'email'        => $request->email,
@@ -131,6 +130,10 @@ class UserController extends Controller
             'role'         => $request->role,
             'status'       => Status::Active->value,
         ]);
+
+        if ($request->role === Role::Student->value) {
+            $enrollAction->execute($user, $request->edu_class_id, $request->section_id);
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['success' => true, 'message' => "\"{$request->name}\" added successfully."]);
