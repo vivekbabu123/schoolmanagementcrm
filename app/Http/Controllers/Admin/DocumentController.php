@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Concerns\ServesPrivateFile;
 use App\Models\User;
@@ -17,7 +18,7 @@ class DocumentController extends Controller
     public function index(Request $request)
     {
         $institute = $this->institute();
-        $role      = $request->get('role','teacher');
+        $role      = $request->get('role', Role::Teacher->value);
 
         $users = User::where('institute_id',$institute->id)
             ->where('role',$role)

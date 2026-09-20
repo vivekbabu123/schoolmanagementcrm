@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\EduClass;
 use App\Models\FeeCollection;
@@ -73,7 +74,7 @@ class FeeController extends Controller
         abort_if($fee->institute_id !== $this->institute()->id, 403);
         $request->validate(['due_date' => ['required','date']]);
 
-        $query = User::where('institute_id', $fee->institute_id)->where('role', 'student');
+        $query = User::where('institute_id', $fee->institute_id)->where('role', Role::Student->value);
         if ($fee->edu_class_id) {
             $query->where('edu_class_id', $fee->edu_class_id);
         }

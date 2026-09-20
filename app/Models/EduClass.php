@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,7 +31,7 @@ class EduClass extends Model
     public function students(): HasMany
     {
         return $this->hasMany(User::class, 'edu_class_id')
-                    ->where('role', 'student');
+                    ->where('role', Role::Student->value);
     }
 
     // ── Helpers ────────────────────────────────────────────────

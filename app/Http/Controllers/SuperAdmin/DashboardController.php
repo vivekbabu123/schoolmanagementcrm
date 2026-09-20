@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\SuperAdmin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Institute;
 use App\Models\User;
@@ -12,9 +13,9 @@ class DashboardController extends Controller
     {
         $stats = [
             'total_institutes' => Institute::count(),
-            'total_admins'     => User::where('role', 'admin')->count(),
-            'total_teachers'   => User::where('role', 'teacher')->count(),
-            'total_students'   => User::where('role', 'student')->count(),
+            'total_admins'     => User::where('role', Role::Admin->value)->count(),
+            'total_teachers'   => User::where('role', Role::Teacher->value)->count(),
+            'total_students'   => User::where('role', Role::Student->value)->count(),
         ];
 
         $recent_institutes = Institute::withCount(['admins', 'teachers', 'students'])

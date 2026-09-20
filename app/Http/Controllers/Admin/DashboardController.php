@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\EduClass;
 use App\Models\Exam;
-use App\Models\FeePayment;
 use App\Models\Notice;
 use App\Models\Salary;
 use App\Models\StudyMaterial;
@@ -20,15 +20,15 @@ class DashboardController extends Controller
         $institute = Auth::user()->institute;
 
         $stats = [
-            'total_teachers'  => User::where('institute_id', $institute->id)->where('role', 'teacher')->count(),
-            'total_students'  => User::where('institute_id', $institute->id)->where('role', 'student')->count(),
-            'total_employees' => User::where('institute_id', $institute->id)->where('role', 'employee')->count(),
-            'total_guardians' => User::where('institute_id', $institute->id)->where('role', 'parent')->count(),
+            'total_teachers'  => User::where('institute_id', $institute->id)->where('role', Role::Teacher->value)->count(),
+            'total_students'  => User::where('institute_id', $institute->id)->where('role', Role::Student->value)->count(),
+            'total_employees' => User::where('institute_id', $institute->id)->where('role', Role::Employee->value)->count(),
+            'total_guardians' => User::where('institute_id', $institute->id)->where('role', Role::Guardian->value)->count(),
             'total_classes'   => EduClass::where('institute_id', $institute->id)->count(),
         ];
 
         $recent_users = User::where('institute_id', $institute->id)
-            ->where('role', '!=', 'admin')
+            ->where('role', '!=', Role::Admin->value)
             ->latest()
             ->take(5)
             ->get();

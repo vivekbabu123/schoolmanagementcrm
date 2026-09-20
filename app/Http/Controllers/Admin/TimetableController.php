@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\EduClass;
 use App\Models\Section;
@@ -44,7 +45,7 @@ class TimetableController extends Controller
         }
 
         $teachers = User::where('institute_id', $institute->id)
-            ->where('role', 'teacher')->orderBy('name')->get(['id','name']);
+            ->where('role', Role::Teacher->value)->orderBy('name')->get(['id','name']);
 
         $maxPeriods = 8;
 

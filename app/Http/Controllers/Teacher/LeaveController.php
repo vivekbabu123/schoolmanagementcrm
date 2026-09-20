@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Teacher;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveApplication;
 use Illuminate\Http\Request;
@@ -14,13 +15,13 @@ class LeaveController extends Controller
 
         // Teacher reviews leave for students of their institute
         $pending  = LeaveApplication::where('institute_id', $institute->id)
-            ->whereHas('applicant', fn($q) => $q->where('role','student'))
+            ->whereHas('applicant', fn($q) => $q->where('role', Role::Student->value))
             ->where('status','pending')
             ->with('applicant')
             ->latest()->get();
 
         $history  = LeaveApplication::where('institute_id', $institute->id)
-            ->whereHas('applicant', fn($q) => $q->where('role','student'))
+            ->whereHas('applicant', fn($q) => $q->where('role', Role::Student->value))
             ->whereIn('status',['approved','rejected'])
             ->with(['applicant','reviewer'])
             ->latest('reviewed_at')

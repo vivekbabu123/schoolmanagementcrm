@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\EduClass;
@@ -36,7 +37,7 @@ class AttendanceController extends Controller
 
         $class = EduClass::where('id', $classId)->where('institute_id', $institute->id)->firstOrFail();
 
-        $query = User::where('institute_id', $institute->id)->where('role', 'student')
+        $query = User::where('institute_id', $institute->id)->where('role', Role::Student->value)
                      ->where('edu_class_id', $classId);
         if ($sectionId) $query->where('section_id', $sectionId);
         $students = $query->get();

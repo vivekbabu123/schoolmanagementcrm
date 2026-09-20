@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Teacher;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\EduClass;
 use App\Models\ParentTask;
@@ -42,7 +43,7 @@ class TaskController extends Controller
 
         $student = User::where('id', $data['student_id'])
             ->where('institute_id', $institute->id)
-            ->where('role', 'student')
+            ->where('role', Role::Student->value)
             ->first();
 
         abort_if(!$student, 404, 'Student not found.');

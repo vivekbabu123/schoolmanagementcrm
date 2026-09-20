@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Teacher;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveApplication;
 use App\Models\SelfAttendance;
@@ -16,11 +17,11 @@ class DashboardController extends Controller
         $institute = $user->institute;
 
         $stats = [
-            'total_students'    => User::where('institute_id', $institute->id)->where('role','student')->count(),
-            'total_teachers'    => User::where('institute_id', $institute->id)->where('role','teacher')->count(),
+            'total_students'    => User::where('institute_id', $institute->id)->where('role', Role::Student->value)->count(),
+            'total_teachers'    => User::where('institute_id', $institute->id)->where('role', Role::Teacher->value)->count(),
             'my_materials'      => StudyMaterial::where('uploaded_by', $user->id)->count(),
             'pending_leaves'    => LeaveApplication::where('institute_id', $institute->id)
-                                    ->whereHas('applicant', fn($q) => $q->where('role','student'))
+                                    ->whereHas('applicant', fn($q) => $q->where('role', Role::Student->value))
                                     ->where('status','pending')->count(),
             'attendance_month'  => SelfAttendance::where('user_id', $user->id)
                                     ->whereMonth('date', now()->month)
@@ -33,7 +34,7 @@ class DashboardController extends Controller
             ->latest()->take(5)->with('eduClass')->get();
 
         $pendingLeaves = LeaveApplication::where('institute_id', $institute->id)
-            ->whereHas('applicant', fn($q) => $q->where('role','student'))
+            ->whereHas('applicant', fn($q) => $q->where('role', Role::Student->value))
             ->where('status','pending')
             ->with('applicant')->latest()->take(5)->get();
 

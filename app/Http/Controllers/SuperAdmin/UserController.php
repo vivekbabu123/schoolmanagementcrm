@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\SuperAdmin;
 
+use App\Enums\Role;
+use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Institute;
 use App\Models\User;
@@ -18,7 +20,7 @@ class UserController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role'     => ['required', Rule::in(['admin'])],
+            'role'     => ['required', Rule::in([Role::Admin->value])],
         ]);
 
         User::create([
@@ -26,8 +28,8 @@ class UserController extends Controller
             'name'         => $request->name,
             'email'        => $request->email,
             'password'     => Hash::make($request->password),
-            'role'         => 'admin',
-            'status'       => 'active',
+            'role'         => Role::Admin->value,
+            'status'       => Status::Active->value,
         ]);
 
         return redirect()

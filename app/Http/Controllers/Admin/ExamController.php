@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\EduClass;
 use App\Models\Exam;
@@ -42,7 +43,7 @@ class ExamController extends Controller
     {
         abort_if($exam->institute_id !== $this->institute()->id, 403);
         $exam->load('eduClass');
-        $students = User::where('edu_class_id',$exam->edu_class_id)->where('role','student')->orderBy('name')->get();
+        $students = User::where('edu_class_id',$exam->edu_class_id)->where('role', Role::Student->value)->orderBy('name')->get();
         $results  = ExamResult::where('exam_id',$exam->id)->with('student')->get()->keyBy('student_id');
         return view('admin.exams.show', compact('exam','students','results'));
     }

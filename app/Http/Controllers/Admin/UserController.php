@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
+use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\EduClass;
 use App\Models\User;
@@ -12,6 +14,13 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    private const CREATABLE_ROLES = [
+        Role::Teacher->value,
+        Role::Student->value,
+        Role::Employee->value,
+        Role::Guardian->value,
+    ];
+
     private function institute()
     {
         return Auth::user()->institute;
@@ -22,7 +31,7 @@ class UserController extends Controller
         $institute = $this->institute();
 
         $query = User::where('institute_id', $institute->id)
-            ->where('role', '!=', 'admin')
+            ->where('role', '!=', Role::Admin->value)
             ->with(['eduClass', 'section']);
 
         if ($request->filled('search')) {
@@ -37,10 +46,10 @@ class UserController extends Controller
         $users = $query->latest()->paginate(20)->withQueryString();
 
         $stats = [
-            'total_teachers'  => User::where('institute_id', $institute->id)->where('role', 'teacher')->count(),
-            'total_students'  => User::where('institute_id', $institute->id)->where('role', 'student')->count(),
-            'total_employees' => User::where('institute_id', $institute->id)->where('role', 'employee')->count(),
-            'total_guardians' => User::where('institute_id', $institute->id)->where('role', 'parent')->count(),
+            'total_teachers'  => User::where('institute_id', $institute->id)->where('role', Role::Teacher->value)->count(),
+            'total_students'  => User::where('institute_id', $institute->id)->where('role', Role::Student->value)->count(),
+            'total_employees' => User::where('institute_id', $institute->id)->where('role', Role::Employee->value)->count(),
+            'total_guardians' => User::where('institute_id', $institute->id)->where('role', Role::Guardian->value)->count(),
         ];
 
         $classes = EduClass::where('institute_id', $institute->id)
@@ -54,7 +63,7 @@ class UserController extends Controller
         $institute = $this->institute();
 
         $query = User::where('institute_id', $institute->id)
-            ->where('role', '!=', 'admin')
+            ->where('role', '!=', Role::Admin->value)
             ->with(['eduClass', 'section']);
 
         if ($request->filled('role')) {
@@ -112,7 +121,7 @@ class UserController extends Controller
             $role  = strtolower(trim($role));
             $email = strtolower(trim($email));
 
-            if (!in_array($role, ['teacher', 'student', 'employee', 'parent'])) { $skipped++; continue; }
+            if (!in_array($role, self::CREATABLE_ROLES)) { $skipped++; continue; }
             if (User::where('email', $email)->exists()) { $skipped++; continue; }
 
             User::create([
@@ -121,7 +130,7 @@ class UserController extends Controller
                 'email'        => $email,
                 'role'         => $role,
                 'password'     => Hash::make($password),
-                'status'       => 'active',
+                'status'       => Status::Active->value,
             ]);
             $imported++;
         }
@@ -140,7 +149,7 @@ class UserController extends Controller
         $classes   = EduClass::where('institute_id', $institute->id)
             ->with('sections')->orderBy('order')->orderBy('name')->get();
         $guardians = User::where('institute_id', $institute->id)
-            ->where('role', 'parent')->orderBy('name')->get(['id','name','email']);
+            ->where('role', Role::Guardian->value)->orderBy('name')->get(['id','name','email']);
 
         return view('admin.users.create', compact('classes', 'institute', 'guardians'));
     }
@@ -153,7 +162,7 @@ class UserController extends Controller
             'name'         => ['required', 'string', 'max:255'],
             'email'        => ['required', 'email', 'unique:users,email'],
             'password'     => ['required', 'string', 'min:8'],
-            'role'         => ['required', Rule::in(['teacher', 'student', 'employee', 'parent'])],
+            'role'         => ['required', Rule::in(self::CREATABLE_ROLES)],
             'edu_class_id' => ['nullable', 'exists:edu_classes,id'],
             'section_id'   => ['nullable', 'exists:sections,id'],
             'guardian_id'  => ['nullable', 'exists:users,id'],
@@ -161,14 +170,14 @@ class UserController extends Controller
 
         User::create([
             'institute_id' => $institute->id,
-            'edu_class_id' => $request->role === 'student' ? $request->edu_class_id : null,
-            'section_id'   => $request->role === 'student' ? $request->section_id : null,
-            'guardian_id'  => $request->role === 'student' ? $request->guardian_id : null,
+            'edu_class_id' => $request->role === Role::Student->value ? $request->edu_class_id : null,
+            'section_id'   => $request->role === Role::Student->value ? $request->section_id : null,
+            'guardian_id'  => $request->role === Role::Student->value ? $request->guardian_id : null,
             'name'         => $request->name,
             'email'        => $request->email,
             'password'     => Hash::make($request->password),
             'role'         => $request->role,
-            'status'       => 'active',
+            'status'       => Status::Active->value,
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {

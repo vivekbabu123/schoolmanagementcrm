@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveApplication;
 use Illuminate\Http\Request;
@@ -15,15 +16,15 @@ class LeaveController extends Controller
         $status    = $request->get('status','pending');
 
         $leaves = LeaveApplication::where('institute_id', $institute->id)
-            ->whereHas('applicant', fn($q) => $q->where('role','employee'))
+            ->whereHas('applicant', fn($q) => $q->where('role', Role::Employee->value))
             ->when($status !== 'all', fn($q) => $q->where('status', $status))
             ->with(['applicant','reviewer'])
             ->latest()->paginate(20);
 
         $counts = [
-            'pending'  => LeaveApplication::where('institute_id',$institute->id)->whereHas('applicant',fn($q)=>$q->where('role','employee'))->where('status','pending')->count(),
-            'approved' => LeaveApplication::where('institute_id',$institute->id)->whereHas('applicant',fn($q)=>$q->where('role','employee'))->where('status','approved')->count(),
-            'rejected' => LeaveApplication::where('institute_id',$institute->id)->whereHas('applicant',fn($q)=>$q->where('role','employee'))->where('status','rejected')->count(),
+            'pending'  => LeaveApplication::where('institute_id',$institute->id)->whereHas('applicant',fn($q)=>$q->where('role', Role::Employee->value))->where('status','pending')->count(),
+            'approved' => LeaveApplication::where('institute_id',$institute->id)->whereHas('applicant',fn($q)=>$q->where('role', Role::Employee->value))->where('status','approved')->count(),
+            'rejected' => LeaveApplication::where('institute_id',$institute->id)->whereHas('applicant',fn($q)=>$q->where('role', Role::Employee->value))->where('status','rejected')->count(),
         ];
 
         return view('admin.leaves.index', compact('leaves','status','counts','institute'));
