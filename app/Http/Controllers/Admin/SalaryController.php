@@ -1,6 +1,8 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\GenerateSalariesAction;
+use App\Actions\PaySalaryAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\GenerateSalaryRequest;
 use App\Http\Requests\Admin\PaySalaryRequest;
@@ -36,59 +38,24 @@ class SalaryController extends Controller
         ));
     }
 
-    public function generate(GenerateSalaryRequest $request)
+    public function generate(GenerateSalaryRequest $request, GenerateSalariesAction $action)
     {
         $institute = $this->institute();
-        $data = $request->validated();
+        $data      = $request->validated();
 
-        $query = User::where('institute_id', $institute->id)
-            ->whereIn('role', ['teacher','employee']);
-        if (!empty($data['role'])) $query->where('role', $data['role']);
-        $staff = $query->get();
-
-        $generated = 0;
-        foreach ($staff as $user) {
-            $exists = Salary::where('user_id',$user->id)
-                ->where('month',$data['month'])->where('year',$data['year'])->exists();
-            if ($exists) continue;
-
-            $basic = (float)$data['basic_salary'];
-            $allow = (float)($data['allowances'] ?? 0);
-            $deduct= (float)($data['deductions'] ?? 0);
-
-            Salary::create([
-                'institute_id'  => $institute->id,
-                'user_id'       => $user->id,
-                'month'         => $data['month'],
-                'year'          => $data['year'],
-                'basic_salary'  => $basic,
-                'allowances'    => $allow,
-                'deductions'    => $deduct,
-                'net_salary'    => $basic + $allow - $deduct,
-                'status'        => 'pending',
-                'generated_by'  => Auth::id(),
-            ]);
-            $generated++;
-        }
+        $generated = $action->execute($institute, $data, Auth::id());
 
         return redirect()->route('admin.salaries.index', [
             'month' => $data['month'], 'year' => $data['year']
         ])->with('success', "$generated salary record(s) generated.");
     }
 
-    public function pay(PaySalaryRequest $request, Salary $salary)
+    public function pay(PaySalaryRequest $request, Salary $salary, PaySalaryAction $action)
     {
         abort_if($salary->institute_id !== $this->institute()->id, 403);
 
-        $data = $request->validated();
-
-        $salary->update([
-            'status'         => 'paid',
-            'paid_date'      => now()->toDateString(),
-            'payment_method' => $data['payment_method'],
-            'remarks'        => $data['remarks'] ?? null,
-            'receipt_number' => $salary->receipt_number ?? Salary::generateReceipt(),
-        ]);
+        $data   = $request->validated();
+        $salary = $action->execute($salary, $data['payment_method'], $data['remarks'] ?? null);
 
         return back()->with('success', "Salary marked as paid. Receipt: {$salary->receipt_number}");
     }

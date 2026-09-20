@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Actions\SaveExamResultsAction;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveExamResultsRequest;
@@ -39,23 +40,12 @@ class ExamController extends Controller
         return view('admin.exams.show', compact('exam','students','results'));
     }
 
-    public function saveResults(SaveExamResultsRequest $request, Exam $exam)
+    public function saveResults(SaveExamResultsRequest $request, Exam $exam, SaveExamResultsAction $action)
     {
         abort_if($exam->institute_id !== $this->institute()->id, 403);
 
-        foreach ($request->marks as $studentId => $marks) {
-            if ($marks === null || $marks === '') continue;
-            $pct   = $exam->max_marks > 0 ? ($marks / $exam->max_marks * 100) : 0;
-            $grade  = ExamResult::calcGrade($pct);
-            $result = $marks >= $exam->pass_marks ? 'pass' : 'fail';
-            ExamResult::updateOrCreate(
-                ['exam_id'=>$exam->id,'student_id'=>$studentId],
-                ['marks_obtained'=>$marks,'grade'=>$grade,'result'=>$result]
-            );
-        }
-        if ($request->boolean('mark_completed')) {
-            $exam->update(['status'=>'completed']);
-        }
+        $action->execute($exam, $request->validated()['marks'], $request->boolean('mark_completed'));
+
         return back()->with('success','Results saved successfully.');
     }
 

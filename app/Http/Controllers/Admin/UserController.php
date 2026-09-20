@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\ImportUsersAction;
 use App\Enums\Role;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
@@ -93,42 +94,13 @@ class UserController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    public function import(ImportUsersRequest $request)
+    public function import(ImportUsersRequest $request, ImportUsersAction $action)
     {
         $institute = $this->institute();
-        $handle    = fopen($request->file('file')->getPathname(), 'r');
-        fgetcsv($handle); // skip header
+        $result    = $action->execute($institute, $request->file('file'));
 
-        $imported = 0;
-        $skipped  = 0;
-
-        while (($row = fgetcsv($handle)) !== false) {
-            if (count($row) < 3) { $skipped++; continue; }
-
-            [$name, $email, $role] = $row;
-            $password = $row[3] ?? 'password@123';
-
-            $role  = strtolower(trim($role));
-            $email = strtolower(trim($email));
-
-            if (!in_array($role, StoreUserRequest::CREATABLE_ROLES)) { $skipped++; continue; }
-            if (User::where('email', $email)->exists()) { $skipped++; continue; }
-
-            User::create([
-                'institute_id' => $institute->id,
-                'name'         => trim($name),
-                'email'        => $email,
-                'role'         => $role,
-                'password'     => Hash::make($password),
-                'status'       => Status::Active->value,
-            ]);
-            $imported++;
-        }
-
-        fclose($handle);
-
-        $msg = "$imported user(s) imported.";
-        if ($skipped) $msg .= " $skipped row(s) skipped (duplicate email or invalid role).";
+        $msg = "{$result['imported']} user(s) imported.";
+        if ($result['skipped']) $msg .= " {$result['skipped']} row(s) skipped (duplicate email or invalid role).";
 
         return redirect()->route('admin.users.index')->with('success', $msg);
     }

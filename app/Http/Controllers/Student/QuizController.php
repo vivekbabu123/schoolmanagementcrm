@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Student;
 
+use App\Actions\SubmitQuizAttemptAction;
 use App\Http\Controllers\Controller;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -54,7 +55,7 @@ class QuizController extends Controller
         return view('student.quizzes.attempt', compact('quiz','questions','existing'));
     }
 
-    public function submit(Request $request, Quiz $quiz)
+    public function submit(Request $request, Quiz $quiz, SubmitQuizAttemptAction $action)
     {
         $user    = Auth::user();
         $attempt = QuizAttempt::where('quiz_id', $quiz->id)
@@ -62,30 +63,7 @@ class QuizController extends Controller
             ->whereNull('completed_at')
             ->firstOrFail();
 
-        $answers     = $request->input('answers', []);
-        $questions   = $quiz->questions()->get();
-        $score       = 0;
-        $correct     = 0;
-        $wrong       = 0;
-
-        foreach ($questions as $q) {
-            $given = $answers[$q->id] ?? null;
-            if ($given === $q->correct_answer) {
-                $score  += $q->marks;
-                $correct++;
-            } elseif ($given !== null) {
-                $wrong++;
-            }
-        }
-
-        $attempt->update([
-            'answers'       => $answers,
-            'score'         => $score,
-            'total_marks'   => $quiz->total_marks,
-            'correct_count' => $correct,
-            'wrong_count'   => $wrong,
-            'completed_at'  => now(),
-        ]);
+        $attempt = $action->execute($attempt, $quiz, $request->input('answers', []));
 
         return redirect()->route('student.quizzes.result', $attempt)
             ->with('success', 'Quiz submitted!');

@@ -1,13 +1,13 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\SaveAttendanceAction;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MarkAttendanceRequest;
 use App\Http\Requests\Admin\SaveAttendanceRequest;
 use App\Models\Attendance;
 use App\Models\EduClass;
-use App\Models\Section;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,25 +47,15 @@ class AttendanceController extends Controller
             compact('institute','class','students','date','sectionId','existing'));
     }
 
-    public function save(SaveAttendanceRequest $request)
+    public function save(SaveAttendanceRequest $request, SaveAttendanceAction $action)
     {
         $data = $request->validated();
 
         $institute = $this->institute();
-        $class = EduClass::where('id', $data['edu_class_id'])
-                         ->where('institute_id', $institute->id)->firstOrFail();
+        EduClass::where('id', $data['edu_class_id'])
+                ->where('institute_id', $institute->id)->firstOrFail();
 
-        foreach ($data['attendance'] as $studentId => $status) {
-            Attendance::updateOrCreate(
-                ['student_id' => $studentId, 'date' => $data['date']],
-                [
-                    'edu_class_id' => $data['edu_class_id'],
-                    'section_id'   => $data['section_id'] ?? null,
-                    'status'       => $status,
-                    'marked_by'    => Auth::id(),
-                ]
-            );
-        }
+        $action->execute($data, Auth::id());
 
         return redirect()->route('admin.attendance.index')
                          ->with('success', 'Attendance saved for ' . $data['date'] . '.');
