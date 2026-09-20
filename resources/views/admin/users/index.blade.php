@@ -207,6 +207,12 @@
 
             {{-- Class/Section — only for students --}}
             <div id="classFields" class="d-none">
+                @if($classes->isEmpty())
+                    <div class="alert alert-warning py-2 px-3 small mb-3">
+                        <i class="bi bi-exclamation-triangle me-1"></i>No classes created yet —
+                        <a href="{{ route('admin.classes.index') }}">create one first</a> to assign this student to a class.
+                    </div>
+                @else
                 <div class="mb-3">
                     <label class="mod-form-label">Class</label>
                     <select name="edu_class_id" class="mod-form-select" id="classSelect2">
@@ -226,6 +232,7 @@
                         <option value="">— Select Section —</option>
                     </select>
                 </div>
+                @endif
             </div>
 
             <div class="d-grid mt-4">
@@ -299,8 +306,8 @@ document.getElementById('roleSelect').addEventListener('change', function () {
     document.getElementById('classFields').classList.toggle('d-none', this.value !== 'student');
 });
 
-// Class → populate sections
-document.getElementById('classSelect2').addEventListener('change', function () {
+// Class → populate sections (elements only exist once at least one class has been created)
+document.getElementById('classSelect2')?.addEventListener('change', function () {
     const sec = document.getElementById('sectionSelect2');
     sec.innerHTML = '<option value="">— Select Section —</option>';
     const sections = JSON.parse(this.options[this.selectedIndex]?.dataset?.sections || '[]');

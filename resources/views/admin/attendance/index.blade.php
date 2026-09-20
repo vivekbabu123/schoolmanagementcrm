@@ -20,6 +20,16 @@
     </div>
 @endif
 
+@if($classes->isEmpty())
+    <div class="mod-card">
+        <div class="empty-state-box">
+            <div class="empty-state-icon empty-icon-blue"><i class="bi bi-collection fs-4"></i></div>
+            <p class="empty-state-text">No classes found. Create classes first, then come back to mark attendance.</p>
+            <a href="{{ route('admin.classes.index') }}" class="btn-add-new">Go to Classes</a>
+        </div>
+    </div>
+@else
+
 {{-- Selection Form --}}
 <div class="att-select-bar">
     <div class="att-select-title">
@@ -64,6 +74,7 @@
         <i class="bi bi-calendar3 me-1"></i>View History
     </a>
 </div>
+@endif
 
 {{-- Module overview cards --}}
 <div class="row g-3 mt-3">

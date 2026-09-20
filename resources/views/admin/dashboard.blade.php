@@ -28,6 +28,21 @@
     </div>
 @endif
 
+{{-- Getting Started guide for a brand-new institute --}}
+@if($stats['total_classes'] === 0)
+    <div class="mod-alert mod-alert-success mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+            <strong><i class="bi bi-signpost-split me-2"></i>Let's set up {{ $institute->name }}</strong>
+            <div class="small text-muted mt-1">
+                Start by creating your first class — students, attendance, exams and timetable all need at least one class to exist first.
+            </div>
+        </div>
+        <a href="{{ route('admin.classes.index') }}" class="btn btn-dark btn-sm">
+            <i class="bi bi-collection me-1"></i> Create First Class
+        </a>
+    </div>
+@endif
+
 {{-- Stats Row --}}
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
@@ -153,6 +168,9 @@
                 <span class="dash-chart-title">Quick Actions</span>
             </div>
             <div class="p-3 d-flex flex-column gap-2">
+                <a href="{{ route('admin.classes.index') }}" class="qa-btn w-100">
+                    <i class="bi bi-collection"></i><span>Classes</span>
+                </a>
                 <a href="{{ route('admin.salaries.index') }}" class="qa-btn w-100">
                     <i class="bi bi-wallet2"></i><span>Salary</span>
                 </a>

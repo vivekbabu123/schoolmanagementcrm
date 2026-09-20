@@ -98,11 +98,16 @@
 
                         {{-- Student-only fields: class, section, guardian --}}
                         <div id="studentOnlyFields" style="display:none!important">
-                            @if($classes->isNotEmpty())
                             <div class="mb-4 p-3 rounded-3 border bg-light">
                                 <div class="fw-semibold small mb-3 text-muted text-uppercase" style="letter-spacing:.06em;">
                                     <i class="bi bi-collection me-1"></i> Assign Class & Section
                                 </div>
+                                @if($classes->isEmpty())
+                                    <div class="alert alert-warning py-2 px-3 small mb-0 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                        <span><i class="bi bi-exclamation-triangle me-1"></i>No classes created yet — this student will be added without a class.</span>
+                                        <a href="{{ route('admin.classes.index') }}" class="btn btn-sm btn-outline-dark">Create a Class</a>
+                                    </div>
+                                @else
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label fw-medium small">Class</label>
@@ -127,8 +132,8 @@
                                         @error('section_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                 </div>
+                                @endif
                             </div>
-                            @endif
 
                             @if($guardians->isNotEmpty())
                             <div class="mb-4 p-3 rounded-3 border bg-light">
@@ -166,10 +171,9 @@
 @endsection
 
 @push('scripts')
-@if($classes->isNotEmpty())
 <script>
 (function () {
-    // sections data: { classId: [{id, name}, ...] }
+    // sections data: { classId: [{id, name}, ...] } — empty object if no classes exist yet
     const sectionsData = @json($classes->mapWithKeys(fn($c) => [$c->id => $c->sections->map(fn($s) => ['id'=>$s->id,'name'=>$s->name])]));
 
     const radios        = document.querySelectorAll('input[name="role"]');
@@ -187,6 +191,7 @@
     }
 
     function populateSections() {
+        if (!classSelect || !secSelect) return;
         const classId = classSelect.value;
         secSelect.innerHTML = '<option value="">— Select Section —</option>';
         if (classId && sectionsData[classId]) {
@@ -200,12 +205,11 @@
     }
 
     radios.forEach(r => r.addEventListener('change', toggleFields));
-    classSelect.addEventListener('change', populateSections);
+    if (classSelect) classSelect.addEventListener('change', populateSections);
 
     // Run on load (in case role is pre-selected via URL param)
     toggleFields();
     populateSections();
 })();
 </script>
-@endif
 @endpush

@@ -9,9 +9,15 @@
         <h1 class="page-header-title">Exams & Results</h1>
         <p class="page-header-sub">Schedule exams, enter marks, and view class results</p>
     </div>
-    <button class="btn-add-new" data-bs-toggle="offcanvas" data-bs-target="#addExamPanel">
-        <i class="bi bi-plus-lg"></i> Schedule Exam
-    </button>
+    @if($classes->isEmpty())
+        <a href="{{ route('admin.classes.index') }}" class="btn-add-new">
+            <i class="bi bi-collection"></i> Create a Class First
+        </a>
+    @else
+        <button class="btn-add-new" data-bs-toggle="offcanvas" data-bs-target="#addExamPanel">
+            <i class="bi bi-plus-lg"></i> Schedule Exam
+        </button>
+    @endif
 </div>
 
 @if(session('success'))
