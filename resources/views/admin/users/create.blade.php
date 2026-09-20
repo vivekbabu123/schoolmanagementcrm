@@ -1,0 +1,211 @@
+@extends('layouts.app')
+
+@section('title', 'Add User')
+@section('page_title', 'Add User')
+
+@section('content')
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">Users</a></li>
+            <li class="breadcrumb-item active">Add User</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="fw-semibold mb-0">
+                        <i class="bi bi-person-plus me-2 text-primary"></i>Add New User
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+
+                    @if($errors->any())
+                        <div class="alert alert-danger py-2 mb-4">
+                            <ul class="mb-0 ps-3 small">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('admin.users.store') }}">
+                        @csrf
+
+                        {{-- Role Selection --}}
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Role <span class="text-danger">*</span></label>
+                            <div class="row g-2" id="roleSelector">
+                                @foreach([
+                                    ['value' => 'teacher',  'label' => 'Teacher',  'icon' => 'bi-person-workspace', 'color' => 'success'],
+                                    ['value' => 'student',  'label' => 'Student',  'icon' => 'bi-mortarboard',      'color' => 'primary'],
+                                    ['value' => 'employee', 'label' => 'Employee', 'icon' => 'bi-briefcase',        'color' => 'warning'],
+                                    ['value' => 'parent',   'label' => 'Parent',   'icon' => 'bi-people',           'color' => 'info'],
+                                ] as $r)
+                                    <div class="col-6 col-md-3">
+                                        <input type="radio" class="btn-check" name="role"
+                                               id="role_{{ $r['value'] }}" value="{{ $r['value'] }}"
+                                               {{ old('role', request('role')) === $r['value'] ? 'checked' : '' }}>
+                                        <label class="btn btn-outline-{{ $r['color'] }} w-100 d-flex flex-column align-items-center py-3 gap-1"
+                                               for="role_{{ $r['value'] }}">
+                                            <i class="bi {{ $r['icon'] }} fs-4"></i>
+                                            <span class="small fw-medium">{{ $r['label'] }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+                            @error('role')
+                                <div class="text-danger small mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        {{-- Name --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name"
+                                   class="form-control @error('name') is-invalid @enderror"
+                                   value="{{ old('name') }}" placeholder="Enter full name" required>
+                            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+
+                        {{-- Email --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email"
+                                   class="form-control @error('email') is-invalid @enderror"
+                                   value="{{ old('email') }}" placeholder="user@example.com" required>
+                            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+
+                        {{-- Password --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Password <span class="text-danger">*</span></label>
+                            <input type="password" name="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   placeholder="Min 8 characters" required>
+                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Confirm Password <span class="text-danger">*</span></label>
+                            <input type="password" name="password_confirmation"
+                                   class="form-control" placeholder="Repeat password" required>
+                        </div>
+
+                        {{-- Student-only fields: class, section, guardian --}}
+                        <div id="studentOnlyFields" style="display:none!important">
+                            @if($classes->isNotEmpty())
+                            <div class="mb-4 p-3 rounded-3 border bg-light">
+                                <div class="fw-semibold small mb-3 text-muted text-uppercase" style="letter-spacing:.06em;">
+                                    <i class="bi bi-collection me-1"></i> Assign Class & Section
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-medium small">Class</label>
+                                        <select name="edu_class_id" id="classSelect"
+                                                class="form-select @error('edu_class_id') is-invalid @enderror">
+                                            <option value="">— Select Class —</option>
+                                            @foreach($classes as $cls)
+                                                <option value="{{ $cls->id }}"
+                                                        {{ old('edu_class_id') == $cls->id ? 'selected' : '' }}>
+                                                    {{ $cls->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('edu_class_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-medium small">Section</label>
+                                        <select name="section_id" id="sectionSelect"
+                                                class="form-select @error('section_id') is-invalid @enderror">
+                                            <option value="">— Select Section —</option>
+                                        </select>
+                                        @error('section_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                </div>
+                            </div>
+                            @endif
+
+                            @if($guardians->isNotEmpty())
+                            <div class="mb-4 p-3 rounded-3 border bg-light">
+                                <div class="fw-semibold small mb-3 text-muted text-uppercase" style="letter-spacing:.06em;">
+                                    <i class="bi bi-people me-1"></i> Link Parent / Guardian (Optional)
+                                </div>
+                                <select name="guardian_id" class="form-select @error('guardian_id') is-invalid @enderror">
+                                    <option value="">— No Guardian —</option>
+                                    @foreach($guardians as $g)
+                                        <option value="{{ $g->id }}" {{ old('guardian_id') == $g->id ? 'selected' : '' }}>
+                                            {{ $g->name }} &mdash; {{ $g->email }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('guardian_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            @endif
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-person-plus me-1"></i> Add User
+                            </button>
+                            <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+@endsection
+
+@push('scripts')
+@if($classes->isNotEmpty())
+<script>
+(function () {
+    // sections data: { classId: [{id, name}, ...] }
+    const sectionsData = @json($classes->mapWithKeys(fn($c) => [$c->id => $c->sections->map(fn($s) => ['id'=>$s->id,'name'=>$s->name])]));
+
+    const radios        = document.querySelectorAll('input[name="role"]');
+    const studentFields = document.getElementById('studentOnlyFields');
+    const classSelect   = document.getElementById('classSelect');
+    const secSelect     = document.getElementById('sectionSelect');
+
+    function toggleFields() {
+        const role = document.querySelector('input[name="role"]:checked')?.value;
+        if (role === 'student') {
+            studentFields.style.removeProperty('display');
+        } else {
+            studentFields.style.setProperty('display', 'none', 'important');
+        }
+    }
+
+    function populateSections() {
+        const classId = classSelect.value;
+        secSelect.innerHTML = '<option value="">— Select Section —</option>';
+        if (classId && sectionsData[classId]) {
+            sectionsData[classId].forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                secSelect.appendChild(opt);
+            });
+        }
+    }
+
+    radios.forEach(r => r.addEventListener('change', toggleFields));
+    classSelect.addEventListener('change', populateSections);
+
+    // Run on load (in case role is pre-selected via URL param)
+    toggleFields();
+    populateSections();
+})();
+</script>
+@endif
+@endpush

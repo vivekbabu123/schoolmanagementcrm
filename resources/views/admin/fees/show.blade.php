@@ -1,0 +1,150 @@
+@extends('layouts.app')
+@section('title', $fee->name . ' — Collections')
+@section('page_title', 'Fee Collections')
+
+@section('content')
+
+<div class="mod-page-header">
+    <div class="mod-badge-row">
+        <span class="{{ $institute->typeBadgeClass() }}">
+            <i class="bi {{ $institute->typeIcon() }} me-1"></i>{{ $institute->typeLabel() }}
+        </span>
+        <span class="text-muted small">
+            / <a href="{{ route('admin.fees.index') }}" class="text-decoration-none text-muted">Fees</a>
+        </span>
+    </div>
+    <h1 class="mod-page-title">{{ $fee->name }}</h1>
+    <p class="mod-page-subtitle">
+        ₹{{ number_format($fee->amount, 0) }} &nbsp;·&nbsp; {{ $fee->frequencyLabel() }}
+        @if($fee->eduClass) &nbsp;·&nbsp; {{ $fee->eduClass->name }} @endif
+    </p>
+</div>
+
+@if(session('success'))
+    <div class="mod-alert mod-alert-success">
+        <i class="bi bi-check-circle-fill"></i>{{ session('success') }}
+    </div>
+@endif
+
+{{-- Summary --}}
+<div class="mod-summary-row mb-4">
+    @php
+        $paid    = $collections->where('status','paid')->count();
+        $partial = $collections->where('status','partial')->count();
+        $pending = $collections->whereIn('status',['pending'])->count();
+        $total   = $collections->total();
+    @endphp
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-green"><i class="bi bi-check-circle"></i></div>
+        <div><div class="mod-summary-val">{{ $paid }}</div><div class="mod-summary-lbl">Paid</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-amber"><i class="bi bi-half"></i></div>
+        <div><div class="mod-summary-val">{{ $partial }}</div><div class="mod-summary-lbl">Partial</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-red"><i class="bi bi-clock-history"></i></div>
+        <div><div class="mod-summary-val">{{ $pending }}</div><div class="mod-summary-lbl">Pending</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-blue"><i class="bi bi-people"></i></div>
+        <div><div class="mod-summary-val">{{ $total }}</div><div class="mod-summary-lbl">Total Entries</div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="mod-card">
+            <div class="mod-card-head">
+                <span class="mod-card-head-title">
+                    <i class="bi bi-receipt text-primary"></i> Collection Entries
+                </span>
+            </div>
+
+            @if($collections->isEmpty())
+                <div class="empty-state-box">
+                    <div class="empty-state-icon empty-state-icon-fee"><i class="bi bi-receipt"></i></div>
+                    <p class="empty-state-text">No entries yet. Generate fee bills using the form.</p>
+                </div>
+            @else
+                @foreach($collections as $col)
+                <div class="pay-row">
+                    <div class="pay-avatar">{{ strtoupper(substr($col->student->name ?? 'S', 0, 1)) }}</div>
+                    <div class="flex-grow-1">
+                        <div class="pay-student-name">{{ $col->student->name ?? '—' }}</div>
+                        <div class="pay-due-date">Due: {{ $col->due_date->format('d M Y') }}
+                            @if($col->receipt_number)
+                                &nbsp;<span class="receipt-chip"><i class="bi bi-ticket"></i>{{ $col->receipt_number }}</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="pay-amount-col me-3">
+                        <div class="pay-amount-paid">₹{{ number_format($col->paid_amount, 0) }}</div>
+                        @if($col->balance() > 0)
+                            <div class="pay-amount-balance">Balance: ₹{{ number_format($col->balance(), 0) }}</div>
+                        @endif
+                    </div>
+                    <div class="me-3">
+                        <span class="{{ $col->statusBadgeClass() }}">{{ ucfirst($col->status) }}</span>
+                    </div>
+                    @if($col->status !== 'paid' && $col->status !== 'waived')
+                    <form action="{{ route('admin.fees.collect', $col) }}" method="POST">
+                        @csrf
+                        <div class="pay-inline-form">
+                            <input type="number" name="paid_amount" class="pay-inline-input"
+                                   placeholder="₹ amount"
+                                   value="{{ $col->balance() > 0 ? $col->balance() : $col->amount }}"
+                                   min="0.01" step="0.01" required>
+                            <button type="submit" class="pay-inline-btn">
+                                <i class="bi bi-check-lg"></i> Collect
+                            </button>
+                        </div>
+                    </form>
+                    @endif
+                </div>
+                @endforeach
+
+                <div class="p-3">
+                    {{ $collections->links() }}
+                </div>
+            @endif
+        </div>
+    </div>
+
+    {{-- Right: Generate bills --}}
+    <div class="col-lg-4">
+        <div class="mod-card">
+            <div class="mod-card-head">
+                <span class="mod-card-head-title">
+                    <i class="bi bi-lightning-charge text-warning"></i> Generate Bills
+                </span>
+            </div>
+            <div class="p-4">
+                <p class="text-muted small mb-3">
+                    Generate a fee entry for every
+                    @if($fee->eduClass) <strong>{{ $fee->eduClass->name }}</strong> @else <strong>all students</strong> @endif
+                    student. Existing entries for the same due date are skipped.
+                </p>
+                <form action="{{ route('admin.fees.generate', $fee) }}" method="POST">
+                    @csrf
+                    <div class="mb-4">
+                        <label class="mod-form-label">Due Date <span class="text-danger">*</span></label>
+                        <input type="date" name="due_date" class="mod-form-input"
+                               value="{{ now()->day($fee->due_day)->format('Y-m-d') }}" required>
+                    </div>
+                    <button type="submit" class="btn-generate-fee w-100">
+                        <i class="bi bi-lightning-charge"></i> Generate Fee Bills
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="{{ route('admin.fees.index') }}" class="btn btn-outline-secondary w-100 rounded-3">
+                <i class="bi bi-arrow-left me-2"></i>Back to Fee Structures
+            </a>
+        </div>
+    </div>
+</div>
+
+@endsection

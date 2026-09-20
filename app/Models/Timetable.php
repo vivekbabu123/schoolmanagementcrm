@@ -1,0 +1,41 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Timetable extends Model
+{
+    protected $fillable = [
+        'institute_id','edu_class_id','section_id','teacher_id',
+        'day_of_week','period_number','subject','start_time','end_time','room',
+    ];
+
+    protected $casts = [
+        'start_time' => 'datetime:H:i',
+        'end_time'   => 'datetime:H:i',
+    ];
+
+    public function eduClass(): BelongsTo  { return $this->belongsTo(EduClass::class); }
+    public function section(): BelongsTo   { return $this->belongsTo(Section::class); }
+    public function teacher(): BelongsTo   { return $this->belongsTo(User::class, 'teacher_id'); }
+    public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
+
+    public static function days(): array
+    {
+        return ['monday','tuesday','wednesday','thursday','friday','saturday'];
+    }
+
+    public static function dayLabel(string $day): string
+    {
+        return ucfirst($day);
+    }
+
+    public function timeRange(): string
+    {
+        if ($this->start_time && $this->end_time) {
+            return $this->start_time->format('h:i A').' – '.$this->end_time->format('h:i A');
+        }
+        return '';
+    }
+}

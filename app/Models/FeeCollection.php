@@ -1,0 +1,39 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class FeeCollection extends Model
+{
+    protected $fillable = [
+        'fee_structure_id','student_id','amount','paid_amount',
+        'due_date','paid_date','status','receipt_number','remarks','collected_by',
+    ];
+
+    protected $casts = [
+        'amount'      => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'due_date'    => 'date',
+        'paid_date'   => 'date',
+    ];
+
+    public function feeStructure(): BelongsTo { return $this->belongsTo(FeeStructure::class); }
+    public function student(): BelongsTo      { return $this->belongsTo(User::class, 'student_id'); }
+    public function collectedBy(): BelongsTo  { return $this->belongsTo(User::class, 'collected_by'); }
+
+    public function balance(): float { return (float)$this->amount - (float)$this->paid_amount; }
+
+    public function statusBadgeClass(): string {
+        return match($this->status) {
+            'paid'    => 'badge-fee-paid',
+            'partial' => 'badge-fee-partial',
+            'waived'  => 'badge-fee-waived',
+            default   => 'badge-fee-pending',
+        };
+    }
+
+    public static function generateReceiptNumber(): string {
+        return 'RCP-' . strtoupper(substr(md5(uniqid()), 0, 8));
+    }
+}

@@ -1,0 +1,94 @@
+<?php
+namespace App\Http\Controllers\Guardian;
+
+use App\Http\Controllers\Controller;
+use App\Models\FeeCollection;
+use App\Models\SelfAttendance;
+use App\Models\ExamResult;
+use App\Models\Notice;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+
+class ChildController extends Controller
+{
+    private function getChild(int $childId): User
+    {
+        $parent = Auth::user();
+        $child  = User::findOrFail($childId);
+        abort_if($child->guardian_id !== $parent->id, 403);
+        return $child;
+    }
+
+    public function attendance(int $childId)
+    {
+        $child     = $this->getChild($childId);
+        $institute = Auth::user()->institute;
+
+        $records = SelfAttendance::where('user_id', $child->id)
+            ->latest('date')
+            ->paginate(20);
+
+        $stats = [
+            'month_present' => SelfAttendance::where('user_id', $child->id)
+                ->whereMonth('date', now()->month)->whereYear('date', now()->year)->count(),
+            'total_days'    => SelfAttendance::where('user_id', $child->id)->count(),
+        ];
+        $stats['pct'] = now()->day > 0 ? round($stats['month_present'] / now()->day * 100) : 0;
+
+        return view('guardian.child.attendance', compact('child','records','stats','institute'));
+    }
+
+    public function fees(int $childId)
+    {
+        $child     = $this->getChild($childId);
+        $institute = Auth::user()->institute;
+
+        $fees = FeeCollection::where('student_id', $child->id)
+            ->with('feeStructure')
+            ->latest()
+            ->paginate(15);
+
+        $summary = [
+            'total_billed' => FeeCollection::where('student_id', $child->id)->sum('amount'),
+            'total_paid'   => FeeCollection::where('student_id', $child->id)->sum('paid_amount'),
+            'pending'      => FeeCollection::where('student_id', $child->id)->whereIn('status',['pending','partial'])->count(),
+        ];
+        $summary['balance'] = $summary['total_billed'] - $summary['total_paid'];
+
+        return view('guardian.child.fees', compact('child','fees','summary','institute'));
+    }
+
+    public function results(int $childId)
+    {
+        $child     = $this->getChild($childId);
+        $institute = Auth::user()->institute;
+
+        $results = ExamResult::where('student_id', $child->id)
+            ->with(['exam.eduClass'])
+            ->latest()
+            ->paginate(15);
+
+        $stats = [
+            'total'  => ExamResult::where('student_id', $child->id)->count(),
+            'passed' => ExamResult::where('student_id', $child->id)->where('result','pass')->count(),
+        ];
+
+        return view('guardian.child.results', compact('child','results','stats','institute'));
+    }
+
+    public function notices()
+    {
+        $user      = Auth::user();
+        $institute = $user->institute;
+
+        $notices = Notice::where('institute_id', $institute?->id)
+            ->where('is_published', true)
+            ->where(fn($q) => $q->whereNull('expires_at')->orWhere('expires_at','>=',now()))
+            ->with('creator')
+            ->orderByDesc('is_pinned')
+            ->latest()
+            ->paginate(20);
+
+        return view('guardian.child.notices', compact('notices','institute','user'));
+    }
+}

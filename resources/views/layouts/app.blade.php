@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Dashboard') — Institute CRM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+
+</head>
+<body class="bg-light">
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="d-flex" id="wrapper">
+
+    {{-- ── SIDEBAR ──────────────────────────────────────────────── --}}
+    <div class="sidebar bg-dark d-flex flex-column position-sticky top-0 vh-100" id="sidebar">
+
+        {{-- Brand --}}
+        <div class="px-3 py-3 border-bottom border-secondary">
+            <div class="d-flex align-items-center gap-2">
+                <div class="nav-logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                    <div class="sidebar-brand-name">EduSaaS</div>
+                    @if(auth()->user()->institute)
+                        <div class="sidebar-type-label">{{ auth()->user()->institute->typeLabel() }}</div>
+                    @elseif(auth()->user()->isSuperAdmin())
+                        <div class="sidebar-type-label">Super Admin</div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- Navigation --}}
+        <nav class="flex-grow-1 py-2 overflow-y-auto">
+            <ul class="nav flex-column">
+
+                {{-- ── SUPER ADMIN ── --}}
+                @if(auth()->user()->isSuperAdmin())
+                    <li class="sidebar-section-label">Main</li>
+                    <li class="nav-item">
+                        <a href="{{ route('superadmin.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Management</li>
+                    <li class="nav-item">
+                        <a href="{{ route('superadmin.institutes.index') }}"
+                           class="nav-link {{ request()->routeIs('superadmin.institutes.*') ? 'active' : '' }}">
+                            <i class="bi bi-building me-2"></i> Institutes
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('profile.index') }}"
+                           class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-circle me-2"></i> My Profile
+                        </a>
+                    </li>
+
+                {{-- ── ADMIN ── --}}
+                @elseif(auth()->user()->isAdmin())
+                    <li class="sidebar-section-label">Main</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">People</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                            <i class="bi bi-people me-2"></i> All Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.create') }}?role=teacher"
+                           class="nav-link">
+                            <i class="bi bi-person-workspace me-2"></i> Add Teacher
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.create') }}?role=student"
+                           class="nav-link">
+                            <i class="bi bi-mortarboard me-2"></i> Add Student
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.create') }}?role=employee"
+                           class="nav-link">
+                            <i class="bi bi-briefcase me-2"></i> Add Employee
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.create') }}?role=parent"
+                           class="nav-link">
+                            <i class="bi bi-people-fill me-2"></i> Add Parent
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Finance</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.fees.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.fees.*') ? 'active' : '' }}">
+                            <i class="bi bi-cash-coin me-2"></i> Fees
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.salaries.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.salaries.*') ? 'active' : '' }}">
+                            <i class="bi bi-wallet2 me-2"></i> Salaries
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Academic</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.classes.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.classes.*') ? 'active' : '' }}">
+                            <i class="bi bi-collection me-2"></i> Classes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-check me-2"></i> Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.exams.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.exams.*') ? 'active' : '' }}">
+                            <i class="bi bi-clipboard2-check me-2"></i> Exams
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.leaves.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.leaves.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-minus me-2"></i> Leave Requests
+                            @php $pendingLeaves = \App\Models\LeaveApplication::where('institute_id', auth()->user()->institute_id ?? 0)->whereHas('applicant', fn($q) => $q->where('role','employee'))->where('status','pending')->count(); @endphp
+                            @if($pendingLeaves > 0)
+                                <span class="sidebar-badge">{{ $pendingLeaves }}</span>
+                            @endif
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.documents.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.documents.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-check me-2"></i> Staff Documents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.self_attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.self_attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera me-2"></i> Selfie Attendance
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Scheduling</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.timetable.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.timetable.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar3 me-2"></i> Timetable
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Communication</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.notices.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.notices.*') ? 'active' : '' }}">
+                            <i class="bi bi-megaphone me-2"></i> Notice Board
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('profile.index') }}"
+                           class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-circle me-2"></i> My Profile
+                        </a>
+                    </li>
+
+                {{-- ── TEACHER ── --}}
+                @elseif(auth()->user()->isTeacher())
+                    <li class="sidebar-section-label">Main</li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Teaching</li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.videos.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.videos.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera-video me-2"></i> Video Lectures
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.materials.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.materials.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-pdf me-2"></i> Study Materials
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.documents.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.documents.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-check me-2"></i> My Documents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera me-2"></i> Mark Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.leaves.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.leaves.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-minus me-2"></i> Leave Requests
+                            @php $tlPending = \App\Models\LeaveApplication::where('institute_id', auth()->user()->institute_id ?? 0)->whereHas('applicant', fn($q) => $q->where('role','student'))->where('status','pending')->count(); @endphp
+                            @if($tlPending > 0)
+                                <span class="sidebar-badge">{{ $tlPending }}</span>
+                            @endif
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.quizzes.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.quizzes.*') ? 'active' : '' }}">
+                            <i class="bi bi-patch-question me-2"></i> Quizzes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.timetable.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.timetable.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar3 me-2"></i> My Timetable
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Communication</li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.notices.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.notices.*') ? 'active' : '' }}">
+                            <i class="bi bi-megaphone me-2"></i> Notice Board
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.tasks.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.tasks.*') ? 'active' : '' }}">
+                            <i class="bi bi-clipboard2-plus me-2"></i> Parent Tasks
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('profile.index') }}"
+                           class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-circle me-2"></i> My Profile
+                        </a>
+                    </li>
+
+                {{-- ── STUDENT ── --}}
+                @elseif(auth()->user()->isStudent())
+                    <li class="sidebar-section-label">Main</li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Learning</li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.videos.index') }}"
+                           class="nav-link {{ request()->routeIs('student.videos.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera-video me-2"></i> Video Lectures
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.materials.index') }}"
+                           class="nav-link {{ request()->routeIs('student.materials.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-pdf me-2"></i> Study Material
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.documents.index') }}"
+                           class="nav-link {{ request()->routeIs('student.documents.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-check me-2"></i> My Documents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('student.attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera me-2"></i> Mark Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.leaves.index') }}"
+                           class="nav-link {{ request()->routeIs('student.leaves.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-minus me-2"></i> Leave
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.quizzes.index') }}"
+                           class="nav-link {{ request()->routeIs('student.quizzes.*') ? 'active' : '' }}">
+                            <i class="bi bi-patch-question me-2"></i> Quizzes
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Finance</li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.fees.index') }}"
+                           class="nav-link {{ request()->routeIs('student.fees.*') ? 'active' : '' }}">
+                            <i class="bi bi-cash-coin me-2"></i> My Fees
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Academic</li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.timetable.index') }}"
+                           class="nav-link {{ request()->routeIs('student.timetable.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar3 me-2"></i> My Timetable
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.exams.index') }}"
+                           class="nav-link {{ request()->routeIs('student.exams.*') ? 'active' : '' }}">
+                            <i class="bi bi-clipboard2-check me-2"></i> Exam Results
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Communication</li>
+                    <li class="nav-item">
+                        <a href="{{ route('student.notices.index') }}"
+                           class="nav-link {{ request()->routeIs('student.notices.*') ? 'active' : '' }}">
+                            <i class="bi bi-megaphone me-2"></i> Notice Board
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('profile.index') }}"
+                           class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-circle me-2"></i> My Profile
+                        </a>
+                    </li>
+
+                {{-- ── EMPLOYEE ── --}}
+                @elseif(auth()->user()->isEmployee())
+                    <li class="sidebar-section-label">Main</li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('employee.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">My Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('employee.attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera me-2"></i> Mark Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.leaves.index') }}"
+                           class="nav-link {{ request()->routeIs('employee.leaves.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-minus me-2"></i> Leave
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.salaries.index') }}"
+                           class="nav-link {{ request()->routeIs('employee.salaries.*') ? 'active' : '' }}">
+                            <i class="bi bi-wallet2 me-2"></i> My Salary
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.documents.index') }}"
+                           class="nav-link {{ request()->routeIs('employee.documents.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-check me-2"></i> My Documents
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('profile.index') }}"
+                           class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-circle me-2"></i> My Profile
+                        </a>
+                    </li>
+
+                {{-- ── GUARDIAN (PARENT) ── --}}
+                @elseif(auth()->user()->isGuardian())
+                    <li class="sidebar-section-label">Main</li>
+                    <li class="nav-item">
+                        <a href="{{ route('guardian.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('guardian.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">My Child</li>
+                    <li class="nav-item">
+                        <a href="{{ route('guardian.dashboard') }}"
+                           class="nav-link {{ request()->routeIs('guardian.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-mortarboard me-2"></i> Child Overview
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('guardian.notices') }}"
+                           class="nav-link {{ request()->routeIs('guardian.notices') ? 'active' : '' }}">
+                            <i class="bi bi-megaphone me-2"></i> Notice Board
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('guardian.tasks.index') }}"
+                           class="nav-link {{ request()->routeIs('guardian.tasks.*') ? 'active' : '' }}">
+                            <i class="bi bi-clipboard2-check me-2"></i> Tasks
+                            @php $gtPending = \App\Models\ParentTask::where('guardian_id', auth()->id())->where('status','pending')->count(); @endphp
+                            @if($gtPending > 0)
+                                <span class="sidebar-badge">{{ $gtPending }}</span>
+                            @endif
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label">Account</li>
+                    <li class="nav-item">
+                        <a href="{{ route('profile.index') }}"
+                           class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-circle me-2"></i> My Profile
+                        </a>
+                    </li>
+                @endif
+
+            </ul>
+        </nav>
+
+        {{-- User info --}}
+        <div class="border-top border-secondary px-3 py-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle bg-{{ auth()->user()->role->avatarColor() }}">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+                <div class="overflow-hidden">
+                    <div class="sidebar-user-name">{{ auth()->user()->name }}</div>
+                    <div class="sidebar-user-role">{{ auth()->user()->roleLabel() }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{-- ── END SIDEBAR ──────────────────────────────────────────── --}}
+
+    {{-- ── PAGE CONTENT ─────────────────────────────────────────── --}}
+    <div class="flex-grow-1 d-flex flex-column" id="page-content">
+
+        {{-- Topbar --}}
+        <nav class="topbar bg-white border-bottom d-flex align-items-center px-4 sticky-top">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggle">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+
+            <div class="d-none d-md-block">
+                <span class="text-muted small">@yield('page_title', 'Dashboard')</span>
+            </div>
+
+            <div class="ms-auto d-flex align-items-center gap-3">
+                @if(auth()->user()->institute)
+                    <span class="{{ auth()->user()->institute->typeBadgeClass() }} d-none d-md-inline-block">
+                        <i class="bi {{ auth()->user()->institute->typeIcon() }} me-1"></i>
+                        {{ auth()->user()->institute->name }}
+                    </span>
+                @endif
+
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2"
+                            data-bs-toggle="dropdown">
+                        <div class="avatar-circle-sm bg-{{ auth()->user()->role->avatarColor() }}">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                        <span class="d-none d-md-inline">{{ auth()->user()->name }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header">{{ auth()->user()->roleLabel() }}</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        {{-- Main content --}}
+        <main class="flex-grow-1 p-3 p-md-4">
+            @yield('content')
+        </main>
+
+    </div>
+    {{-- ── END PAGE CONTENT ─────────────────────────────────────── --}}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@stack('scripts')
+<script>
+    const sidebar   = document.getElementById('sidebar');
+    const backdrop  = document.getElementById('sidebarBackdrop');
+    const toggleBtn = document.getElementById('sidebarToggle');
+
+    function openSidebar()  { sidebar.classList.add('sidebar-open');    backdrop.classList.add('show'); }
+    function closeSidebar() { sidebar.classList.remove('sidebar-open'); backdrop.classList.remove('show'); }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', () => {
+        sidebar.classList.contains('sidebar-open') ? closeSidebar() : openSidebar();
+    });
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+</script>
+</body>
+</html>

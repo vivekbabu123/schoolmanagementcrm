@@ -1,0 +1,62 @@
+@extends('layouts.app')
+@section('title', "{{ $child->name }}'s Fee Status")
+@section('page_title', 'Child Fees')
+
+@section('content')
+<div class="page-header-strip">
+    <div>
+        <h1 class="page-header-title">{{ $child->name }}'s Fee Status</h1>
+        <p class="page-header-sub">{{ $institute?->name }}</p>
+    </div>
+    <a href="{{ route('guardian.dashboard') }}" class="btn-export">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="mod-summary-row mb-4">
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-blue"><i class="bi bi-receipt-cutoff"></i></div>
+        <div><div class="mod-summary-val">₹{{ number_format($summary['total_billed'], 0) }}</div><div class="mod-summary-lbl">Total Billed</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-green"><i class="bi bi-cash-coin"></i></div>
+        <div><div class="mod-summary-val">₹{{ number_format($summary['total_paid'], 0) }}</div><div class="mod-summary-lbl">Paid</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-red"><i class="bi bi-clock-history"></i></div>
+        <div><div class="mod-summary-val">₹{{ number_format($summary['balance'], 0) }}</div><div class="mod-summary-lbl">Balance Due</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="mod-summary-val">{{ $summary['pending'] }}</div><div class="mod-summary-lbl">Pending Bills</div></div>
+    </div>
+</div>
+
+<div class="dash-chart-card">
+    <div class="dash-chart-head">
+        <span class="dash-chart-title"><i class="bi bi-receipt-cutoff me-2 text-army"></i>Fee Details</span>
+    </div>
+    <div class="table-responsive">
+        <table class="mod-table">
+            <thead>
+                <tr><th>Fee Structure</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @forelse($fees as $fee)
+                <tr>
+                    <td><div class="tbl-name">{{ $fee->feeStructure?->name ?? '—' }}</div></td>
+                    <td>₹{{ number_format($fee->amount, 0) }}</td>
+                    <td class="text-army fw-semibold">₹{{ number_format($fee->paid_amount, 0) }}</td>
+                    <td class="{{ $fee->balance() > 0 ? 'text-danger fw-semibold' : '' }}">₹{{ number_format($fee->balance(), 0) }}</td>
+                    <td>{{ $fee->due_date?->format('d M Y') ?? '—' }}</td>
+                    <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span></td>
+                </tr>
+                @empty
+                <tr><td colspan="6" class="dash-empty-inline text-center py-4">No fee records found.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    @if($fees->hasPages())<div class="p-3">{{ $fees->links() }}</div>@endif
+</div>
+@endsection
