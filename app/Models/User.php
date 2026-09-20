@@ -10,7 +10,9 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\AcademicSession;
 use App\Models\EduClass;
+use App\Models\Enrollment;
 use App\Models\Section;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -82,6 +84,29 @@ class User extends Authenticatable
     public function children(): HasMany
     {
         return $this->hasMany(User::class, 'guardian_id');
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'student_id');
+    }
+
+    // This student's enrollment row for the institute's current academic
+    // session — the historical source of truth, vs edu_class_id/section_id
+    // above which are just a fast "current class" cache kept in sync with it.
+    public function currentEnrollment(): ?Enrollment
+    {
+        if (! $this->institute_id) {
+            return null;
+        }
+
+        $currentSessionId = AcademicSession::currentFor($this->institute_id)?->id;
+
+        if (! $currentSessionId) {
+            return null;
+        }
+
+        return $this->enrollments()->where('academic_session_id', $currentSessionId)->first();
     }
 
     // ── Role Helpers ──────────────────────────────────────────
