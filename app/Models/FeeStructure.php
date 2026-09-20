@@ -1,12 +1,15 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FeeStructure extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = ['institute_id','edu_class_id','name','amount','frequency','due_day','description','is_active'];
 
     protected $casts = ['is_active' => 'boolean', 'amount' => 'decimal:2'];

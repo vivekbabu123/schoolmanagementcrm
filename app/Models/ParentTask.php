@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ParentTask extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','created_by','student_id','guardian_id',
         'title','description','due_date','priority','status','completed_at',

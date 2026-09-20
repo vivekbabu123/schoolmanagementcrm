@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VideoLecture extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','edu_class_id','section_id','uploaded_by',
         'title','description','video_type','video_url','file_path',

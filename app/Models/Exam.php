@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Exam extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','edu_class_id','name','subject','exam_date',
         'start_time','duration_minutes','max_marks','pass_marks',

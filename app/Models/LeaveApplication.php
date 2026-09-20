@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Carbon\Carbon;
 
 class LeaveApplication extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','user_id','leave_type','from_date','to_date',
         'total_days','reason','status','reviewed_by','reviewed_at','reviewer_remarks',

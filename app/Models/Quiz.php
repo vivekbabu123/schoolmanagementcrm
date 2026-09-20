@@ -1,12 +1,15 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Quiz extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','edu_class_id','created_by','title','subject',
         'description','duration_minutes','total_marks','is_active','starts_at','ends_at',

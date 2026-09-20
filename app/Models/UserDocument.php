@@ -1,10 +1,13 @@
 <?php
 namespace App\Models;
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserDocument extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','user_id','title','document_type','description',
         'file_path','file_name','file_size','is_verified','verified_by','verified_at',

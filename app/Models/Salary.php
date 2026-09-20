@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Salary extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','user_id','month','year',
         'basic_salary','allowances','deductions','net_salary',

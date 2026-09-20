@@ -1,10 +1,13 @@
 <?php
 namespace App\Models;
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SelfAttendance extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','user_id','date','check_in_at',
         'selfie_path','status','device_info',

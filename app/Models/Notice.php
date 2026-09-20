@@ -1,11 +1,14 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notice extends Model
 {
+    use BelongsToInstitute;
+
     protected $fillable = [
         'institute_id','created_by','title','content',
         'type','target_roles','is_pinned','is_published','expires_at',

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToInstitute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EduClass extends Model
 {
+    use BelongsToInstitute;
+
     protected $table = 'edu_classes';
 
     protected $fillable = ['institute_id', 'name', 'description', 'order'];
