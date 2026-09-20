@@ -48,14 +48,14 @@ class VideoController extends Controller
 
     public function destroy(VideoLecture $video)
     {
-        abort_if($video->uploaded_by !== $this->teacher()->id, 403);
+        $this->authorize('delete', $video);
         $video->delete();
         return back()->with('success', 'Video deleted.');
     }
 
     public function togglePublish(VideoLecture $video)
     {
-        abort_if($video->uploaded_by !== $this->teacher()->id, 403);
+        $this->authorize('update', $video);
         $video->update([
             'is_published' => !$video->is_published,
             'published_at' => $video->is_published ? null : now(),

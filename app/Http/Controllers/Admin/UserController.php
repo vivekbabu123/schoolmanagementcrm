@@ -181,7 +181,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        abort_if($user->institute_id !== $this->institute()->id, 403);
+        $this->authorize('delete', $user);
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('success', 'User removed successfully.');

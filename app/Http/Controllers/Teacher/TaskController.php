@@ -64,7 +64,7 @@ class TaskController extends Controller
 
     public function destroy(ParentTask $task)
     {
-        abort_if($task->created_by !== Auth::id(), 403);
+        $this->authorize('delete', $task);
         $task->delete();
         return redirect()->route('teacher.tasks.index')->with('success', 'Task removed.');
     }

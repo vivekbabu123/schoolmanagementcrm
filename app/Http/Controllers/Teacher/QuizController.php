@@ -93,7 +93,7 @@ class QuizController extends Controller
 
     public function show(Quiz $quiz)
     {
-        abort_if($quiz->created_by !== Auth::id(), 403);
+        $this->authorize('view', $quiz);
         $quiz->load(['questions','eduClass']);
         $attempts = QuizAttempt::where('quiz_id', $quiz->id)
             ->whereNotNull('completed_at')
@@ -106,14 +106,14 @@ class QuizController extends Controller
 
     public function toggle(Quiz $quiz)
     {
-        abort_if($quiz->created_by !== Auth::id(), 403);
+        $this->authorize('update', $quiz);
         $quiz->update(['is_active' => !$quiz->is_active]);
         return back()->with('success', $quiz->is_active ? 'Quiz activated.' : 'Quiz deactivated.');
     }
 
     public function destroy(Quiz $quiz)
     {
-        abort_if($quiz->institute_id !== $this->institute()->id || $quiz->created_by !== Auth::id(), 403);
+        $this->authorize('delete', $quiz);
         $quiz->delete();
         return redirect()->route('teacher.quizzes.index')->with('success', 'Quiz deleted.');
     }

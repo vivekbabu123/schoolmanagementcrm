@@ -66,7 +66,7 @@ class MaterialController extends Controller
 
     public function destroy(StudyMaterial $material)
     {
-        abort_if($material->uploaded_by !== Auth::id(), 403);
+        $this->authorize('delete', $material);
         Storage::disk('private')->delete($material->file_path);
         $material->delete();
         return redirect()->route('teacher.materials.index')->with('success', 'Material deleted.');

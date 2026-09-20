@@ -44,7 +44,7 @@ class SelfAttendanceController extends Controller
 
     public function selfiePreview(SelfAttendance $attendance)
     {
-        abort_if($attendance->user_id !== Auth::id(), 403);
+        $this->authorize('view', $attendance);
         abort_if(!$attendance->selfie_path, 404);
         $path = Storage::disk('private')->path($attendance->selfie_path);
         $path = str_replace('/', DIRECTORY_SEPARATOR, $path);

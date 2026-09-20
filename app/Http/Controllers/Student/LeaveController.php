@@ -40,7 +40,7 @@ class LeaveController extends Controller
 
     public function destroy(LeaveApplication $leave)
     {
-        abort_if($leave->user_id !== Auth::id(), 403);
+        $this->authorize('delete', $leave);
         abort_if($leave->status !== 'pending', 403, 'Cannot withdraw a reviewed application.');
         $leave->delete();
         return redirect()->route('student.leaves.index')->with('success', 'Application withdrawn.');

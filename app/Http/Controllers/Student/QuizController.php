@@ -93,7 +93,7 @@ class QuizController extends Controller
 
     public function result(QuizAttempt $attempt)
     {
-        abort_if($attempt->student_id !== Auth::id(), 403);
+        $this->authorize('view', $attempt);
         $attempt->load(['quiz.questions']);
         return view('student.quizzes.result', compact('attempt'));
     }

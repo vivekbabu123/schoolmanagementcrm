@@ -13,9 +13,8 @@ class ChildController extends Controller
 {
     private function getChild(int $childId): User
     {
-        $parent = Auth::user();
-        $child  = User::findOrFail($childId);
-        abort_if($child->guardian_id !== $parent->id, 403);
+        $child = User::findOrFail($childId);
+        $this->authorize('view', $child);
         return $child;
     }
 

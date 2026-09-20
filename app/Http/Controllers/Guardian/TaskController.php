@@ -22,7 +22,7 @@ class TaskController extends Controller
 
     public function complete(ParentTask $task)
     {
-        abort_if($task->guardian_id !== Auth::id(), 403);
+        $this->authorize('complete', $task);
 
         $task->update([
             'status'       => 'completed',

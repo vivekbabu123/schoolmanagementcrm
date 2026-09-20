@@ -45,13 +45,13 @@ class DocumentController extends Controller
 
     public function view(UserDocument $document)
     {
-        abort_if($document->user_id !== Auth::id(), 403);
+        $this->authorize('view', $document);
         return $this->servePrivateFile($document->file_path, $document->file_name);
     }
 
     public function destroy(UserDocument $document)
     {
-        abort_if($document->user_id !== Auth::id(), 403);
+        $this->authorize('delete', $document);
         Storage::disk('private')->delete($document->file_path);
         $document->delete();
         return redirect()->route('student.documents.index')->with('success','Document deleted.');
