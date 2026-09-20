@@ -81,10 +81,10 @@ class UserController extends Controller
                 fputcsv($handle, [
                     $u->name,
                     $u->email,
-                    ucfirst($u->role),
+                    $u->roleLabel(),
                     $u->eduClass?->name ?? '',
                     $u->section?->name ?? '',
-                    ucfirst($u->status ?? 'active'),
+                    $u->status?->label() ?? 'Active',
                     $u->created_at->format('d M Y'),
                 ]);
             }

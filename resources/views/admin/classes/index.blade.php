@@ -38,7 +38,7 @@
                         <i class="bi bi-collection fs-3 text-success"></i>
                     </div>
                     <p class="text-muted mb-3">No classes created yet.</p>
-                    <a href="{{ route('admin.classes.create') }}" class="btn btn-army btn-sm px-4">
+                    <a href="#quick-add-class" class="btn btn-army btn-sm px-4">
                         <i class="bi bi-plus-lg me-2"></i>Create First Class
                     </a>
                 </div>
@@ -104,7 +104,7 @@
 
     {{-- Right: quick add --}}
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4">
+        <div class="card border-0 shadow-sm rounded-4" id="quick-add-class">
             <div class="card-section-head">
                 <span class="card-section-title">
                     <i class="bi bi-plus-circle me-2 text-success"></i>Quick Add Class

@@ -25,12 +25,6 @@ class ClassController extends Controller
         return view('admin.classes.index', compact('institute', 'classes'));
     }
 
-    public function create()
-    {
-        $institute = $this->institute();
-        return view('admin.classes.create', compact('institute'));
-    }
-
     public function store(StoreEduClassRequest $request)
     {
         $institute = $this->institute();

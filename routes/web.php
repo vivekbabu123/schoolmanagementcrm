@@ -93,7 +93,6 @@ Route::middleware(['auth', 'role:admin'])
 
         // Class & Section management
         Route::get('/classes',                                         [AdminClassController::class, 'index'])->name('classes.index');
-        Route::get('/classes/create',                                  [AdminClassController::class, 'create'])->name('classes.create');
         Route::post('/classes',                                        [AdminClassController::class, 'store'])->name('classes.store');
         Route::get('/classes/{class}',                                 [AdminClassController::class, 'show'])->name('classes.show');
         Route::delete('/classes/{class}',                              [AdminClassController::class, 'destroy'])->name('classes.destroy');
