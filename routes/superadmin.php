@@ -13,8 +13,14 @@ Route::middleware(['auth', 'role:superadmin'])
 
         Route::resource('institutes', InstituteController::class)->except(['create', 'store']);
 
+        Route::post('institutes/{institute}/toggle-status',
+            [InstituteController::class, 'toggleStatus'])->name('institutes.toggle-status');
+
         Route::post('institutes/{institute}/users',
             [SuperAdminUserController::class, 'store'])->name('institutes.users.store');
+
+        Route::put('institutes/{institute}/users/{user}/password',
+            [SuperAdminUserController::class, 'updatePassword'])->name('institutes.users.password');
 
         Route::delete('institutes/{institute}/users/{user}',
             [SuperAdminUserController::class, 'destroy'])->name('institutes.users.destroy');

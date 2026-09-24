@@ -33,6 +33,11 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Your account has been deactivated. Contact admin.'])->onlyInput('email');
             }
 
+            if ($user->institute && !$user->institute->isActive()) {
+                Auth::logout();
+                return back()->withErrors(['email' => 'Your institute has been blocked. Contact the platform administrator.'])->onlyInput('email');
+            }
+
             return redirect($user->dashboardRoute());
         }
 

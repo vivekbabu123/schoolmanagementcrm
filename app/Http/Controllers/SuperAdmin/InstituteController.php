@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\SuperAdmin;
 
+use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Institute;
 use Illuminate\Http\Request;
@@ -46,6 +47,20 @@ class InstituteController extends Controller
         return redirect()
             ->route('superadmin.institutes.show', $institute)
             ->with('success', 'Institute updated successfully!');
+    }
+
+    // One-click block/unblock from the list or detail page, instead of
+    // making SuperAdmin open the full Edit form just to flip this.
+    public function toggleStatus(Institute $institute)
+    {
+        $newStatus = $institute->isActive() ? Status::Inactive : Status::Active;
+        $institute->update(['status' => $newStatus->value]);
+
+        $message = $newStatus === Status::Active
+            ? "\"{$institute->name}\" is now active. Their staff and students can log in again."
+            : "\"{$institute->name}\" has been blocked. Their staff and students can no longer log in.";
+
+        return back()->with('success', $message);
     }
 
     public function destroy(Institute $institute)

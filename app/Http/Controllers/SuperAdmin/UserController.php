@@ -49,4 +49,23 @@ class UserController extends Controller
             ->route('superadmin.institutes.show', $institute)
             ->with('success', 'Admin removed from institute.');
     }
+
+    // Lets SuperAdmin regain control of an institute (e.g. the admin is
+    // locked out or unresponsive) without deleting and recreating the account.
+    public function updatePassword(Request $request, Institute $institute, User $user)
+    {
+        if ($user->institute_id !== $institute->id) {
+            abort(403);
+        }
+
+        $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user->update(['password' => Hash::make($request->password)]);
+
+        return redirect()
+            ->route('superadmin.institutes.show', $institute)
+            ->with('success', "Password updated for \"{$user->name}\".");
+    }
 }

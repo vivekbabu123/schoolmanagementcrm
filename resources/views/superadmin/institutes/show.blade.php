@@ -21,11 +21,11 @@
     @endif
 
     {{-- Institute Info --}}
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="avatar-circle-lg bg-primary">
+                    <div class="profile-avatar-lg">
                         {{ strtoupper(substr($institute->name, 0, 1)) }}
                     </div>
                     <div>
@@ -43,87 +43,96 @@
                             @if($institute->isActive())
                                 <span class="status-dot status-dot-active"></span><span class="text-success fw-medium small">Active</span>
                             @else
-                                <span class="status-dot status-dot-inactive"></span><span class="text-muted small">Inactive</span>
+                                <span class="status-dot status-dot-inactive"></span><span class="text-muted small">Blocked</span>
                             @endif
                             <span class="text-muted small">· Registered {{ $institute->created_at->format('d M Y') }}</span>
                         </div>
                     </div>
                 </div>
-                <a href="{{ route('superadmin.institutes.edit', $institute) }}"
-                   class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-pencil me-1"></i> Edit
-                </a>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('superadmin.institutes.edit', $institute) }}"
+                       class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-pencil me-1"></i> Edit
+                    </a>
+                    <form method="POST" action="{{ route('superadmin.institutes.toggle-status', $institute) }}"
+                          onsubmit="return confirm('{{ $institute->isActive() ? 'Block' : 'Activate' }} {{ $institute->name }}?{{ $institute->isActive() ? ' Their staff and students will not be able to log in.' : '' }}')">
+                        @csrf
+                        <button type="submit" class="btn btn-sm {{ $institute->isActive() ? 'btn-outline-warning' : 'btn-outline-success' }}">
+                            <i class="bi {{ $institute->isActive() ? 'bi-slash-circle' : 'bi-check-circle' }} me-1"></i>
+                            {{ $institute->isActive() ? 'Block Institute' : 'Activate Institute' }}
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 
     {{-- Stats --}}
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm text-center p-3">
-                <div class="stat-icon bg-danger bg-opacity-10 text-danger mx-auto mb-2">
-                    <i class="bi bi-person-gear"></i>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-v2">
+                <div class="stat-icon-v2 accent-rose"><i class="bi bi-person-gear"></i></div>
+                <div>
+                    <div class="stat-val-v2">{{ $institute->admins_count }}</div>
+                    <div class="stat-label-v2">Admins</div>
                 </div>
-                <h4 class="fw-bold mb-0">{{ $institute->admins_count }}</h4>
-                <p class="text-muted small mb-0">Admins</p>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm text-center p-3">
-                <div class="stat-icon bg-success bg-opacity-10 text-success mx-auto mb-2">
-                    <i class="bi bi-person-workspace"></i>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-v2">
+                <div class="stat-icon-v2 accent-green"><i class="bi bi-person-workspace"></i></div>
+                <div>
+                    <div class="stat-val-v2">{{ $institute->teachers_count }}</div>
+                    <div class="stat-label-v2">Teachers</div>
                 </div>
-                <h4 class="fw-bold mb-0">{{ $institute->teachers_count }}</h4>
-                <p class="text-muted small mb-0">Teachers</p>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm text-center p-3">
-                <div class="stat-icon stat-icon-purple mx-auto mb-2">
-                    <i class="bi bi-mortarboard"></i>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-v2">
+                <div class="stat-icon-v2 accent-purple"><i class="bi bi-mortarboard"></i></div>
+                <div>
+                    <div class="stat-val-v2">{{ $institute->students_count }}</div>
+                    <div class="stat-label-v2">Students</div>
                 </div>
-                <h4 class="fw-bold mb-0">{{ $institute->students_count }}</h4>
-                <p class="text-muted small mb-0">Students</p>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm text-center p-3">
-                <div class="stat-icon bg-warning bg-opacity-10 text-warning mx-auto mb-2">
-                    <i class="bi bi-briefcase"></i>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card-v2">
+                <div class="stat-icon-v2 accent-amber"><i class="bi bi-briefcase"></i></div>
+                <div>
+                    <div class="stat-val-v2">{{ $institute->employees_count }}</div>
+                    <div class="stat-label-v2">Employees</div>
                 </div>
-                <h4 class="fw-bold mb-0">{{ $institute->employees_count }}</h4>
-                <p class="text-muted small mb-0">Employees</p>
             </div>
         </div>
     </div>
 
     {{-- Admins Table --}}
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+    <div class="card border-0 shadow-sm rounded-4" style="overflow:hidden;">
+        <div class="card-section-head d-flex justify-content-between align-items-center">
             <div>
-                <h6 class="fw-semibold mb-0">Institute Admins</h6>
+                <span class="card-section-title">Institute Admins</span>
                 <p class="text-muted mb-0 text-xs">
                     These administrators manage the institute on the platform.
                 </p>
             </div>
-            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+            <button class="btn btn-danger btn-sm rounded-3" data-bs-toggle="modal" data-bs-target="#addAdminModal">
                 <i class="bi bi-person-plus me-1"></i> Add Admin
             </button>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-4 col-num">#</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Status</th>
-                            <th>Added On</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+        <div class="table-responsive">
+            <table class="table-modern w-100">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Added On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
                         @forelse($admins as $admin)
                             <tr>
                                 <td class="ps-4 text-muted">{{ $loop->iteration }}</td>
@@ -145,14 +154,56 @@
                                 </td>
                                 <td class="text-muted small">{{ $admin->created_at->format('d M Y') }}</td>
                                 <td>
-                                    <form method="POST"
-                                          action="{{ route('superadmin.institutes.users.destroy', [$institute, $admin]) }}"
-                                          onsubmit="return confirm('Remove {{ $admin->name }} as Admin?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="bi bi-trash"></i>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" title="Change Password"
+                                                data-bs-toggle="modal" data-bs-target="#pwdModal{{ $admin->id }}">
+                                            <i class="bi bi-key"></i>
                                         </button>
-                                    </form>
+                                        <form method="POST"
+                                              action="{{ route('superadmin.institutes.users.destroy', [$institute, $admin]) }}"
+                                              onsubmit="return confirm('Remove {{ $admin->name }} as Admin?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    {{-- Change Password Modal --}}
+                                    <div class="modal fade" id="pwdModal{{ $admin->id }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow">
+                                                <div class="modal-header border-bottom">
+                                                    <h6 class="modal-title fw-bold">
+                                                        <i class="bi bi-key me-2 text-secondary"></i>Change Password
+                                                        <small class="text-muted fw-normal d-block text-xs">For {{ $admin->name }}</small>
+                                                    </h6>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <form method="POST" action="{{ route('superadmin.institutes.users.password', [$institute, $admin]) }}">
+                                                    @csrf @method('PUT')
+                                                    <div class="modal-body p-4">
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-medium">New Password <span class="text-danger">*</span></label>
+                                                            <input type="password" name="password" class="form-control"
+                                                                   placeholder="Min 8 characters" required minlength="8">
+                                                        </div>
+                                                        <div class="mb-1">
+                                                            <label class="form-label fw-medium">Confirm Password <span class="text-danger">*</span></label>
+                                                            <input type="password" name="password_confirmation" class="form-control"
+                                                                   placeholder="Repeat password" required minlength="8">
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer border-top">
+                                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger">
+                                                            <i class="bi bi-key me-1"></i> Update Password
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -170,7 +221,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
     </div>
 
     {{-- Add Admin Modal --}}
