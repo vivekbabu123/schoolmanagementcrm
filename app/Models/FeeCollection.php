@@ -11,12 +11,15 @@ class FeeCollection extends Model
     use BelongsToAcademicSession;
 
     protected $fillable = [
-        'academic_session_id','fee_structure_id','student_id','amount','paid_amount',
+        'academic_session_id','fee_structure_id','student_id','amount','concession_amount','paid_amount',
         'due_date','paid_date','status','receipt_number','remarks','collected_by',
     ];
 
+    // amount = net payable after concession; concession_amount = discount
+    // given; their sum is the structure's original fee.
     protected $casts = [
-        'amount'      => 'decimal:2',
+        'amount'            => 'decimal:2',
+        'concession_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'due_date'    => 'date',
         'paid_date'   => 'date',
@@ -30,6 +33,9 @@ class FeeCollection extends Model
 
     public function balance(): float { return (float)$this->amount - (float)$this->paid_amount; }
 
+    // Original fee before any concession.
+    public function grossAmount(): float { return (float)$this->amount + (float)$this->concession_amount; }
+
     // Re-derives the cached paid_amount/status from non-cancelled payments.
     // paid_date/receipt_number/collected_by/remarks mirror the latest active
     // installment so the existing student/guardian views keep working.
@@ -42,6 +48,8 @@ class FeeCollection extends Model
 
         $status = match (true) {
             $this->status === 'waived'      => 'waived',
+            // Fully covered by a concession (e.g. RTE) and nothing paid.
+            (float) $this->amount <= 0 && $paid <= 0 => 'waived',
             $paid >= (float) $this->amount  => 'paid',
             $paid > 0                       => 'partial',
             default                         => 'pending',

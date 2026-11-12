@@ -13,6 +13,9 @@
     </div>
     <h1 class="mod-page-title">Fee Management</h1>
     <p class="mod-page-subtitle">Create fee structures, generate bills, and track collections for {{ $institute->name }}.</p>
+    <a href="{{ route('admin.fees.concessions.index') }}" class="btn btn-sm btn-outline-primary rounded-3 mt-2">
+        <i class="bi bi-percent me-1"></i>Concessions
+    </a>
 </div>
 
 {{-- Flash --}}

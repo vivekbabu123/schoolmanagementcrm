@@ -42,6 +42,10 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         // Fee Management
         Route::get('/fees',                              [AdminFeeController::class, 'index'])->name('fees.index');
         Route::post('/fees',                             [AdminFeeController::class, 'store'])->name('fees.store');
+        // Concessions - registered before /fees/{fee} so "concessions" isn't read as a fee id
+        Route::get('/fees/concessions',                  [\App\Http\Controllers\Admin\FeeConcessionController::class, 'index'])->name('fees.concessions.index');
+        Route::post('/fees/concessions',                 [\App\Http\Controllers\Admin\FeeConcessionController::class, 'store'])->name('fees.concessions.store');
+        Route::delete('/fees/concessions/{concession}',  [\App\Http\Controllers\Admin\FeeConcessionController::class, 'destroy'])->name('fees.concessions.destroy');
         Route::get('/fees/{fee}',                        [AdminFeeController::class, 'show'])->name('fees.show');
         Route::delete('/fees/{fee}',                     [AdminFeeController::class, 'destroy'])->name('fees.destroy');
         Route::post('/fees/{fee}/generate',              [AdminFeeController::class, 'generate'])->name('fees.generate');

@@ -116,7 +116,11 @@
     <div class="words"><strong>In words:</strong> {{ $inWords }}</div>
 
     <table class="summary">
-        <tr><td>Total fee</td><td class="num">₹{{ number_format((float) $collection->amount, 2) }}</td></tr>
+        @if((float) $collection->concession_amount > 0)
+            <tr><td>Fee</td><td class="num">₹{{ number_format($collection->grossAmount(), 2) }}</td></tr>
+            <tr><td>Concession</td><td class="num">− ₹{{ number_format((float) $collection->concession_amount, 2) }}</td></tr>
+        @endif
+        <tr><td>Total fee{{ (float) $collection->concession_amount > 0 ? ' payable' : '' }}</td><td class="num">₹{{ number_format((float) $collection->amount, 2) }}</td></tr>
         <tr><td>Paid till this receipt</td><td class="num">₹{{ number_format($paidTillNow, 2) }}</td></tr>
         <tr class="bal">
             <td>Balance due</td>

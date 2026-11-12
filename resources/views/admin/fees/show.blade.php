@@ -102,6 +102,9 @@
                         @if($col->balance() > 0)
                             <div class="pay-amount-balance">Balance: ₹{{ number_format($col->balance(), 0) }}</div>
                         @endif
+                        @if((float) $col->concession_amount > 0)
+                            <div class="pay-due-date text-success">Concession: ₹{{ number_format($col->concession_amount, 0) }}</div>
+                        @endif
                     </div>
                     <div class="me-3">
                         <span class="{{ $col->statusBadgeClass() }}">{{ ucfirst($col->status) }}</span>
