@@ -522,15 +522,26 @@
                 @endif
 
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2"
-                            data-bs-toggle="dropdown">
-                        <div class="avatar-circle-sm bg-{{ auth()->user()->role->avatarColor() }}">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                        </div>
-                        <span class="d-none d-md-inline">{{ auth()->user()->name }}</span>
+                    <button class="topbar-user-btn dropdown-toggle" data-bs-toggle="dropdown">
+                        <span class="topbar-user-info d-none d-md-flex">
+                            <span class="topbar-user-name">{{ auth()->user()->name }}</span>
+                            <span class="topbar-user-role">{{ auth()->user()->roleLabel() }}</span>
+                        </span>
+                        <i class="bi bi-chevron-down topbar-user-caret"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><h6 class="dropdown-header">{{ auth()->user()->roleLabel() }}</h6></li>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                        <li>
+                            <div class="px-3 py-2">
+                                <div class="fw-semibold small">{{ auth()->user()->name }}</div>
+                                <div class="text-muted text-xs">{{ auth()->user()->email }}</div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('profile.index') }}">
+                                <i class="bi bi-person-circle me-2"></i>My Profile
+                            </a>
+                        </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="POST" action="{{ route('logout') }}">

@@ -5,7 +5,7 @@ use App\Http\Controllers\Guardian\DashboardController    as GuardianDashboard;
 use App\Http\Controllers\Guardian\TaskController         as GuardianTaskController;
 use App\Http\Controllers\Guardian\ChildController        as GuardianChildController;
 
-Route::middleware(['auth', 'role:parent'])
+Route::middleware(['auth', 'role:parent', 'account.ready'])
     ->prefix('guardian')
     ->name('guardian.')
     ->group(function () {

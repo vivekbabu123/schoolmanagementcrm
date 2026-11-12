@@ -8,12 +8,14 @@ enum Status: string
 {
     case Active   = 'active';
     case Inactive = 'inactive';
+    case Pending  = 'pending';
 
     public function label(): string
     {
         return match($this) {
             self::Active   => 'Active',
             self::Inactive => 'Inactive',
+            self::Pending  => 'Pending Approval',
         };
     }
 
@@ -22,6 +24,7 @@ enum Status: string
         return match($this) {
             self::Active   => 'bg-success bg-opacity-10 text-success',
             self::Inactive => 'bg-secondary bg-opacity-10 text-secondary',
+            self::Pending  => 'bg-warning bg-opacity-10 text-warning',
         };
     }
 }

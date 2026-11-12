@@ -13,7 +13,7 @@ use App\Http\Controllers\Student\NoticeController        as StudentNoticeControl
 use App\Http\Controllers\Student\QuizController          as StudentQuizController;
 use App\Http\Controllers\Student\TimetableController     as StudentTimetableController;
 
-Route::middleware(['auth', 'role:student'])
+Route::middleware(['auth', 'role:student', 'account.ready'])
     ->prefix('student')
     ->name('student.')
     ->group(function () {

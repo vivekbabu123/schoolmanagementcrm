@@ -13,10 +13,11 @@ class SuperAdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'superadmin@institute.com'],
             [
-                'name'     => 'Super Admin',
-                'password' => Hash::make('password'),
-                'role'     => 'superadmin',
-                'status'   => 'active',
+                'name'              => 'Super Admin',
+                'password'          => Hash::make('password'),
+                'role'              => 'superadmin',
+                'status'            => 'active',
+                'email_verified_at' => now(),
             ]
         );
     }

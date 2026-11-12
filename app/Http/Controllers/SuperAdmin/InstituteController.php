@@ -4,17 +4,24 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
+use App\Models\AcademicSession;
+use App\Models\EduClass;
 use App\Models\Institute;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class InstituteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $institutes = Institute::withCount(['admins', 'teachers', 'students', 'employees'])
-            ->latest()
-            ->paginate(10);
+        $query = Institute::withCount(['admins', 'teachers', 'students', 'employees']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $institutes = $query->latest()->paginate(10)->withQueryString();
 
         return view('superadmin.institutes.index', compact('institutes'));
     }
@@ -49,6 +56,17 @@ class InstituteController extends Controller
             ->with('success', 'Institute updated successfully!');
     }
 
+    // Approves a newly self-registered institute, moving it out of
+    // "pending" so its admin can actually use the dashboard.
+    public function approve(Institute $institute)
+    {
+        abort_unless($institute->status === Status::Pending, 404);
+
+        $institute->update(['status' => Status::Active->value]);
+
+        return back()->with('success', "\"{$institute->name}\" approved and is now live.");
+    }
+
     // One-click block/unblock from the list or detail page, instead of
     // making SuperAdmin open the full Edit form just to flip this.
     public function toggleStatus(Institute $institute)
@@ -65,7 +83,21 @@ class InstituteController extends Controller
 
     public function destroy(Institute $institute)
     {
-        $institute->delete();
+        // Several tables are reachable from Institute through two different
+        // FK paths with different ON DELETE actions - e.g. fee_structures
+        // cascades directly from institute_id, but also gets edu_class_id
+        // SET NULL when edu_classes cascades from the same institute, and
+        // gets academic_session_id SET NULL when academic_sessions cascades
+        // too. MySQL/InnoDB rejects a single DELETE that would reach the
+        // same row through mismatched cascade actions ("diamond" cascade).
+        // Deleting edu_classes and academic_sessions explicitly first
+        // resolves every one of those SET NULL columns up front, so the
+        // final institute delete only ever sees plain single-path cascades.
+        DB::transaction(function () use ($institute) {
+            EduClass::where('institute_id', $institute->id)->delete();
+            AcademicSession::where('institute_id', $institute->id)->delete();
+            $institute->delete();
+        });
 
         return redirect()
             ->route('superadmin.institutes.index')

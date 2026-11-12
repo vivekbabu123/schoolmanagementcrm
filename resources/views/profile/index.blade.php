@@ -3,18 +3,19 @@
 @section('page_title', 'Profile & Settings')
 
 @section('content')
-<div class="page-header-strip">
-    <div>
-        <h1 class="page-header-title">My Profile</h1>
-        <p class="page-header-sub">Update your account information and password</p>
-    </div>
+<div class="dash-header">
+    <h1 class="dash-title">My Profile</h1>
+    <p class="dash-subtitle">Update your account information and password.</p>
 </div>
 
 @if(session('success'))
-    <div class="mod-alert mod-alert-success mb-4"><i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}</div>
+    <div class="alert alert-success alert-dismissible fade show border-0 rounded-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 @endif
 
-<div class="row g-4">
+<div class="row g-4 align-items-start">
 
     {{-- Profile Info --}}
     <div class="col-lg-6">
@@ -64,7 +65,7 @@
                     </div>
 
                     <div class="mt-4">
-                        <button type="submit" class="mod-btn-primary w-100">
+                        <button type="submit" class="btn btn-army w-100 rounded-3">
                             <i class="bi bi-check2 me-2"></i>Save Profile
                         </button>
                     </div>
@@ -111,7 +112,7 @@
                         <small>After changing password, you will need to log in again.</small>
                     </div>
 
-                    <button type="submit" class="mod-btn-primary w-100">
+                    <button type="submit" class="btn btn-army w-100 rounded-3">
                         <i class="bi bi-lock me-2"></i>Change Password
                     </button>
                 </form>
@@ -127,7 +128,7 @@
                 <p class="tbl-sub-text mb-3">You are currently logged in as <strong>{{ $user->name }}</strong>.</p>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn-export w-100">
+                    <button type="submit" class="btn btn-outline-danger w-100 rounded-3">
                         <i class="bi bi-box-arrow-right me-2"></i>Logout
                     </button>
                 </form>

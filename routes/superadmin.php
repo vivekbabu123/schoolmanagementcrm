@@ -16,6 +16,9 @@ Route::middleware(['auth', 'role:superadmin'])
         Route::post('institutes/{institute}/toggle-status',
             [InstituteController::class, 'toggleStatus'])->name('institutes.toggle-status');
 
+        Route::post('institutes/{institute}/approve',
+            [InstituteController::class, 'approve'])->name('institutes.approve');
+
         Route::post('institutes/{institute}/users',
             [SuperAdminUserController::class, 'store'])->name('institutes.users.store');
 

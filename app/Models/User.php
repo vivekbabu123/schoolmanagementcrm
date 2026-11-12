@@ -14,13 +14,17 @@ use App\Models\AcademicSession;
 use App\Models\EduClass;
 use App\Models\Enrollment;
 use App\Models\Section;
+use App\Notifications\VerifyEmailWithOtp;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, MustVerifyEmailTrait;
 
     protected $fillable = [
         'institute_id',
@@ -32,6 +36,7 @@ class User extends Authenticatable
         'password',
         'role',
         'status',
+        'email_verified_at',
     ];
 
     protected $hidden = [
@@ -42,10 +47,11 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'role'              => Role::class,
-            'status'            => Status::class,
+            'email_verified_at'     => 'datetime',
+            'email_otp_expires_at'  => 'datetime',
+            'password'              => 'hashed',
+            'role'                  => Role::class,
+            'status'                => Status::class,
         ];
     }
 
@@ -158,5 +164,36 @@ class User extends Authenticatable
     public function roleLabel(): string
     {
         return $this->role->label();
+    }
+
+    // ── Email Verification (link + OTP) ───────────────────────
+
+    // Overrides MustVerifyEmailTrait's default: also generates a 6-digit
+    // code so the verification email offers both a click-through link and
+    // a manually-entered code (useful when link-clicking is unreliable).
+    public function sendEmailVerificationNotification(): void
+    {
+        $code = (string) random_int(100000, 999999);
+
+        $this->forceFill([
+            'email_otp'            => Hash::make($code),
+            'email_otp_expires_at' => now()->addMinutes(10),
+        ])->save();
+
+        $this->notify(new VerifyEmailWithOtp($code));
+    }
+
+    public function checkEmailOtp(string $code): bool
+    {
+        if (! $this->email_otp || ! $this->email_otp_expires_at || now()->gt($this->email_otp_expires_at)) {
+            return false;
+        }
+
+        return Hash::check($code, $this->email_otp);
+    }
+
+    public function clearEmailOtp(): void
+    {
+        $this->forceFill(['email_otp' => null, 'email_otp_expires_at' => null])->save();
     }
 }

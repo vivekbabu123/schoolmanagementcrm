@@ -12,7 +12,7 @@ use App\Http\Controllers\Teacher\TaskController          as TeacherTaskControlle
 use App\Http\Controllers\Teacher\QuizController          as TeacherQuizController;
 use App\Http\Controllers\Teacher\TimetableController     as TeacherTimetableController;
 
-Route::middleware(['auth', 'role:teacher'])
+Route::middleware(['auth', 'role:teacher', 'account.ready'])
     ->prefix('teacher')
     ->name('teacher.')
     ->group(function () {

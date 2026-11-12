@@ -67,7 +67,9 @@
                             <td class="text-center fw-semibold text-success">{{ $institute->teachers_count }}</td>
                             <td class="text-center fw-semibold text-primary">{{ $institute->students_count }}</td>
                             <td>
-                                @if($institute->isActive())
+                                @if($institute->status === \App\Enums\Status::Pending)
+                                    <span class="status-dot" style="background:#d97706;"></span><span class="text-warning fw-medium small">Pending Approval</span>
+                                @elseif($institute->isActive())
                                     <span class="status-dot status-dot-active"></span><span class="text-success fw-medium small">Active</span>
                                 @else
                                     <span class="status-dot status-dot-inactive"></span><span class="text-muted small">Blocked</span>
@@ -83,18 +85,28 @@
                                        class="btn btn-sm btn-outline-secondary rounded-3" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <form method="POST" action="{{ route('superadmin.institutes.toggle-status', $institute) }}"
-                                          onsubmit="return confirm('{{ $institute->isActive() ? 'Block' : 'Activate' }} {{ $institute->name }}?{{ $institute->isActive() ? ' Their staff and students will not be able to log in.' : '' }}')">
-                                        @csrf
-                                        <button type="submit"
-                                                class="btn btn-sm rounded-3 {{ $institute->isActive() ? 'btn-outline-warning' : 'btn-outline-success' }}"
-                                                title="{{ $institute->isActive() ? 'Block' : 'Activate' }}">
-                                            <i class="bi {{ $institute->isActive() ? 'bi-slash-circle' : 'bi-check-circle' }}"></i>
-                                        </button>
-                                    </form>
+                                    @if($institute->status === \App\Enums\Status::Pending)
+                                        <form method="POST" action="{{ route('superadmin.institutes.approve', $institute) }}"
+                                              onsubmit="return confirm('Approve {{ $institute->name }}? They will be able to log in and use the platform.')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-success rounded-3" title="Approve">
+                                                <i class="bi bi-check-lg"></i> Approve
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('superadmin.institutes.toggle-status', $institute) }}"
+                                              onsubmit="return confirm('{{ $institute->isActive() ? 'Block' : 'Activate' }} {{ $institute->name }}?{{ $institute->isActive() ? ' Their staff and students will not be able to log in.' : '' }}')">
+                                            @csrf
+                                            <button type="submit"
+                                                    class="btn btn-sm rounded-3 {{ $institute->isActive() ? 'btn-outline-warning' : 'btn-outline-success' }}"
+                                                    title="{{ $institute->isActive() ? 'Block' : 'Activate' }}">
+                                                <i class="bi {{ $institute->isActive() ? 'bi-slash-circle' : 'bi-check-circle' }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                     <form method="POST"
                                           action="{{ route('superadmin.institutes.destroy', $institute) }}"
-                                          onsubmit="return confirm('Delete {{ $institute->name }}? Sab users bhi delete ho jayenge.')">
+                                          onsubmit="return confirm('Delete {{ $institute->name }}? All its classes, sessions, attendance, exams and fee records will be permanently removed. Its users will be unlinked, not deleted.')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Delete">
                                             <i class="bi bi-trash"></i>

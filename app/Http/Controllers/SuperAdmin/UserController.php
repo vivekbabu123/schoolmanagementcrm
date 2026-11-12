@@ -24,12 +24,13 @@ class UserController extends Controller
         ]);
 
         User::create([
-            'institute_id' => $institute->id,
-            'name'         => $request->name,
-            'email'        => $request->email,
-            'password'     => Hash::make($request->password),
-            'role'         => Role::Admin->value,
-            'status'       => Status::Active->value,
+            'institute_id'      => $institute->id,
+            'name'              => $request->name,
+            'email'             => $request->email,
+            'password'          => Hash::make($request->password),
+            'role'              => Role::Admin->value,
+            'status'            => Status::Active->value,
+            'email_verified_at' => now(),
         ]);
 
         return redirect()

@@ -38,7 +38,7 @@ class RegisterController extends Controller
             'email.unique'           => 'This account email is already in use.',
         ]);
 
-        DB::transaction(function () use ($request) {
+        $user = DB::transaction(function () use ($request) {
             $baseSlug = Str::slug($request->institute_name);
             $slug     = $baseSlug;
             $counter  = 1;
@@ -51,7 +51,9 @@ class RegisterController extends Controller
                 'slug'   => $slug,
                 'email'  => $request->institute_email,
                 'phone'  => $request->institute_phone,
-                'status' => Status::Active->value,
+                // New institutes wait for SuperAdmin approval before going
+                // live - see AuthController::login() and EmailVerificationController.
+                'status' => Status::Pending->value,
             ]);
 
             AcademicSession::createDefaultFor($institute->id);
@@ -66,10 +68,14 @@ class RegisterController extends Controller
             ]);
 
             Auth::login($user);
+
+            return $user;
         });
 
+        $user->sendEmailVerificationNotification();
+
         return redirect()
-            ->route('admin.dashboard')
-            ->with('success', 'Welcome! Your institute is live. Start adding teachers, students and staff.');
+            ->route('verification.notice')
+            ->with('success', 'Account created! Please verify your email to continue.');
     }
 }

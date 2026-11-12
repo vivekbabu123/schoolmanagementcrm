@@ -7,7 +7,7 @@ use App\Http\Controllers\Employee\DashboardController    as EmployeeDashboard;
 use App\Http\Controllers\Employee\SalaryController       as EmployeeSalaryController;
 use App\Http\Controllers\Employee\DocumentController     as EmployeeDocumentController;
 
-Route::middleware(['auth', 'role:employee'])
+Route::middleware(['auth', 'role:employee', 'account.ready'])
     ->prefix('employee')
     ->name('employee.')
     ->group(function () {

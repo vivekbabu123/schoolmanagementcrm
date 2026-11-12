@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Status;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -33,9 +34,16 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Your account has been deactivated. Contact admin.'])->onlyInput('email');
             }
 
-            if ($user->institute && !$user->institute->isActive()) {
+            if ($user->institute && $user->institute->status === Status::Inactive) {
                 Auth::logout();
                 return back()->withErrors(['email' => 'Your institute has been blocked. Contact the platform administrator.'])->onlyInput('email');
+            }
+
+            // Unverified email or a still-pending institute don't block login
+            // outright (the verification link itself requires an authenticated
+            // session) - they land on a holding page instead.
+            if (!$user->hasVerifiedEmail() || ($user->institute && !$user->institute->isActive())) {
+                return redirect()->route('verification.notice');
             }
 
             return redirect($user->dashboardRoute());

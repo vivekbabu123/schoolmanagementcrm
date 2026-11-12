@@ -34,12 +34,13 @@ class ImportUsersAction
             if (User::where('email', $email)->exists()) { $skipped++; continue; }
 
             User::create([
-                'institute_id' => $institute->id,
-                'name'         => trim($name),
-                'email'        => $email,
-                'role'         => $role,
-                'password'     => Hash::make($password),
-                'status'       => Status::Active->value,
+                'institute_id'      => $institute->id,
+                'name'              => trim($name),
+                'email'             => $email,
+                'role'              => $role,
+                'password'          => Hash::make($password),
+                'status'            => Status::Active->value,
+                'email_verified_at' => now(),
             ]);
             $imported++;
         }

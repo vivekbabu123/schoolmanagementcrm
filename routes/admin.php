@@ -16,7 +16,7 @@ use App\Http\Controllers\Admin\TimetableController       as AdminTimetableContro
 use App\Http\Controllers\Admin\AcademicSessionController  as AdminAcademicSessionController;
 use App\Http\Controllers\Admin\PromotionController        as AdminPromotionController;
 
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin', 'account.ready'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

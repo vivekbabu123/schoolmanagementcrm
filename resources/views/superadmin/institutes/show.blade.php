@@ -40,7 +40,9 @@
                             <span class="{{ $institute->typeBadgeClass() }}">
                                 <i class="bi {{ $institute->typeIcon() }} me-1"></i>{{ $institute->typeLabel() }}
                             </span>
-                            @if($institute->isActive())
+                            @if($institute->status === \App\Enums\Status::Pending)
+                                <span class="status-dot" style="background:#d97706;"></span><span class="text-warning fw-medium small">Pending Approval</span>
+                            @elseif($institute->isActive())
                                 <span class="status-dot status-dot-active"></span><span class="text-success fw-medium small">Active</span>
                             @else
                                 <span class="status-dot status-dot-inactive"></span><span class="text-muted small">Blocked</span>
@@ -54,14 +56,24 @@
                        class="btn btn-outline-secondary btn-sm">
                         <i class="bi bi-pencil me-1"></i> Edit
                     </a>
-                    <form method="POST" action="{{ route('superadmin.institutes.toggle-status', $institute) }}"
-                          onsubmit="return confirm('{{ $institute->isActive() ? 'Block' : 'Activate' }} {{ $institute->name }}?{{ $institute->isActive() ? ' Their staff and students will not be able to log in.' : '' }}')">
-                        @csrf
-                        <button type="submit" class="btn btn-sm {{ $institute->isActive() ? 'btn-outline-warning' : 'btn-outline-success' }}">
-                            <i class="bi {{ $institute->isActive() ? 'bi-slash-circle' : 'bi-check-circle' }} me-1"></i>
-                            {{ $institute->isActive() ? 'Block Institute' : 'Activate Institute' }}
-                        </button>
-                    </form>
+                    @if($institute->status === \App\Enums\Status::Pending)
+                        <form method="POST" action="{{ route('superadmin.institutes.approve', $institute) }}"
+                              onsubmit="return confirm('Approve {{ $institute->name }}? They will be able to log in and use the platform.')">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-check-lg me-1"></i> Approve Institute
+                            </button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('superadmin.institutes.toggle-status', $institute) }}"
+                              onsubmit="return confirm('{{ $institute->isActive() ? 'Block' : 'Activate' }} {{ $institute->name }}?{{ $institute->isActive() ? ' Their staff and students will not be able to log in.' : '' }}')">
+                            @csrf
+                            <button type="submit" class="btn btn-sm {{ $institute->isActive() ? 'btn-outline-warning' : 'btn-outline-success' }}">
+                                <i class="bi {{ $institute->isActive() ? 'bi-slash-circle' : 'bi-check-circle' }} me-1"></i>
+                                {{ $institute->isActive() ? 'Block Institute' : 'Activate Institute' }}
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

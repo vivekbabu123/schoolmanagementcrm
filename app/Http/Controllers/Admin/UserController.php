@@ -122,13 +122,16 @@ class UserController extends Controller
         $institute = $this->institute();
 
         $user = User::create([
-            'institute_id' => $institute->id,
-            'guardian_id'  => $request->role === Role::Student->value ? $request->guardian_id : null,
-            'name'         => $request->name,
-            'email'        => $request->email,
-            'password'     => Hash::make($request->password),
-            'role'         => $request->role,
-            'status'       => Status::Active->value,
+            'institute_id'      => $institute->id,
+            'guardian_id'       => $request->role === Role::Student->value ? $request->guardian_id : null,
+            'name'              => $request->name,
+            'email'             => $request->email,
+            'password'          => Hash::make($request->password),
+            'role'              => $request->role,
+            'status'            => Status::Active->value,
+            // Admin-created accounts skip email verification - only the
+            // public self-registration flow (RegisterController) needs it.
+            'email_verified_at' => now(),
         ]);
 
         if ($request->role === Role::Student->value) {
