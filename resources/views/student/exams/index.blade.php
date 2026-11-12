@@ -30,6 +30,8 @@
     </div>
 </div>
 
+@include('reports._report_card_links', ['student' => $user])
+
 <div class="dash-chart-card">
     <div class="dash-chart-head">
         <span class="dash-chart-title"><i class="bi bi-clipboard2-check me-2 text-army"></i>Result Sheet</span>

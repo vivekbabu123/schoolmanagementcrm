@@ -19,4 +19,16 @@ class UserPolicy
     {
         return $authUser->id === $child->guardian_id;
     }
+
+    // Report card: the institute's admin, the student, or their guardian.
+    public function viewReportCard(User $authUser, User $student): bool
+    {
+        if (! $student->isStudent() || $authUser->institute_id !== $student->institute_id) {
+            return false;
+        }
+
+        return $authUser->isAdmin()
+            || $authUser->id === $student->id
+            || $authUser->id === $student->guardian_id;
+    }
 }

@@ -20,7 +20,10 @@ class ExamController extends Controller
         $institute = $this->institute();
         $exams   = Exam::where('institute_id',$institute->id)->with(['eduClass'])->withCount('results')->latest('exam_date')->paginate(20);
         $classes = EduClass::where('institute_id',$institute->id)->orderBy('order')->get();
-        return view('admin.exams.index', compact('exams','classes','institute'));
+        // Current-session names (scoped), for the create form's autocomplete.
+        $examNames = Exam::where('institute_id',$institute->id)->pluck('name')
+                         ->map(fn($n) => trim($n))->unique(fn($n) => \App\Support\ReportCard::normalize($n))->sort()->values();
+        return view('admin.exams.index', compact('exams','classes','institute','examNames'));
     }
 
     public function store(StoreExamRequest $request)

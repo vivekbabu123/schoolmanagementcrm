@@ -73,6 +73,12 @@
                                     {{ strtoupper(substr($student->name,0,1)) }}
                                 </div>
                                 <span class="tbl-name">{{ $student->name }}</span>
+                                @if($r)
+                                    <a href="{{ route('report-cards.show', ['student' => $student->id, 'session' => $exam->academic_session_id, 'exam' => $exam->name]) }}"
+                                       target="_blank" class="receipt-chip text-decoration-none ms-1" title="Print report card for {{ $exam->name }}">
+                                        <i class="bi bi-printer"></i>Report Card
+                                    </a>
+                                @endif
                             </div>
                         </td>
                         <td>

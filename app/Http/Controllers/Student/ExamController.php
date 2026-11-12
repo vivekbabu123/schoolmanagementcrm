@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Models\ExamResult;
+use App\Support\ReportCard;
 use Illuminate\Support\Facades\Auth;
 
 class ExamController extends Controller
@@ -36,6 +37,8 @@ class ExamController extends Controller
                                     ->avg(fn($r) => $r->percentage()),
         ];
 
-        return view('student.exams.index', compact('results','exams','stats','institute','user'));
+        $reportCards = ReportCard::availableFor($user);
+
+        return view('student.exams.index', compact('results','exams','stats','institute','user','reportCards'));
     }
 }

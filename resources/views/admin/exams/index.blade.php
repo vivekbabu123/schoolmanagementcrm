@@ -119,7 +119,14 @@
 
             <div class="mb-3">
                 <label class="mod-form-label">Exam Name <span class="text-danger">*</span></label>
-                <input type="text" name="name" class="mod-form-input" placeholder="e.g. Mid-Term Exam 2026" required>
+                {{-- Suggest existing names: a report card groups every subject paper sharing one exam name. --}}
+                <input type="text" name="name" class="mod-form-input" placeholder="e.g. Mid-Term Exam 2026" list="exam-name-options" autocomplete="off" required>
+                <datalist id="exam-name-options">
+                    @foreach($examNames as $n)
+                        <option value="{{ $n }}">
+                    @endforeach
+                </datalist>
+                <div class="form-text">Use the same name for every subject of one exam, so they appear together on the report card.</div>
             </div>
 
             <div class="mb-3">

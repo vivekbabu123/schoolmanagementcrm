@@ -7,6 +7,7 @@ use App\Models\SelfAttendance;
 use App\Models\ExamResult;
 use App\Models\Notice;
 use App\Models\User;
+use App\Support\ReportCard;
 use Illuminate\Support\Facades\Auth;
 
 class ChildController extends Controller
@@ -72,7 +73,9 @@ class ChildController extends Controller
             'passed' => ExamResult::where('student_id', $child->id)->where('result','pass')->count(),
         ];
 
-        return view('guardian.child.results', compact('child','results','stats','institute'));
+        $reportCards = ReportCard::availableFor($child);
+
+        return view('guardian.child.results', compact('child','results','stats','institute','reportCards'));
     }
 
     public function notices()

@@ -42,6 +42,8 @@ Route::middleware(['auth'])->group(function () {
 // ── FEE RECEIPTS (admin / student / guardian - FeePaymentPolicy decides) ──
 Route::middleware(['auth', 'account.ready'])->group(function () {
     Route::get('/fee-receipts/{payment}', [App\Http\Controllers\FeeReceiptController::class, 'show'])->name('fee-receipts.show');
+    // admin / student / guardian - UserPolicy::viewReportCard decides
+    Route::get('/report-cards/{student}', [App\Http\Controllers\ReportCardController::class, 'show'])->name('report-cards.show');
 });
 
 
