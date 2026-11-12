@@ -18,6 +18,11 @@ Route::middleware(['auth', 'role:teacher', 'account.ready'])
     ->group(function () {
         Route::get('/dashboard', [TeacherDashboard::class, 'index'])->name('dashboard');
 
+        // Daily student attendance by the class teacher
+        Route::get('/class-attendance',       [\App\Http\Controllers\Teacher\ClassAttendanceController::class, 'index'])->name('class-attendance.index');
+        Route::get('/class-attendance/mark',  [\App\Http\Controllers\Teacher\ClassAttendanceController::class, 'mark'])->name('class-attendance.mark');
+        Route::post('/class-attendance',      [\App\Http\Controllers\Teacher\ClassAttendanceController::class, 'save'])->name('class-attendance.save');
+
         // Video Lectures
         Route::get('/videos',                            [TeacherVideoController::class, 'index'])->name('videos.index');
         Route::post('/videos',                           [TeacherVideoController::class, 'store'])->name('videos.store');

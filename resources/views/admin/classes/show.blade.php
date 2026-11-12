@@ -55,6 +55,20 @@
 <div class="row g-4">
     {{-- Sections list --}}
     <div class="col-lg-8">
+        {{-- Whole-class teacher --}}
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="p-3 d-flex flex-wrap align-items-center gap-3">
+                <div class="flex-grow-1">
+                    <div class="fw-semibold"><i class="bi bi-person-badge me-2 text-success"></i>Class Teacher — whole class</div>
+                    <div class="text-muted small">
+                        Can mark daily attendance for every section of {{ $class->name }}.
+                        @if($class->sections->isNotEmpty()) Or assign a teacher per section below. @endif
+                    </div>
+                </div>
+                @include('admin.classes._class_teacher_select', ['section' => null, 'current' => $class->class_teacher_id])
+            </div>
+        </div>
+
         <div class="card border-0 shadow-sm rounded-4">
             <div class="card-section-head">
                 <span class="card-section-title">
@@ -77,6 +91,7 @@
                                 <th>Section Name</th>
                                 <th>Students</th>
                                 <th>Capacity</th>
+                                <th>Class Teacher</th>
                                 <th>Status</th>
                                 <th class="text-end">Remove</th>
                             </tr>
@@ -96,6 +111,7 @@
                                 <td class="text-muted">
                                     {{ $sec->capacity ? $sec->capacity . ' seats' : '—' }}
                                 </td>
+                                <td>@include('admin.classes._class_teacher_select', ['section' => $sec, 'current' => $sec->class_teacher_id])</td>
                                 <td>
                                     @if($sec->capacity)
                                         @php $pct = $sec->capacity > 0 ? round(($sec->students_count / $sec->capacity) * 100) : 0; @endphp

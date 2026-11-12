@@ -10,7 +10,7 @@
             <i class="bi {{ $institute->typeIcon() }} me-1"></i>{{ $institute->typeLabel() }}
         </span>
         <span class="text-muted small">
-            / <a href="{{ route('admin.attendance.index') }}" class="text-decoration-none text-muted">Attendance</a>
+            / <a href="{{ $backUrl ?? route('admin.attendance.index') }}" class="text-decoration-none text-muted">Attendance</a>
         </span>
     </div>
     <h1 class="mod-page-title">{{ $class->name }} — Attendance</h1>
@@ -26,11 +26,11 @@
         <div class="empty-state-box">
             <div class="empty-state-icon empty-state-icon-att"><i class="bi bi-people"></i></div>
             <p class="empty-state-text">No students found in this class{{ $sectionId ? '/section' : '' }}.</p>
-            <a href="{{ route('admin.attendance.index') }}" class="btn btn-outline-secondary btn-sm rounded-3">Go Back</a>
+            <a href="{{ $backUrl ?? route('admin.attendance.index') }}" class="btn btn-outline-secondary btn-sm rounded-3">Go Back</a>
         </div>
     </div>
 @else
-<form action="{{ route('admin.attendance.save') }}" method="POST" id="attForm">
+<form action="{{ $saveUrl ?? route('admin.attendance.save') }}" method="POST" id="attForm">
     @csrf
     <input type="hidden" name="edu_class_id" value="{{ $class->id }}">
     <input type="hidden" name="section_id" value="{{ $sectionId }}">
@@ -91,7 +91,7 @@
         <button type="submit" class="btn-save-att">
             <i class="bi bi-floppy me-2"></i>Save Attendance
         </button>
-        <a href="{{ route('admin.attendance.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+        <a href="{{ $backUrl ?? route('admin.attendance.index') }}" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
     </div>
 </form>
 @endif

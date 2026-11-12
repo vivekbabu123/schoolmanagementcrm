@@ -9,7 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Section extends Model
 {
-    protected $fillable = ['edu_class_id', 'name', 'capacity'];
+    protected $fillable = ['edu_class_id', 'name', 'capacity', 'class_teacher_id'];
+
+    public function classTeacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'class_teacher_id')->withTrashed();
+    }
 
     // ── Relationships ──────────────────────────────────────────
 

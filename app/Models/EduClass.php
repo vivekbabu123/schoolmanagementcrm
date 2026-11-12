@@ -14,7 +14,12 @@ class EduClass extends Model
 
     protected $table = 'edu_classes';
 
-    protected $fillable = ['institute_id', 'name', 'description', 'order'];
+    protected $fillable = ['institute_id', 'name', 'description', 'order', 'class_teacher_id'];
+
+    public function classTeacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'class_teacher_id')->withTrashed();
+    }
 
     // ── Relationships ──────────────────────────────────────────
 

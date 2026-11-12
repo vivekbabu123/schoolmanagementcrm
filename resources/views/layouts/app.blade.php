@@ -229,9 +229,15 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('teacher.class-attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.class-attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-check me-2"></i> Class Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('teacher.attendance.index') }}"
                            class="nav-link {{ request()->routeIs('teacher.attendance.*') ? 'active' : '' }}">
-                            <i class="bi bi-camera me-2"></i> Mark Attendance
+                            <i class="bi bi-camera me-2"></i> My Attendance (Selfie)
                         </a>
                     </li>
                     <li class="nav-item">

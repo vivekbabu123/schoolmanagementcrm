@@ -44,13 +44,16 @@ class ClassController extends Controller
     {
         $this->authorizeClass($class);
 
-        $class->load(['sections' => function ($q) {
-            $q->withCount('students');
+        $class->load(['classTeacher', 'sections' => function ($q) {
+            $q->withCount('students')->with('classTeacher');
         }]);
         $class->loadCount('students');
 
         $institute = $this->institute();
-        return view('admin.classes.show', compact('institute', 'class'));
+        $teachers  = \App\Models\User::where('institute_id', $institute->id)
+            ->where('role', \App\Enums\Role::Teacher->value)->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.classes.show', compact('institute', 'class', 'teachers'));
     }
 
     public function destroy(EduClass $class)
@@ -63,6 +66,29 @@ class ClassController extends Controller
     }
 
     // ── Section sub-actions ─────────────────────────────────────
+
+    // Assign (or clear) the class teacher of a section, or of the whole
+    // class when no section_id is given.
+    public function assignClassTeacher(\Illuminate\Http\Request $request, EduClass $class)
+    {
+        $this->authorizeClass($class);
+
+        $data = $request->validate([
+            'section_id' => ['nullable', \Illuminate\Validation\Rule::exists('sections', 'id')->where('edu_class_id', $class->id)],
+            'teacher_id' => ['nullable', \Illuminate\Validation\Rule::exists('users', 'id')
+                ->where('institute_id', $class->institute_id)
+                ->where('role', \App\Enums\Role::Teacher->value)
+                ->whereNull('deleted_at')],
+        ], ['teacher_id.exists' => 'Please choose a teacher from this institute.']);
+
+        $target = ! empty($data['section_id']) ? Section::findOrFail($data['section_id']) : $class;
+        $target->update(['class_teacher_id' => $data['teacher_id'] ?? null]);
+
+        $where = $target instanceof Section ? "{$class->name} - {$target->name}" : $class->name;
+        $who   = $target->classTeacher?->name;
+
+        return back()->with('success', $who ? "{$who} is now class teacher of {$where}." : "Class teacher removed from {$where}.");
+    }
 
     public function storeSection(StoreSectionRequest $request, EduClass $class)
     {

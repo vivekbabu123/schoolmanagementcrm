@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::get('/classes/{class}',                                 [AdminClassController::class, 'show'])->name('classes.show');
         Route::delete('/classes/{class}',                              [AdminClassController::class, 'destroy'])->name('classes.destroy');
         Route::post('/classes/{class}/sections',                       [AdminClassController::class, 'storeSection'])->name('classes.sections.store');
+        Route::patch('/classes/{class}/class-teacher',                 [AdminClassController::class, 'assignClassTeacher'])->name('classes.class-teacher');
         Route::delete('/classes/{class}/sections/{section}',          [AdminClassController::class, 'destroySection'])->name('classes.sections.destroy');
 
         // Fee Management
