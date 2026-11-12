@@ -106,7 +106,7 @@
                                     @endif
                                     <form method="POST"
                                           action="{{ route('superadmin.institutes.destroy', $institute) }}"
-                                          onsubmit="return confirm('Delete {{ $institute->name }}? All its classes, sessions, attendance, exams and fee records will be permanently removed. Its users will be unlinked, not deleted.')">
+                                          onsubmit="return confirm('PERMANENTLY delete {{ addslashes($institute->name) }}?\n\nAll of its users (admins, teachers, students, parents), classes, attendance, exams, fee and payment records, and uploaded files will be erased. This cannot be undone.')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Delete">
                                             <i class="bi bi-trash"></i>

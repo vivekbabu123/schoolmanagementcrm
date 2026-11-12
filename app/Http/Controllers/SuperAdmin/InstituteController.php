@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\SuperAdmin;
 
+use App\Actions\DeleteInstituteAction;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
-use App\Models\AcademicSession;
-use App\Models\EduClass;
 use App\Models\Institute;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class InstituteController extends Controller
@@ -81,26 +79,14 @@ class InstituteController extends Controller
         return back()->with('success', $message);
     }
 
-    public function destroy(Institute $institute)
+    public function destroy(Institute $institute, DeleteInstituteAction $action)
     {
-        // Several tables are reachable from Institute through two different
-        // FK paths with different ON DELETE actions - e.g. fee_structures
-        // cascades directly from institute_id, but also gets edu_class_id
-        // SET NULL when edu_classes cascades from the same institute, and
-        // gets academic_session_id SET NULL when academic_sessions cascades
-        // too. MySQL/InnoDB rejects a single DELETE that would reach the
-        // same row through mismatched cascade actions ("diamond" cascade).
-        // Deleting edu_classes and academic_sessions explicitly first
-        // resolves every one of those SET NULL columns up front, so the
-        // final institute delete only ever sees plain single-path cascades.
-        DB::transaction(function () use ($institute) {
-            EduClass::where('institute_id', $institute->id)->delete();
-            AcademicSession::where('institute_id', $institute->id)->delete();
-            $institute->delete();
-        });
+        $name = $institute->name;
+
+        $action->execute($institute);
 
         return redirect()
             ->route('superadmin.institutes.index')
-            ->with('success', 'Institute deleted successfully!');
+            ->with('success', "\"{$name}\" and all of its users, records and files were permanently deleted.");
     }
 }
