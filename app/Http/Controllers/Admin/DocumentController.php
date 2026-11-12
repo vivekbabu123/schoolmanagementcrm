@@ -41,7 +41,8 @@ class DocumentController extends Controller
             'verified_by' => $document->is_verified ? null : Auth::id(),
             'verified_at' => $document->is_verified ? null : now(),
         ]);
-        return back()->with('success', $document->is_verified ? 'Document unverified.' : 'Document verified.');
+        // is_verified already holds the NEW value here.
+        return back()->with('success', $document->is_verified ? 'Document verified.' : 'Document unverified.');
     }
 
     public function view(UserDocument $document)
