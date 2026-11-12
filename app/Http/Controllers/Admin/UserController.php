@@ -11,6 +11,7 @@ use App\Http\Requests\Admin\ImportUsersRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\EduClass;
 use App\Models\User;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -68,31 +69,19 @@ class UserController extends Controller
 
         $users = $query->latest()->get();
 
-        $filename = 'users_' . $institute->slug . '_' . now()->format('Y-m-d') . '.csv';
-
-        $headers = [
-            'Content-Type'        => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"$filename\"",
-        ];
-
-        $callback = function () use ($users) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Name', 'Email', 'Role', 'Class', 'Section', 'Status', 'Joined']);
-            foreach ($users as $u) {
-                fputcsv($handle, [
-                    $u->name,
-                    $u->email,
-                    $u->roleLabel(),
-                    $u->eduClass?->name ?? '',
-                    $u->section?->name ?? '',
-                    $u->status?->label() ?? 'Active',
-                    $u->created_at->format('d M Y'),
-                ]);
-            }
-            fclose($handle);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return CsvExport::download(
+            'users_' . $institute->slug . '_' . now()->format('Y-m-d') . '.csv',
+            ['Name', 'Email', 'Role', 'Class', 'Section', 'Status', 'Joined'],
+            $users->map(fn ($u) => [
+                $u->name,
+                $u->email,
+                $u->roleLabel(),
+                $u->eduClass?->name ?? '',
+                $u->section?->name ?? '',
+                $u->status?->label() ?? 'Active',
+                $u->created_at->format('d M Y'),
+            ])
+        );
     }
 
     public function import(ImportUsersRequest $request, ImportUsersAction $action)

@@ -1,0 +1,92 @@
+@extends('layouts.app')
+@section('title', 'Fee Defaulters')
+@section('page_title', 'Reports')
+
+@section('content')
+
+<div class="mod-page-header">
+    <div class="mod-badge-row">
+        <span class="text-muted small"><a href="{{ route('admin.reports.index') }}" class="text-decoration-none text-muted">Reports</a> /</span>
+    </div>
+    <h1 class="mod-page-title">Fee Defaulters</h1>
+    <p class="mod-page-subtitle">Bills past their due date that are unpaid or partly paid (current session).</p>
+</div>
+
+<div class="att-select-bar mb-4">
+    <form action="{{ route('admin.reports.defaulters') }}" method="GET">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="mod-form-label">Class</label>
+                <select name="edu_class_id" class="mod-form-select">
+                    <option value="">All Classes</option>
+                    @foreach($classes as $cls)
+                        <option value="{{ $cls->id }}" @selected($classId == $cls->id)>{{ $cls->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="mod-btn-primary"><i class="bi bi-search me-1"></i>View</button>
+            </div>
+            <div class="col-md-5 text-md-end">
+                <a href="{{ route('admin.reports.defaulters', array_filter(['edu_class_id' => $classId, 'export' => 1])) }}" class="btn btn-outline-success rounded-3">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="mod-summary-row mb-4">
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-red"><i class="bi bi-people"></i></div>
+        <div><div class="mod-summary-val">{{ $students }}</div><div class="mod-summary-lbl">Students</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-amber"><i class="bi bi-receipt"></i></div>
+        <div><div class="mod-summary-val">{{ $bills->count() }}</div><div class="mod-summary-lbl">Overdue Bills</div></div>
+    </div>
+    <div class="mod-summary-card">
+        <div class="mod-summary-icon mod-summary-icon-blue"><i class="bi bi-currency-rupee"></i></div>
+        <div><div class="mod-summary-val">₹{{ number_format($due, 0) }}</div><div class="mod-summary-lbl">Total Outstanding</div></div>
+    </div>
+</div>
+
+<div class="mod-card">
+    @if($bills->isEmpty())
+        <div class="empty-state-box">
+            <div class="empty-state-icon empty-state-icon-fee"><i class="bi bi-emoji-smile"></i></div>
+            <p class="empty-state-text">No overdue fees. Everyone is up to date.</p>
+        </div>
+    @else
+        <div class="table-responsive p-3">
+            <table class="table table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th><th>Class</th><th>Guardian</th><th>Fee</th><th>Due Date</th>
+                        <th class="text-end">Overdue</th><th class="text-end">Amount</th><th class="text-end">Paid</th><th class="text-end">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($bills as $b)
+                        <tr>
+                            <td class="fw-semibold">{{ $b->student->name }}</td>
+                            <td>{{ $b->student->eduClass?->name ?? '—' }}{{ $b->student->section ? ' - '.$b->student->section->name : '' }}</td>
+                            <td>
+                                {{ $b->student->guardian?->name ?? '—' }}
+                                @if($b->student->guardian)<div class="text-muted small">{{ $b->student->guardian->email }}</div>@endif
+                            </td>
+                            <td>{{ $b->feeStructure?->name ?? '—' }}</td>
+                            <td>{{ $b->due_date->format('d M Y') }}</td>
+                            <td class="text-end">{{ (int) $b->due_date->diffInDays(today()) }} days</td>
+                            <td class="text-end">₹{{ number_format((float) $b->amount, 0) }}</td>
+                            <td class="text-end">₹{{ number_format((float) $b->paid_amount, 0) }}</td>
+                            <td class="text-end fw-bold text-danger">₹{{ number_format($b->balance(), 0) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</div>
+
+@endsection

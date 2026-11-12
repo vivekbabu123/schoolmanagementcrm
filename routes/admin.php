@@ -46,6 +46,12 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::post('/fees/collections/{collection}/collect', [AdminFeeController::class, 'collect'])->name('fees.collect');
         Route::post('/fees/payments/{payment}/cancel',   [AdminFeeController::class, 'cancelPayment'])->name('fees.payments.cancel');
 
+        // Reports (?export=1 downloads CSV)
+        Route::get('/reports',                           [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/fee-defaulters',            [\App\Http\Controllers\Admin\ReportController::class, 'defaulters'])->name('reports.defaulters');
+        Route::get('/reports/fee-collection',            [\App\Http\Controllers\Admin\ReportController::class, 'collections'])->name('reports.collections');
+        Route::get('/reports/attendance',                [\App\Http\Controllers\Admin\ReportController::class, 'attendance'])->name('reports.attendance');
+
         // Attendance
         Route::get('/attendance',                        [AdminAttendanceController::class, 'index'])->name('attendance.index');
         Route::get('/attendance/mark',                   [AdminAttendanceController::class, 'mark'])->name('attendance.mark');

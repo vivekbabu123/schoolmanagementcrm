@@ -120,6 +120,12 @@
                             <i class="bi bi-wallet2 me-2"></i> Salaries
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.reports.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                            <i class="bi bi-bar-chart-line me-2"></i> Reports
+                        </a>
+                    </li>
                     <li class="sidebar-section-label">Academic</li>
                     <li class="nav-item">
                         <a href="{{ route('admin.classes.index') }}"
