@@ -13,7 +13,7 @@ class FeeController extends Controller
         $institute = $user->institute;
 
         $fees = FeeCollection::where('student_id', $user->id)
-            ->with('feeStructure')
+            ->with(['feeStructure', 'payments'])
             ->latest()
             ->paginate(15);
 

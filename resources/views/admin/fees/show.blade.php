@@ -80,7 +80,9 @@
                         <div class="pay-due-date">Due: {{ $col->due_date->format('d M Y') }}</div>
                         @foreach($col->payments as $p)
                             <div class="pay-history-line">
-                                <span class="receipt-chip"><i class="bi bi-ticket"></i>{{ $p->receipt_number }}</span>
+                                <a href="{{ route('fee-receipts.show', $p) }}" target="_blank" class="receipt-chip text-decoration-none" title="Print receipt">
+                                    <i class="bi bi-printer"></i>{{ $p->receipt_number }}
+                                </a>
                                 ₹{{ number_format($p->amount, 0) }} · {{ $p->modeLabel() }} · {{ $p->paid_on->format('d M Y') }}
                             </div>
                         @endforeach

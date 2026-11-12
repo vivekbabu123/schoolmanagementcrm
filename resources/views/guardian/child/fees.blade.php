@@ -39,7 +39,7 @@
     <div class="table-responsive">
         <table class="mod-table">
             <thead>
-                <tr><th>Fee Structure</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th></tr>
+                <tr><th>Fee Structure</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Receipts</th><th>Status</th></tr>
             </thead>
             <tbody>
                 @forelse($fees as $fee)
@@ -49,10 +49,11 @@
                     <td class="text-army fw-semibold">₹{{ number_format($fee->paid_amount, 0) }}</td>
                     <td class="{{ $fee->balance() > 0 ? 'text-danger fw-semibold' : '' }}">₹{{ number_format($fee->balance(), 0) }}</td>
                     <td>{{ $fee->due_date?->format('d M Y') ?? '—' }}</td>
+                    <td>@include('fees._receipt_links', ['payments' => $fee->payments])</td>
                     <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span></td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="dash-empty-inline text-center py-4">No fee records found.</td></tr>
+                <tr><td colspan="7"class="dash-empty-inline text-center py-4">No fee records found.</td></tr>
                 @endforelse
             </tbody>
         </table>

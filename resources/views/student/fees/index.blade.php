@@ -65,7 +65,7 @@
                     <td class="{{ $fee->balance() > 0 ? 'text-danger fw-semibold' : '' }}">₹{{ number_format($fee->balance(), 0) }}</td>
                     <td>{{ $fee->due_date?->format('d M Y') ?? '—' }}</td>
                     <td>{{ $fee->paid_date?->format('d M Y') ?? '—' }}</td>
-                    <td><span class="tbl-sub-text">{{ $fee->receipt_number ?? '—' }}</span></td>
+                    <td>@include('fees._receipt_links', ['payments' => $fee->payments])</td>
                     <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span></td>
                 </tr>
                 @empty

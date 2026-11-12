@@ -39,6 +39,12 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
+// ── FEE RECEIPTS (admin / student / guardian - FeePaymentPolicy decides) ──
+Route::middleware(['auth', 'account.ready'])->group(function () {
+    Route::get('/fee-receipts/{payment}', [App\Http\Controllers\FeeReceiptController::class, 'show'])->name('fee-receipts.show');
+});
+
+
 // ── Role-specific route groups, split out for readability ────────
 require __DIR__.'/superadmin.php';
 require __DIR__.'/admin.php';

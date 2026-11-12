@@ -43,7 +43,7 @@ class ChildController extends Controller
         $institute = Auth::user()->institute;
 
         $fees = FeeCollection::where('student_id', $child->id)
-            ->with('feeStructure')
+            ->with(['feeStructure', 'payments'])
             ->latest()
             ->paginate(15);
 

@@ -30,6 +30,7 @@ class FeePayment extends Model
         'paid_on' => 'date',
     ];
 
+    public function institute(): BelongsTo   { return $this->belongsTo(Institute::class); }
     public function collection(): BelongsTo  { return $this->belongsTo(FeeCollection::class, 'fee_collection_id'); }
     public function collectedBy(): BelongsTo { return $this->belongsTo(User::class, 'collected_by')->withTrashed(); }
 
