@@ -7,9 +7,31 @@
 <div class="page-header-strip">
     <div>
         <h1 class="page-header-title">My Attendance</h1>
-        <p class="page-header-sub">{{ now()->format('l, d F Y') }} &bull; Mark today's attendance with a selfie</p>
+        <p class="page-header-sub">{{ now()->format('l, d F Y') }}</p>
     </div>
 </div>
+
+@if($classRecords->isNotEmpty())
+    <h6 class="fw-semibold text-muted text-uppercase small mb-2" style="letter-spacing:.06em">Class Attendance (marked by your class teacher)</h6>
+    @include('partials.attendance_summary', ['month' => $classMonth, 'today' => $classToday])
+    <div class="dash-chart-card mb-4">
+        <div class="table-responsive">
+            <table class="mod-table">
+                <thead><tr><th>Date</th><th>Day</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach($classRecords as $att)
+                    <tr>
+                        <td class="fw-semibold">{{ $att->date->format('d M Y') }}</td>
+                        <td class="tbl-sub-text">{{ $att->date->format('l') }}</td>
+                        <td><span class="badge {{ \App\Support\StudentAttendance::STATUS_BADGES[$att->status] ?? '' }}">{{ \App\Support\StudentAttendance::STATUS_LABELS[$att->status] ?? ucfirst($att->status) }}</span></td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <h6 class="fw-semibold text-muted text-uppercase small mb-2" style="letter-spacing:.06em">Selfie Check-in</h6>
+@endif
 
 @if(session('success'))
     <div class="mod-alert mod-alert-success mb-3">

@@ -33,7 +33,7 @@
     <div class="col-6 col-xl-3">
         <div class="stat-chip">
             <div class="stat-chip-icon chip-icon-blue"><i class="bi bi-bar-chart-fill"></i></div>
-            <div><div class="stat-chip-val">{{ $stats['attendance_pct'] }}%</div><div class="stat-chip-lbl">Attendance Rate</div></div>
+            <div><div class="stat-chip-val">{{ $stats['attendance_pct'] !== null ? $stats['attendance_pct'].'%' : '—' }}</div><div class="stat-chip-lbl">Attendance Rate</div></div>
         </div>
     </div>
     <div class="col-6 col-xl-3">

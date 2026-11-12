@@ -18,14 +18,19 @@ class DashboardController extends Controller
         $children = $user->children()->with(['eduClass','section'])->get();
         $child    = $children->first();
 
+        // Per-child "today" status and month % for each child card.
+        $attendance = $children->mapWithKeys(fn ($ch) => [$ch->id => [
+            'today' => \App\Support\StudentAttendance::today($ch),
+            'month' => \App\Support\StudentAttendance::month($ch),
+        ]]);
+
         $childStats = null;
         if ($child) {
-            $attendanceMonth = SelfAttendance::where('user_id', $child->id)
-                ->whereMonth('date', now()->month)->whereYear('date', now()->year)->count();
+            $m = $attendance[$child->id]['month'];
 
             $childStats = [
-                'attendance_month' => $attendanceMonth,
-                'attendance_pct'   => now()->day > 0 ? round($attendanceMonth / now()->day * 100) : 0,
+                'attendance_month' => $m['attended'],
+                'attendance_pct'   => $m['pct'],
                 'pending_fees'     => FeeCollection::where('student_id', $child->id)
                                         ->whereIn('status',['pending','partial'])->count(),
                 'total_results'    => ExamResult::where('student_id', $child->id)->count(),
@@ -39,6 +44,6 @@ class DashboardController extends Controller
                 ->orWhereJsonContains('target_roles','parent'))
             ->orderByDesc('is_pinned')->latest()->take(5)->get();
 
-        return view('guardian.dashboard', compact('user','institute','children','child','childStats','notices'));
+        return view('guardian.dashboard', compact('user','institute','children','child','childStats','notices','attendance'));
     }
 }

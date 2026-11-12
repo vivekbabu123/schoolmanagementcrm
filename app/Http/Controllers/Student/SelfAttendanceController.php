@@ -17,7 +17,12 @@ class SelfAttendanceController extends Controller
             ->latest('date')->limit(30)->get();
         $thisMonth  = SelfAttendance::where('user_id',$user->id)
             ->whereMonth('date',now()->month)->whereYear('date',now()->year)->count();
-        return view('student.attendance.index', compact('user','markedToday','todayRecord','history','thisMonth'));
+        // Class attendance marked by the class teacher / admin.
+        $classMonth   = \App\Support\StudentAttendance::month($user);
+        $classToday   = \App\Support\StudentAttendance::today($user);
+        $classRecords = \App\Models\Attendance::withoutGlobalScopes()->where('student_id', $user->id)
+            ->latest('date')->limit(10)->get();
+        return view('student.attendance.index', compact('user','markedToday','todayRecord','history','thisMonth','classMonth','classToday','classRecords'));
     }
 
     public function mark(Request $request)

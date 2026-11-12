@@ -8,6 +8,8 @@ use App\Models\ExamResult;
 use App\Models\Notice;
 use App\Models\User;
 use App\Support\ReportCard;
+use App\Support\StudentAttendance;
+use App\Models\Attendance;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -25,18 +27,18 @@ class ChildController extends Controller
         $child     = $this->getChild($childId);
         $institute = Auth::user()->institute;
 
-        $records = SelfAttendance::where('user_id', $child->id)
+        // Class attendance marked by the class teacher / admin (any session).
+        $records = Attendance::withoutGlobalScopes()
+            ->where('student_id', $child->id)
+            ->with('markedBy')
             ->latest('date')
             ->paginate(20);
 
-        $stats = [
-            'month_present' => SelfAttendance::where('user_id', $child->id)
-                ->whereMonth('date', now()->month)->whereYear('date', now()->year)->count(),
-            'total_days'    => SelfAttendance::where('user_id', $child->id)->count(),
-        ];
-        $stats['pct'] = now()->day > 0 ? round($stats['month_present'] / now()->day * 100) : 0;
+        $month   = StudentAttendance::month($child);
+        $today   = StudentAttendance::today($child);
+        $selfies = SelfAttendance::where('user_id', $child->id)->latest('date')->take(10)->get();
 
-        return view('guardian.child.attendance', compact('child','records','stats','institute'));
+        return view('guardian.child.attendance', compact('child', 'records', 'month', 'today', 'selfies', 'institute'));
     }
 
     public function fees(int $childId)

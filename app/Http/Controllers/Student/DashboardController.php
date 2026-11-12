@@ -15,12 +15,12 @@ class DashboardController extends Controller
         $user      = Auth::user();
         $institute = $user->institute;
 
-        $attendanceMonth = SelfAttendance::where('user_id', $user->id)
-            ->whereMonth('date', now()->month)->whereYear('date', now()->year)->count();
+        // Class attendance (falls back to selfie check-ins if the institute doesn't mark it).
+        $month = \App\Support\StudentAttendance::month($user);
 
         $stats = [
-            'attendance_month'  => $attendanceMonth,
-            'attendance_pct'    => now()->day > 0 ? round($attendanceMonth / now()->day * 100) : 0,
+            'attendance_month'  => $month['attended'],
+            'attendance_pct'    => $month['pct'],
             'materials_count'   => StudyMaterial::where('institute_id', $institute->id)
                                     ->where('is_published', true)->count(),
             'pending_leaves'    => LeaveApplication::where('user_id', $user->id)->where('status','pending')->count(),

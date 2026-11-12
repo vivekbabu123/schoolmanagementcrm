@@ -25,6 +25,9 @@
 
 {{-- Child Stats --}}
 @if($child && $childStats)
+@if($children->count() > 1)
+    <p class="text-muted small mb-2"><i class="bi bi-info-circle me-1"></i>Summary for <strong>{{ $child->name }}</strong>. Each child's details are in their card below.</p>
+@endif
 <div class="mod-summary-row mb-4">
     <div class="mod-summary-card">
         <div class="mod-summary-icon mod-summary-icon-green"><i class="bi bi-calendar-check-fill"></i></div>
@@ -32,7 +35,7 @@
     </div>
     <div class="mod-summary-card">
         <div class="mod-summary-icon mod-summary-icon-blue"><i class="bi bi-bar-chart-fill"></i></div>
-        <div><div class="mod-summary-val">{{ $childStats['attendance_pct'] }}%</div><div class="mod-summary-lbl">Attendance Rate</div></div>
+        <div><div class="mod-summary-val">{{ $childStats['attendance_pct'] !== null ? $childStats['attendance_pct'].'%' : '—' }}</div><div class="mod-summary-lbl">Attendance Rate</div></div>
     </div>
     <div class="mod-summary-card">
         <div class="mod-summary-icon mod-summary-icon-red"><i class="bi bi-cash-coin"></i></div>
@@ -69,9 +72,20 @@
                     <span class="tbl-sub-text">Section</span>
                     <span class="tbl-name">{{ $ch->section?->name ?? '—' }}</span>
                 </div>
+                @php $a = $attendance[$ch->id]; $S = \App\Support\StudentAttendance::class; @endphp
                 <div class="dash-list-row">
-                    <span class="tbl-sub-text">Status</span>
-                    <span class="badge-leave-approved"><i class="bi bi-circle-fill me-1 status-dot-inline"></i>Active</span>
+                    <span class="tbl-sub-text">Today</span>
+                    @if($a['today'])
+                        <span class="badge {{ $S::STATUS_BADGES[$a['today']] ?? '' }}">{{ $S::STATUS_LABELS[$a['today']] ?? ucfirst($a['today']) }}</span>
+                    @else
+                        <span class="tbl-sub-text">Not marked yet</span>
+                    @endif
+                </div>
+                <div class="dash-list-row">
+                    <span class="tbl-sub-text">{{ now()->format('M') }} attendance</span>
+                    <span class="tbl-name {{ $a['month']['pct'] !== null && $a['month']['pct'] < 75 ? 'text-danger' : '' }}">
+                        {{ $a['month']['pct'] !== null ? $a['month']['pct'].'%' : ($a['month']['attended'] ? $a['month']['attended'].' day(s)' : '—') }}
+                    </span>
                 </div>
                 <div class="d-grid gap-2 mt-3">
                     <a href="{{ route('guardian.child.attendance', $ch->id) }}" class="mod-btn-primary">
