@@ -120,7 +120,10 @@
             <tr><td>Fee</td><td class="num">₹{{ number_format($collection->grossAmount(), 2) }}</td></tr>
             <tr><td>Concession</td><td class="num">− ₹{{ number_format((float) $collection->concession_amount, 2) }}</td></tr>
         @endif
-        <tr><td>Total fee{{ (float) $collection->concession_amount > 0 ? ' payable' : '' }}</td><td class="num">₹{{ number_format((float) $collection->amount, 2) }}</td></tr>
+        @if((float) $collection->fine_amount > 0)
+            <tr><td>Late fine</td><td class="num">+ ₹{{ number_format((float) $collection->fine_amount, 2) }}</td></tr>
+        @endif
+        <tr><td>Total {{ (float) $collection->concession_amount > 0 || (float) $collection->fine_amount > 0 ? 'payable' : 'fee' }}</td><td class="num">₹{{ number_format($collection->payable(), 2) }}</td></tr>
         <tr><td>Paid till this receipt</td><td class="num">₹{{ number_format($paidTillNow, 2) }}</td></tr>
         <tr class="bal">
             <td>Balance due</td>

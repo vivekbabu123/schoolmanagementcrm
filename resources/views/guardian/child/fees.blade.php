@@ -48,6 +48,7 @@
                     <td>
                         ₹{{ number_format($fee->amount, 0) }}
                         @if((float) $fee->concession_amount > 0)<div class="tbl-sub-text text-success">after ₹{{ number_format($fee->concession_amount, 0) }} concession</div>@endif
+                        @if((float) $fee->fine_amount > 0)<div class="tbl-sub-text text-danger">+ ₹{{ number_format($fee->fine_amount, 0) }} late fine</div>@endif
                     </td>
                     <td class="text-army fw-semibold">₹{{ number_format($fee->paid_amount, 0) }}</td>
                     <td class="{{ $fee->balance() > 0 ? 'text-danger fw-semibold' : '' }}">₹{{ number_format($fee->balance(), 0) }}</td>

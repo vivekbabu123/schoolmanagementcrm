@@ -33,9 +33,10 @@ class ReportController extends Controller
     }
 
     // Overdue unpaid / partly-paid bills in the session being viewed.
-    public function defaulters(Request $request)
+    public function defaulters(Request $request, \App\Actions\RefreshLateFinesAction $refreshFines)
     {
         $institute = $this->institute();
+        $refreshFines->execute($institute->id); // show today's fines, not last night's
         $classId   = $request->integer('edu_class_id') ?: null;
 
         $bills = FeeCollection::whereHas('feeStructure', fn ($q) => $q->where('institute_id', $institute->id))
@@ -50,7 +51,7 @@ class ReportController extends Controller
 
         if ($request->boolean('export')) {
             return CsvExport::download("fee_defaulters_{$institute->slug}_" . today()->format('Y-m-d') . '.csv',
-                ['Student', 'Class', 'Section', 'Guardian', 'Guardian Phone', 'Guardian Email', 'Fee', 'Due Date', 'Days Overdue', 'Amount', 'Paid', 'Balance'],
+                ['Student', 'Class', 'Section', 'Guardian', 'Guardian Phone', 'Guardian Email', 'Fee', 'Due Date', 'Days Overdue', 'Amount', 'Late Fine', 'Paid', 'Balance'],
                 $bills->map(fn ($b) => [
                     $b->student->name,
                     $b->student->eduClass?->name,
@@ -62,6 +63,7 @@ class ReportController extends Controller
                     $b->due_date->format('d-m-Y'),
                     (int) $b->due_date->diffInDays(today()),
                     (float) $b->amount,
+                    (float) $b->fine_amount,
                     (float) $b->paid_amount,
                     $b->balance(),
                 ])

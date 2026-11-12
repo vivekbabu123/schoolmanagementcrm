@@ -165,6 +165,8 @@
                         </select>
                     </div>
 
+                    @include('admin.fees._late_fine_fields')
+
                     <div class="mb-4">
                         <label class="mod-form-label">Description (optional)</label>
                         <input type="text" name="description" class="mod-form-input"

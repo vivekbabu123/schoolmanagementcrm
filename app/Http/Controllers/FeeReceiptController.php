@@ -39,7 +39,9 @@ class FeeReceiptController extends Controller
             'student'     => $student,
             'institute'   => $institute,
             'paidTillNow' => $paidTillNow,
-            'balance'     => max(0, (float) $collection->amount - $paidTillNow),
+            // Uses the bill's current fine; if the bill is still open the fine
+            // may have grown since this receipt was first printed.
+            'balance'     => max(0, $collection->payable() - $paidTillNow),
             'inWords'     => AmountInWords::rupees((float) $payment->amount),
         ]);
     }

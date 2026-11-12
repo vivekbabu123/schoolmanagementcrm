@@ -63,7 +63,7 @@
                 <thead>
                     <tr>
                         <th>Student</th><th>Class</th><th>Guardian</th><th>Fee</th><th>Due Date</th>
-                        <th class="text-end">Overdue</th><th class="text-end">Amount</th><th class="text-end">Paid</th><th class="text-end">Balance</th>
+                        <th class="text-end">Overdue</th><th class="text-end">Amount</th><th class="text-end">Fine</th><th class="text-end">Paid</th><th class="text-end">Balance</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,6 +84,7 @@
                             <td>{{ $b->due_date->format('d M Y') }}</td>
                             <td class="text-end">{{ (int) $b->due_date->diffInDays(today()) }} days</td>
                             <td class="text-end">₹{{ number_format((float) $b->amount, 0) }}</td>
+                            <td class="text-end {{ (float) $b->fine_amount > 0 ? 'text-danger' : 'text-muted' }}">₹{{ number_format((float) $b->fine_amount, 0) }}</td>
                             <td class="text-end">₹{{ number_format((float) $b->paid_amount, 0) }}</td>
                             <td class="text-end fw-bold text-danger">₹{{ number_format($b->balance(), 0) }}</td>
                         </tr>

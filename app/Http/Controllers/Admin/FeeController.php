@@ -12,7 +12,10 @@ use App\Http\Requests\Admin\CancelFeePaymentRequest;
 use App\Models\FeeCollection;
 use App\Models\FeePayment;
 use App\Models\FeeStructure;
+use App\Actions\RefreshLateFinesAction;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class FeeController extends Controller
 {
@@ -42,13 +45,14 @@ class FeeController extends Controller
         $data = $request->validated();
         $data['institute_id'] = $institute->id;
         $data['due_day']      = $data['due_day'] ?? 10;
-        FeeStructure::create($data);
+        FeeStructure::create(array_merge($data, FeeStructure::lateFineAttributes($data)));
         return back()->with('success', 'Fee structure created successfully.');
     }
 
-    public function show(FeeStructure $fee)
+    public function show(FeeStructure $fee, RefreshLateFinesAction $refreshFines)
     {
         abort_if($fee->institute_id !== $this->institute()->id, 403);
+        $refreshFines->execute($fee->institute_id, $fee->id);
         $fee->load('eduClass');
         $collections = FeeCollection::where('fee_structure_id', $fee->id)
                                     ->with(['student', 'payments'])
@@ -94,6 +98,46 @@ class FeeController extends Controller
         $collection = $payment->collection;
 
         return back()->with('success', 'Payment of ₹' . number_format((float) $payment->amount, 2) . " recorded (Receipt {$payment->receipt_number}). Status: " . ucfirst($collection->status));
+    }
+
+    // Change the late-fine rule. Open bills pick it up immediately; bills
+    // already settled keep the fine they were charged.
+    public function updateLateFine(Request $request, FeeStructure $fee, RefreshLateFinesAction $refreshFines)
+    {
+        abort_if($fee->institute_id !== $this->institute()->id, 403);
+
+        $fee->update(FeeStructure::lateFineAttributes($request->validate(FeeStructure::lateFineRules())));
+
+        // Turning fines off must also clear fines already on open bills,
+        // which the refresh (limited to fined structures) would skip.
+        if (! $fee->hasLateFine()) {
+            FeeCollection::withoutGlobalScopes()->where('fee_structure_id', $fee->id)
+                ->whereIn('status', ['pending', 'partial'])->where('fine_amount', '>', 0)
+                ->get()->each(function ($bill) {
+                    DB::transaction(function () use ($bill) {
+                        $bill->update(['fine_amount' => 0]);
+                        $bill->recalculatePaid();
+                    });
+                });
+        }
+
+        $changed = $refreshFines->execute($fee->institute_id, $fee->id);
+
+        return back()->with('success', "Late fine rule saved: {$fee->lateFineLabel()}." . ($changed ? " {$changed} open bill(s) updated." : ''));
+    }
+
+    // Forgive the late fine on one bill (principal's discretion).
+    public function waiveFine(FeeCollection $collection)
+    {
+        abort_if($collection->feeStructure()->withoutGlobalScopes()->value('institute_id') !== $this->institute()->id, 403);
+
+        DB::transaction(function () use ($collection) {
+            $bill = FeeCollection::withoutGlobalScopes()->lockForUpdate()->findOrFail($collection->id);
+            $bill->update(['fine_waived' => true, 'fine_amount' => 0]);
+            $bill->recalculatePaid();
+        });
+
+        return back()->with('success', 'Late fine waived for this bill.');
     }
 
     // Void a wrongly-entered installment (kept on record, stops counting).

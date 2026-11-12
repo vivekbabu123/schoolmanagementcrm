@@ -51,6 +51,8 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::post('/fees/{fee}/generate',              [AdminFeeController::class, 'generate'])->name('fees.generate');
         Route::post('/fees/collections/{collection}/collect', [AdminFeeController::class, 'collect'])->name('fees.collect');
         Route::post('/fees/payments/{payment}/cancel',   [AdminFeeController::class, 'cancelPayment'])->name('fees.payments.cancel');
+        Route::patch('/fees/{fee}/late-fine',            [AdminFeeController::class, 'updateLateFine'])->name('fees.late-fine');
+        Route::post('/fees/collections/{collection}/waive-fine', [AdminFeeController::class, 'waiveFine'])->name('fees.waive-fine');
 
         // Reports (?export=1 downloads CSV)
         Route::get('/reports',                           [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');

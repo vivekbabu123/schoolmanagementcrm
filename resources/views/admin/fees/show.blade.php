@@ -17,6 +17,7 @@
     <p class="mod-page-subtitle">
         ₹{{ number_format($fee->amount, 0) }} &nbsp;·&nbsp; {{ $fee->frequencyLabel() }}
         @if($fee->eduClass) &nbsp;·&nbsp; {{ $fee->eduClass->name }} @endif
+        &nbsp;·&nbsp; Late fine: {{ $fee->lateFineLabel() }}
     </p>
 </div>
 
@@ -105,6 +106,20 @@
                         @if((float) $col->concession_amount > 0)
                             <div class="pay-due-date text-success">Concession: ₹{{ number_format($col->concession_amount, 0) }}</div>
                         @endif
+                        @if((float) $col->fine_amount > 0)
+                            <div class="pay-due-date text-danger">
+                                Late fine: ₹{{ number_format($col->fine_amount, 0) }}
+                                @if(in_array($col->status, ['pending', 'partial']))
+                                    <form action="{{ route('admin.fees.waive-fine', $col) }}" method="POST" class="d-inline"
+                                          onsubmit="return confirm('Waive the ₹{{ number_format($col->fine_amount, 0) }} late fine for this bill?')">
+                                        @csrf
+                                        <button type="submit" class="pay-cancel-btn">Waive</button>
+                                    </form>
+                                @endif
+                            </div>
+                        @elseif($col->fine_waived)
+                            <div class="pay-due-date text-muted">Late fine waived</div>
+                        @endif
                     </div>
                     <div class="me-3">
                         <span class="{{ $col->statusBadgeClass() }}">{{ ucfirst($col->status) }}</span>
@@ -164,6 +179,19 @@
                     </button>
                 </form>
             </div>
+        </div>
+
+        <div class="mod-card mt-3">
+            <div class="mod-card-head">
+                <span class="mod-card-head-title">
+                    <i class="bi bi-alarm text-danger"></i> Late Fine Settings
+                </span>
+            </div>
+            <form action="{{ route('admin.fees.late-fine', $fee) }}" method="POST" class="p-4">
+                @csrf @method('PATCH')
+                @include('admin.fees._late_fine_fields', ['fee' => $fee])
+                <button type="submit" class="mod-btn-primary w-100"><i class="bi bi-check-lg me-1"></i>Save Late Fine Rule</button>
+            </form>
         </div>
 
         <div class="mt-3">

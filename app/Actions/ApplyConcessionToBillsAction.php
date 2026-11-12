@@ -29,8 +29,10 @@ class ApplyConcessionToBillsAction
 
             foreach ($bills as $bill) {
                 $gross = $bill->grossAmount();
-                // Never price a bill below what has already been paid on it.
-                $net = max(round($gross - $concession->discountOn($gross), 2), (float) $bill->paid_amount);
+                // Never price the fee below what has already been paid
+                // towards it (payments cover the late fine first).
+                $paidTowardsFee = max(0, (float) $bill->paid_amount - (float) $bill->fine_amount);
+                $net = max(round($gross - $concession->discountOn($gross), 2), $paidTowardsFee);
 
                 $bill->update(['amount' => $net, 'concession_amount' => round($gross - $net, 2)]);
                 $bill->recalculatePaid();

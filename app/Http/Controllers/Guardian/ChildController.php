@@ -9,6 +9,7 @@ use App\Models\Notice;
 use App\Models\User;
 use App\Support\ReportCard;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ChildController extends Controller
 {
@@ -49,7 +50,7 @@ class ChildController extends Controller
             ->paginate(15);
 
         $summary = [
-            'total_billed' => FeeCollection::where('student_id', $child->id)->sum('amount'),
+            'total_billed' => FeeCollection::where('student_id', $child->id)->sum(DB::raw('amount + fine_amount')),
             'total_paid'   => FeeCollection::where('student_id', $child->id)->sum('paid_amount'),
             'pending'      => FeeCollection::where('student_id', $child->id)->whereIn('status',['pending','partial'])->count(),
         ];

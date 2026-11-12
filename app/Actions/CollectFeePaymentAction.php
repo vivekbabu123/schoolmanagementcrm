@@ -21,7 +21,10 @@ class CollectFeePaymentAction
         return DB::transaction(function () use ($collection, $amount, $mode, $remarks, $collectedBy) {
             $collection = FeeCollection::withoutGlobalScopes()->lockForUpdate()->findOrFail($collection->id);
 
-            $balance = round((float) $collection->amount - (float) $collection->paid_amount, 2);
+            // Charge the late fine as of today, not as of the last daily run.
+            $collection->refreshFine();
+
+            $balance = round($collection->balance(), 2);
 
             if ($collection->status === 'waived' || $balance <= 0) {
                 throw ValidationException::withMessages(['paid_amount' => 'This fee is already fully settled.']);
