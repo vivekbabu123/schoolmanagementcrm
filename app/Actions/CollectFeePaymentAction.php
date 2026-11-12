@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
+use App\Models\AcademicSession;
 use App\Models\FeeCollection;
+use App\Models\Institute;
 use App\Models\FeePayment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -29,13 +31,15 @@ class CollectFeePaymentAction
                 throw ValidationException::withMessages(['paid_amount' => 'Amount ₹' . number_format($amount, 2) . ' is more than the balance due (₹' . number_format($balance, 2) . ').']);
             }
 
+            $institute = Institute::findOrFail($collection->feeStructure()->withoutGlobalScopes()->value('institute_id'));
+
             $payment = FeePayment::create([
-                'institute_id'      => $collection->feeStructure()->withoutGlobalScopes()->value('institute_id'),
+                'institute_id'      => $institute->id,
                 'fee_collection_id' => $collection->id,
                 'amount'            => $amount,
                 'paid_on'           => now()->toDateString(),
                 'payment_mode'      => $mode,
-                'receipt_number'    => FeePayment::generateReceiptNumber(),
+                'receipt_number'    => FeePayment::nextReceiptNumber($institute, $this->sessionLabel($collection)),
                 'remarks'           => $remarks,
                 'collected_by'      => $collectedBy,
             ]);
@@ -55,5 +59,22 @@ class CollectFeePaymentAction
 
             return $payment;
         });
+    }
+
+    // The bill's academic session label; legacy bills without one fall back
+    // to the current April-March financial year (e.g. "2026-27").
+    private function sessionLabel(FeeCollection $collection): string
+    {
+        $label = $collection->academic_session_id
+            ? AcademicSession::whereKey($collection->academic_session_id)->value('label')
+            : null;
+
+        if ($label) {
+            return $label;
+        }
+
+        $start = now()->month >= 4 ? now()->year : now()->year - 1;
+
+        return $start . '-' . substr((string) ($start + 1), -2);
     }
 }

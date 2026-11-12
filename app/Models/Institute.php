@@ -22,6 +22,7 @@ class Institute extends Model
         'email',
         'phone',
         'logo',
+        'receipt_prefix',
         'status',
     ];
 
@@ -70,6 +71,24 @@ class Institute extends Model
     }
 
     // ── Helpers ───────────────────────────────────────────────
+
+    // Receipt prefix: the admin-set value, else the name's initials
+    // ("Raj Public School" -> "RPS"), else "RCP".
+    public function receiptPrefix(): string
+    {
+        $prefix = $this->receipt_prefix;
+
+        if (! $prefix) {
+            // Drop apostrophes first so "Xavier's" stays one word.
+            $name  = str_replace(["'", '’'], '', (string) $this->name);
+            $words = preg_split('/[^A-Za-z0-9]+/', $name, -1, PREG_SPLIT_NO_EMPTY);
+            $prefix = implode('', array_map(fn ($w) => $w[0], $words));
+        }
+
+        $prefix = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $prefix), 0, 6));
+
+        return $prefix !== '' ? $prefix : 'RCP';
+    }
 
     public function isActive(): bool
     {
