@@ -9,9 +9,11 @@ use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ImportUsersRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\EduClass;
 use App\Models\User;
 use App\Support\CsvExport;
+use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -71,10 +73,11 @@ class UserController extends Controller
 
         return CsvExport::download(
             'users_' . $institute->slug . '_' . now()->format('Y-m-d') . '.csv',
-            ['Name', 'Email', 'Role', 'Class', 'Section', 'Status', 'Joined'],
+            ['Name', 'Email', 'Phone', 'Role', 'Class', 'Section', 'Status', 'Joined'],
             $users->map(fn ($u) => [
                 $u->name,
                 $u->email,
+                $u->phone,
                 $u->roleLabel(),
                 $u->eduClass?->name ?? '',
                 $u->section?->name ?? '',
@@ -91,6 +94,7 @@ class UserController extends Controller
 
         $msg = "{$result['imported']} user(s) imported.";
         if ($result['skipped']) $msg .= " {$result['skipped']} row(s) skipped (duplicate email or invalid role).";
+        if ($result['invalid_phones']) $msg .= " {$result['invalid_phones']} invalid phone number(s) were left blank - add them from Edit User.";
 
         return redirect()->route('admin.users.index')->with('success', $msg);
     }
@@ -115,6 +119,7 @@ class UserController extends Controller
             'guardian_id'       => $request->role === Role::Student->value ? $request->guardian_id : null,
             'name'              => $request->name,
             'email'             => $request->email,
+            'phone'             => Phone::normalize($request->phone),
             'password'          => Hash::make($request->password),
             'role'              => $request->role,
             'status'            => Status::Active->value,
@@ -133,6 +138,28 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', "\"{$request->name}\" added as " . ucfirst($request->role) . ".");
+    }
+
+    public function edit(User $user)
+    {
+        $this->authorize('update', $user);
+
+        return view('admin.users.edit', ['user' => $user, 'institute' => $this->institute()]);
+    }
+
+    public function update(UpdateUserRequest $request, User $user)
+    {
+        $this->authorize('update', $user);
+
+        $data = $request->validated();
+
+        $user->update([
+            'name'  => $data['name'],
+            'email' => $data['email'],
+            'phone' => Phone::normalize($data['phone'] ?? null),
+        ]);
+
+        return redirect()->route('admin.users.index')->with('success', "{$user->name} updated successfully.");
     }
 
     public function destroy(User $user)

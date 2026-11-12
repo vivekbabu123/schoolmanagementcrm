@@ -73,7 +73,12 @@
                             <td>{{ $b->student->eduClass?->name ?? '—' }}{{ $b->student->section ? ' - '.$b->student->section->name : '' }}</td>
                             <td>
                                 {{ $b->student->guardian?->name ?? '—' }}
-                                @if($b->student->guardian)<div class="text-muted small">{{ $b->student->guardian->email }}</div>@endif
+                                @if($b->student->guardian)
+                                    @if($b->student->guardian->phone)
+                                        <div class="small"><a href="tel:+91{{ $b->student->guardian->phone }}" class="text-decoration-none"><i class="bi bi-telephone me-1"></i>{{ \App\Support\Phone::format($b->student->guardian->phone) }}</a></div>
+                                    @endif
+                                    <div class="text-muted small">{{ $b->student->guardian->email }}</div>
+                                @endif
                             </td>
                             <td>{{ $b->feeStructure?->name ?? '—' }}</td>
                             <td>{{ $b->due_date->format('d M Y') }}</td>

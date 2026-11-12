@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Support\Phone;
 
 class ProfileController extends Controller
 {
@@ -22,11 +23,13 @@ class ProfileController extends Controller
         $request->validate([
             'name'  => ['required','string','max:255'],
             'email' => ['required','email', Rule::unique('users','email')->ignore($user->id)],
+            'phone' => ['nullable','string','max:20', Phone::rule()],
         ]);
 
         $user->update([
             'name'  => $request->name,
             'email' => $request->email,
+            'phone' => Phone::normalize($request->phone),
         ]);
 
         return back()->with('success', 'Profile updated successfully.');

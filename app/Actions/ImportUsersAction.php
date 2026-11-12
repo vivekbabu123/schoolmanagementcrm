@@ -8,6 +8,7 @@ use App\Enums\Status;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Models\Institute;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
@@ -18,8 +19,9 @@ class ImportUsersAction
         $handle = fopen($file->getPathname(), 'r');
         fgetcsv($handle); // skip header
 
-        $imported = 0;
-        $skipped  = 0;
+        $imported      = 0;
+        $skipped       = 0;
+        $invalidPhones = 0;
 
         while (($row = fgetcsv($handle)) !== false) {
             if (count($row) < 3) { $skipped++; continue; }
@@ -33,10 +35,17 @@ class ImportUsersAction
             if (!in_array($role, StoreUserRequest::CREATABLE_ROLES)) { $skipped++; continue; }
             if (User::where('email', $email)->exists()) { $skipped++; continue; }
 
+            // Optional 5th column. A bad number doesn't block the row; it is
+            // left blank and counted so the admin can fix it afterwards.
+            $rawPhone = trim($row[4] ?? '');
+            $phone    = Phone::normalize($rawPhone);
+            if ($rawPhone !== '' && $phone === null) { $invalidPhones++; }
+
             User::create([
                 'institute_id'      => $institute->id,
                 'name'              => trim($name),
                 'email'             => $email,
+                'phone'             => $phone,
                 'role'              => $role,
                 'password'          => Hash::make($password),
                 'status'            => Status::Active->value,
@@ -47,6 +56,6 @@ class ImportUsersAction
 
         fclose($handle);
 
-        return ['imported' => $imported, 'skipped' => $skipped];
+        return ['imported' => $imported, 'skipped' => $skipped, 'invalid_phones' => $invalidPhones];
     }
 }

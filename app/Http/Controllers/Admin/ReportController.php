@@ -50,12 +50,13 @@ class ReportController extends Controller
 
         if ($request->boolean('export')) {
             return CsvExport::download("fee_defaulters_{$institute->slug}_" . today()->format('Y-m-d') . '.csv',
-                ['Student', 'Class', 'Section', 'Guardian', 'Guardian Email', 'Fee', 'Due Date', 'Days Overdue', 'Amount', 'Paid', 'Balance'],
+                ['Student', 'Class', 'Section', 'Guardian', 'Guardian Phone', 'Guardian Email', 'Fee', 'Due Date', 'Days Overdue', 'Amount', 'Paid', 'Balance'],
                 $bills->map(fn ($b) => [
                     $b->student->name,
                     $b->student->eduClass?->name,
                     $b->student->section?->name,
                     $b->student->guardian?->name,
+                    $b->student->guardian?->phone,
                     $b->student->guardian?->email,
                     $b->feeStructure?->name,
                     $b->due_date->format('d-m-Y'),

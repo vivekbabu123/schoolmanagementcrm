@@ -81,6 +81,16 @@
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
+                        {{-- Phone --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Mobile Number</label>
+                            <input type="tel" name="phone" inputmode="tel" maxlength="20"
+                                   class="form-control @error('phone') is-invalid @enderror"
+                                   value="{{ old('phone') }}" placeholder="10-digit mobile, e.g. 98765 43210">
+                            @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">Strongly recommended for parents - used for SMS/WhatsApp alerts.</div>
+                        </div>
+
                         {{-- Password --}}
                         <div class="mb-3">
                             <label class="form-label fw-medium">Password <span class="text-danger">*</span></label>

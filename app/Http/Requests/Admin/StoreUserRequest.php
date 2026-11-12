@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Enums\Role;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,6 +24,7 @@ class StoreUserRequest extends FormRequest
         return [
             'name'         => ['required', 'string', 'max:255'],
             'email'        => ['required', 'email', 'unique:users,email'],
+            'phone'        => ['nullable', 'string', 'max:20', Phone::rule()],
             'password'     => ['required', 'string', 'min:8'],
             'role'         => ['required', Rule::in(self::CREATABLE_ROLES)],
             'edu_class_id' => ['nullable', 'exists:edu_classes,id'],

@@ -46,6 +46,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'guardian_id',
         'name',
         'email',
+        'phone',
         'password',
         'role',
         'status',

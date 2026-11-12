@@ -51,6 +51,15 @@
                         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Mobile Number</label>
+                        <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}"
+                               class="form-control @error('phone') is-invalid @enderror"
+                               placeholder="10-digit mobile, e.g. 98765 43210" inputmode="tel" maxlength="20">
+                        @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">Used for fee and attendance alerts from your institute.</div>
+                    </div>
+
                     <div class="dash-list-row border-top pt-3 mb-2">
                         <span class="tbl-sub-text">Institute</span>
                         <span class="tbl-name">{{ $institute?->name ?? '—' }}</span>

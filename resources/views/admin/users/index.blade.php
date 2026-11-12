@@ -90,12 +90,12 @@
                 <tr>
                     <th style="width:40px">#</th>
                     <th>Name</th>
-                    <th>Email</th>
+                    <th>Contact</th>
                     <th>Role</th>
                     <th>Class / Section</th>
                     <th>Status</th>
                     <th>Joined</th>
-                    <th style="width:60px"></th>
+                    <th style="width:90px"></th>
                 </tr>
             </thead>
             <tbody>
@@ -110,7 +110,10 @@
                             <span class="tbl-name">{{ $user->name }}</span>
                         </div>
                     </td>
-                    <td class="text-muted">{{ $user->email }}</td>
+                    <td class="text-muted">
+                        {{ $user->email }}
+                        @if($user->phone)<div class="small"><i class="bi bi-telephone me-1"></i>{{ \App\Support\Phone::format($user->phone) }}</div>@endif
+                    </td>
                     <td>
                         <span class="role-pill role-pill-{{ $user->role->value }}">
                             {{ $user->roleLabel() }}
@@ -130,8 +133,11 @@
                         </span>
                     </td>
                     <td class="text-muted">{{ $user->created_at->format('d M Y') }}</td>
-                    <td>
-                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
+                    <td class="text-nowrap">
+                        <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-primary border-0 rounded-2 px-2 py-1" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="d-inline"
                               onsubmit="return confirm('Remove {{ addslashes($user->name) }}?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger border-0 rounded-2 px-2 py-1">
@@ -269,7 +275,7 @@
                 {{-- Instructions --}}
                 <div class="mod-alert mod-alert-success mb-3" style="font-size:.82rem;">
                     <i class="bi bi-info-circle me-1"></i>
-                    CSV columns: <strong>Name, Email, Role, Password</strong> (Role = teacher/student/employee/parent)
+                    CSV columns: <strong>Name, Email, Role, Password, Phone</strong> (Role = teacher/student/employee/parent; Phone optional)
                 </div>
 
                 <form action="{{ route('admin.users.import') }}" method="POST" enctype="multipart/form-data">
@@ -321,9 +327,10 @@ document.getElementById('classSelect2')?.addEventListener('change', function () 
 // Download CSV template
 function downloadTemplate() {
     const rows = [
-        ['Name', 'Email', 'Role', 'Password'],
-        ['Rahul Sharma', 'rahul@school.in', 'student', 'pass@123'],
-        ['Priya Gupta',  'priya@school.in', 'teacher', 'pass@123'],
+        ['Name', 'Email', 'Role', 'Password', 'Phone'],
+        ['Rahul Sharma', 'rahul@school.in', 'student', 'pass@123', ''],
+        ['Priya Gupta',  'priya@school.in', 'teacher', 'pass@123', '9876543210'],
+        ['Suresh Sharma', 'suresh@gmail.com', 'parent', 'pass@123', '9123456780'],
     ];
     const csv  = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
