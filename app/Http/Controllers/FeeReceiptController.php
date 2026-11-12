@@ -28,7 +28,8 @@ class FeeReceiptController extends Controller
 
         // Totals as of this receipt, not as of today, so reprinting an
         // older receipt shows the balance the parent actually had then.
-        $paidTillNow = (float) $collection->payments()->where('id', '<=', $payment->id)->sum('amount');
+        // Cancelled installments never count, including when this one is.
+        $paidTillNow = (float) $collection->payments()->active()->where('id', '<=', $payment->id)->sum('amount');
 
         return view('fees.receipt', [
             'payment'     => $payment,

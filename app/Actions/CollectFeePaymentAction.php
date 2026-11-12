@@ -44,18 +44,7 @@ class CollectFeePaymentAction
                 'collected_by'      => $collectedBy,
             ]);
 
-            $paid = (float) $collection->payments()->sum('amount');
-
-            // paid_date/receipt_number/collected_by mirror the latest
-            // installment so existing student/guardian views keep working.
-            $collection->update([
-                'paid_amount'    => $paid,
-                'status'         => $paid >= (float) $collection->amount ? 'paid' : 'partial',
-                'paid_date'      => $payment->paid_on,
-                'receipt_number' => $payment->receipt_number,
-                'remarks'        => $remarks,
-                'collected_by'   => $collectedBy,
-            ]);
+            $collection->recalculatePaid();
 
             return $payment;
         });

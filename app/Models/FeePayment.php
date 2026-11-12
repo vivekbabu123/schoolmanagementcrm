@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
@@ -23,16 +24,30 @@ class FeePayment extends Model
     protected $fillable = [
         'institute_id', 'fee_collection_id', 'amount', 'paid_on', 'payment_mode',
         'receipt_number', 'remarks', 'collected_by',
+        'cancelled_at', 'cancelled_by', 'cancel_reason',
     ];
 
     protected $casts = [
-        'amount'  => 'decimal:2',
-        'paid_on' => 'date',
+        'amount'       => 'decimal:2',
+        'paid_on'      => 'date',
+        'cancelled_at' => 'datetime',
     ];
 
     public function institute(): BelongsTo   { return $this->belongsTo(Institute::class); }
     public function collection(): BelongsTo  { return $this->belongsTo(FeeCollection::class, 'fee_collection_id'); }
     public function collectedBy(): BelongsTo { return $this->belongsTo(User::class, 'collected_by')->withTrashed(); }
+    public function cancelledBy(): BelongsTo { return $this->belongsTo(User::class, 'cancelled_by')->withTrashed(); }
+
+    // Payments that count towards the bill (i.e. not cancelled).
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNull('cancelled_at');
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->cancelled_at !== null;
+    }
 
     public function modeLabel(): string
     {

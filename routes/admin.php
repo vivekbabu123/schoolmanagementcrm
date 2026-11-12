@@ -44,6 +44,7 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::delete('/fees/{fee}',                     [AdminFeeController::class, 'destroy'])->name('fees.destroy');
         Route::post('/fees/{fee}/generate',              [AdminFeeController::class, 'generate'])->name('fees.generate');
         Route::post('/fees/collections/{collection}/collect', [AdminFeeController::class, 'collect'])->name('fees.collect');
+        Route::post('/fees/payments/{payment}/cancel',   [AdminFeeController::class, 'cancelPayment'])->name('fees.payments.cancel');
 
         // Attendance
         Route::get('/attendance',                        [AdminAttendanceController::class, 'index'])->name('attendance.index');

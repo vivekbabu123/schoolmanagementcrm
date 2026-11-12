@@ -31,7 +31,11 @@
         .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; }
         .badge-paid { background: #dcfce7; color: #166534; }
         .badge-partial { background: #fef3c7; color: #92400e; }
+        .receipt { position: relative; overflow: hidden; }
+        .void-stamp { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 72px; font-weight: 800; letter-spacing: 6px; color: rgba(185, 28, 28, .18); border: 6px solid rgba(185, 28, 28, .18); padding: 4px 24px; pointer-events: none; white-space: nowrap; }
+        .void-note { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 8px 10px; margin-bottom: 12px; font-size: 13px; }
         @media (max-width: 560px) {
+            .void-stamp { font-size: 40px; }
             .receipt { padding: 20px 16px; }
             .grid { grid-template-columns: 1fr; }
             .summary { width: 100%; }
@@ -52,6 +56,9 @@
 </div>
 
 <div class="receipt">
+    @if($payment->isCancelled())
+        <div class="void-stamp">CANCELLED</div>
+    @endif
     <div class="head">
         <h1 class="inst-name">{{ $institute->name }}</h1>
         @if($institute->phone || $institute->email)
@@ -67,6 +74,14 @@
         <div><strong>Date:</strong> {{ $payment->paid_on->format('d M Y') }}</div>
         @if($session)<div><strong>Session:</strong> {{ $session->label }}</div>@endif
     </div>
+
+    @if($payment->isCancelled())
+        <div class="void-note">
+            <strong>This receipt was cancelled</strong> on {{ $payment->cancelled_at->format('d M Y, h:i A') }}
+            by {{ $payment->cancelledBy?->name ?? '—' }}. Reason: {{ $payment->cancel_reason }}.
+            This amount is not counted towards the fee.
+        </div>
+    @endif
 
     <div class="grid">
         <div><span>Student</span> <strong>{{ $student?->name ?? '—' }}</strong></div>

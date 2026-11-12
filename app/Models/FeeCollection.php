@@ -30,6 +30,33 @@ class FeeCollection extends Model
 
     public function balance(): float { return (float)$this->amount - (float)$this->paid_amount; }
 
+    // Re-derives the cached paid_amount/status from non-cancelled payments.
+    // paid_date/receipt_number/collected_by/remarks mirror the latest active
+    // installment so the existing student/guardian views keep working.
+    // Call inside the transaction that changed the payments.
+    public function recalculatePaid(): void
+    {
+        $active = $this->payments()->active()->get();
+        $latest = $active->last();
+        $paid   = (float) $active->sum('amount');
+
+        $status = match (true) {
+            $this->status === 'waived'      => 'waived',
+            $paid >= (float) $this->amount  => 'paid',
+            $paid > 0                       => 'partial',
+            default                         => 'pending',
+        };
+
+        $this->update([
+            'paid_amount'    => $paid,
+            'status'         => $status,
+            'paid_date'      => $latest?->paid_on,
+            'receipt_number' => $latest?->receipt_number,
+            'remarks'        => $latest?->remarks,
+            'collected_by'   => $latest?->collected_by,
+        ]);
+    }
+
     public function statusBadgeClass(): string {
         return match($this->status) {
             'paid'    => 'badge-fee-paid',

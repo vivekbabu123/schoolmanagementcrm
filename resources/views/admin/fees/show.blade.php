@@ -79,11 +79,21 @@
                         <div class="pay-student-name">{{ $col->student->name ?? '—' }}</div>
                         <div class="pay-due-date">Due: {{ $col->due_date->format('d M Y') }}</div>
                         @foreach($col->payments as $p)
-                            <div class="pay-history-line">
+                            <div class="pay-history-line {{ $p->isCancelled() ? 'pay-history-cancelled' : '' }}">
                                 <a href="{{ route('fee-receipts.show', $p) }}" target="_blank" class="receipt-chip text-decoration-none" title="Print receipt">
                                     <i class="bi bi-printer"></i>{{ $p->receipt_number }}
                                 </a>
-                                ₹{{ number_format($p->amount, 0) }} · {{ $p->modeLabel() }} · {{ $p->paid_on->format('d M Y') }}
+                                <span class="pay-history-text">₹{{ number_format($p->amount, 0) }} · {{ $p->modeLabel() }} · {{ $p->paid_on->format('d M Y') }}</span>
+                                @if($p->isCancelled())
+                                    <span class="pay-cancelled-tag" title="{{ $p->cancel_reason }}">Cancelled: {{ \Illuminate\Support\Str::limit($p->cancel_reason, 40) }}</span>
+                                @else
+                                    <form action="{{ route('admin.fees.payments.cancel', $p) }}" method="POST" class="d-inline"
+                                          onsubmit="var r = prompt('Reason for cancelling receipt {{ $p->receipt_number }} (₹{{ number_format($p->amount, 0) }}):'); if (!r || !r.trim()) return false; this.cancel_reason.value = r.trim(); return true;">
+                                        @csrf
+                                        <input type="hidden" name="cancel_reason">
+                                        <button type="submit" class="pay-cancel-btn" title="Cancel this payment">Cancel</button>
+                                    </form>
+                                @endif
                             </div>
                         @endforeach
                     </div>

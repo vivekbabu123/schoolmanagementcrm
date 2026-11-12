@@ -7,7 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CollectFeeRequest;
 use App\Http\Requests\Admin\GenerateFeeCollectionsRequest;
 use App\Http\Requests\Admin\StoreFeeStructureRequest;
+use App\Actions\CancelFeePaymentAction;
+use App\Http\Requests\Admin\CancelFeePaymentRequest;
 use App\Models\FeeCollection;
+use App\Models\FeePayment;
 use App\Models\FeeStructure;
 use Illuminate\Support\Facades\Auth;
 
@@ -61,7 +64,8 @@ class FeeController extends Controller
 
         // Deleting the structure cascades to its bills and payments - never
         // let that erase money that has actually been received.
-        if ($fee->collections()->where('paid_amount', '>', 0)->exists()) {
+        // Includes cancelled payments: their receipt numbers are audit records too.
+        if (FeePayment::whereIn('fee_collection_id', $fee->collections()->withoutGlobalScopes()->select('id'))->exists()) {
             return back()->with('error', 'This fee structure already has payments recorded and cannot be deleted, otherwise the payment history would be lost.');
         }
 
@@ -90,5 +94,15 @@ class FeeController extends Controller
         $collection = $payment->collection;
 
         return back()->with('success', 'Payment of ₹' . number_format((float) $payment->amount, 2) . " recorded (Receipt {$payment->receipt_number}). Status: " . ucfirst($collection->status));
+    }
+
+    // Void a wrongly-entered installment (kept on record, stops counting).
+    public function cancelPayment(CancelFeePaymentRequest $request, FeePayment $payment, CancelFeePaymentAction $action)
+    {
+        abort_if($payment->institute_id !== $this->institute()->id, 403);
+
+        $payment = $action->execute($payment, $request->validated()['cancel_reason'], Auth::id());
+
+        return back()->with('success', "Receipt {$payment->receipt_number} (₹" . number_format((float) $payment->amount, 2) . ') cancelled. The bill balance has been updated.');
     }
 }

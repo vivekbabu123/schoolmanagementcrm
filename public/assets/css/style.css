@@ -535,6 +535,25 @@ video {
     color: #4b5563;
 }
 
+.pay-history-cancelled .pay-history-text,
+.pay-history-cancelled .receipt-chip {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+.pay-cancelled-tag {
+    color: #b91c1c;
+    font-weight: 600;
+}
+.pay-cancel-btn {
+    border: none;
+    background: none;
+    padding: 0 0.25rem;
+    color: #b91c1c;
+    font-size: 0.72rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .receipt-chip {
     display: inline-flex;
     align-items: center;
