@@ -79,6 +79,42 @@
                     </form>
                 </div>
             </div>
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h6 class="fw-semibold mb-0">
+                        <i class="bi bi-key me-2 text-warning"></i>Reset Password
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    @if(session('success') && str_contains(session('success'), 'Password for'))
+                        <div class="alert alert-success py-2 small mb-3">{{ session('success') }}</div>
+                    @endif
+                    <p class="text-muted small mb-3">
+                        For users who forgot their password and can't use the email reset link.
+                        They will be signed out of all devices.
+                    </p>
+                    <form method="POST" action="{{ route('admin.users.password', $user) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
+                                       placeholder="New password (min 8)" minlength="8" required autocomplete="new-password">
+                                @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-md-6">
+                                <input type="password" name="password_confirmation" class="form-control"
+                                       placeholder="Confirm new password" minlength="8" required autocomplete="new-password">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning px-4"
+                                onclick="return confirm('Reset the password for {{ addslashes($user->name) }}?')">
+                            <i class="bi bi-key me-1"></i>Reset Password
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 

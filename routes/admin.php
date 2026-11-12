@@ -29,6 +29,7 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::post('/users',             [AdminUserController::class, 'store'])->name('users.store');
         Route::get('/users/{user}/edit',  [AdminUserController::class, 'edit'])->name('users.edit');
         Route::patch('/users/{user}',     [AdminUserController::class, 'update'])->name('users.update');
+        Route::put('/users/{user}/password', [AdminUserController::class, 'resetPassword'])->middleware('throttle:10,1')->name('users.password');
         Route::delete('/users/{user}',    [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         // Class & Section management

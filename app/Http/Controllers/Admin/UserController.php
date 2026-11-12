@@ -162,6 +162,22 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', "{$user->name} updated successfully.");
     }
 
+    // Admin sets a new password for someone who can't use "forgot password"
+    // (no email access - common for students and parents).
+    public function resetPassword(Request $request, User $user)
+    {
+        $this->authorize('update', $user);
+
+        $request->validate(['password' => ['required', 'string', 'min:8', 'confirmed']]);
+
+        $user->forceFill(['password' => $request->password, 'remember_token' => null])->save();
+
+        // Sign them out of any device still logged in with the old password.
+        \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        return back()->with('success', "Password for {$user->name} has been reset. Share the new password with them securely.");
+    }
+
     public function destroy(User $user)
     {
         $this->authorize('delete', $user);

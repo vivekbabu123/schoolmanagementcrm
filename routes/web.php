@@ -15,6 +15,13 @@ Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:5
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 
+// ── FORGOT / RESET PASSWORD (guest) ──────────────────────────────
+Route::get('/forgot-password',        [App\Http\Controllers\PasswordResetController::class, 'request'])->name('password.request');
+Route::post('/forgot-password',       [App\Http\Controllers\PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [App\Http\Controllers\PasswordResetController::class, 'edit'])->name('password.reset');
+Route::post('/reset-password',        [App\Http\Controllers\PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+
+
 Route::get('/register',  [RegisterController::class, 'showForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1')->name('register.store');
 

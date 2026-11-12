@@ -129,6 +129,7 @@
                         <input type="checkbox" name="remember" class="auth-check">
                         <span>Remember me</span>
                     </label>
+                    <a href="{{ route('password.request') }}" class="small text-decoration-none">Forgot password?</a>
                 </div>
 
                 <button type="submit" class="auth-btn-primary">
