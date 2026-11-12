@@ -144,10 +144,18 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        return view('admin.users.edit', ['user' => $user, 'institute' => $this->institute()]);
+        $institute = $this->institute();
+
+        return view('admin.users.edit', [
+            'user'      => $user->load(['eduClass', 'section', 'guardian', 'children.eduClass']),
+            'institute' => $institute,
+            'classes'   => EduClass::where('institute_id', $institute->id)->with('sections')->orderBy('order')->orderBy('name')->get(),
+            'guardians' => User::where('institute_id', $institute->id)->where('role', Role::Guardian->value)
+                               ->orderBy('name')->get(['id', 'name', 'email', 'phone']),
+        ]);
     }
 
-    public function update(UpdateUserRequest $request, User $user)
+    public function update(UpdateUserRequest $request, User $user, EnrollStudentAction $enroll)
     {
         $this->authorize('update', $user);
 
@@ -158,6 +166,19 @@ class UserController extends Controller
             'email' => $data['email'],
             'phone' => Phone::normalize($data['phone'] ?? null),
         ]);
+
+        if ($user->isStudent()) {
+            $user->update(['guardian_id' => $data['guardian_id'] ?? null]);
+
+            $classId   = isset($data['edu_class_id']) ? (int) $data['edu_class_id'] : null;
+            $sectionId = isset($data['section_id']) ? (int) $data['section_id'] : null;
+
+            // Goes through the enrollment action so the current-session
+            // enrollment row and the users.edu_class_id cache stay in step.
+            if ($classId !== $user->edu_class_id || $sectionId !== $user->section_id) {
+                $enroll->execute($user, $classId, $sectionId);
+            }
+        }
 
         return redirect()->route('admin.users.index')->with('success', "{$user->name} updated successfully.");
     }

@@ -135,7 +135,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label fw-medium small">Section</label>
-                                        <select name="section_id" id="sectionSelect"
+                                        <select name="section_id" id="sectionSelect" data-selected="{{ old('section_id') }}"
                                                 class="form-select @error('section_id') is-invalid @enderror">
                                             <option value="">— Select Section —</option>
                                         </select>
@@ -209,9 +209,12 @@
                 const opt = document.createElement('option');
                 opt.value = s.id;
                 opt.textContent = s.name;
+                // keep the section chosen before a validation error
+                if (String(s.id) === String(secSelect.dataset.selected)) opt.selected = true;
                 secSelect.appendChild(opt);
             });
         }
+        secSelect.dataset.selected = '';
     }
 
     radios.forEach(r => r.addEventListener('change', toggleFields));

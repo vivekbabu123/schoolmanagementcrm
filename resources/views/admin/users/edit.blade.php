@@ -63,11 +63,73 @@
                             <div class="form-text">Used for SMS/WhatsApp alerts. +91, spaces and dashes are fine.</div>
                         </div>
 
-                        @if($user->eduClass)
-                            <p class="text-muted small mb-4">
-                                Class: <strong>{{ $user->eduClass->name }}{{ $user->section ? ' - '.$user->section->name : '' }}</strong>
-                                (change class through Promotion).
-                            </p>
+                        @if($user->isStudent())
+                            <div class="mb-4 p-3 rounded-3 border bg-light">
+                                <div class="fw-semibold small mb-3 text-muted text-uppercase" style="letter-spacing:.06em;">
+                                    <i class="bi bi-mortarboard me-1"></i> Class & Parent
+                                </div>
+                                @if($classes->isEmpty())
+                                    <p class="small text-muted mb-3">No classes yet. <a href="{{ route('admin.classes.index') }}">Create a class</a> first.</p>
+                                @else
+                                    <div class="row g-3 mb-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-medium small">Class</label>
+                                            <select name="edu_class_id" id="classSelect" class="form-select @error('edu_class_id') is-invalid @enderror">
+                                                <option value="">— Select Class —</option>
+                                                @foreach($classes as $cls)
+                                                    <option value="{{ $cls->id }}" @selected(old('edu_class_id', $user->edu_class_id) == $cls->id)>{{ $cls->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('edu_class_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-medium small">Section</label>
+                                            <select name="section_id" id="sectionSelect" class="form-select @error('section_id') is-invalid @enderror"
+                                                    data-selected="{{ old('section_id', $user->section_id) }}">
+                                                <option value="">— Select Section —</option>
+                                            </select>
+                                            @error('section_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                        </div>
+                                    </div>
+                                    <div class="form-text mb-3">
+                                        Use this to correct a student's class or move them mid-session. Past attendance and bills stay as they were;
+                                        for the year-end move of a whole class use <a href="{{ route('admin.promotion.index') }}">Promotion</a>.
+                                    </div>
+                                @endif
+
+                                <label class="form-label fw-medium small">Parent / Guardian</label>
+                                @if($guardians->isEmpty())
+                                    <p class="small text-muted mb-0">
+                                        No parent accounts yet. <a href="{{ route('admin.users.create') }}?role=parent">Add the parent</a>, then come back here to link them.
+                                    </p>
+                                @else
+                                    <select name="guardian_id" class="form-select @error('guardian_id') is-invalid @enderror">
+                                        <option value="">— No Guardian —</option>
+                                        @foreach($guardians as $g)
+                                            <option value="{{ $g->id }}" @selected(old('guardian_id', $user->guardian_id) == $g->id)>
+                                                {{ $g->name }} — {{ $g->phone ? \App\Support\Phone::format($g->phone) : $g->email }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('guardian_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                @endif
+                            </div>
+                        @endif
+
+                        @if($user->isGuardian())
+                            <div class="mb-4 p-3 rounded-3 border bg-light">
+                                <div class="fw-semibold small mb-2 text-muted text-uppercase" style="letter-spacing:.06em;">
+                                    <i class="bi bi-people me-1"></i> Linked Children ({{ $user->children->count() }})
+                                </div>
+                                @forelse($user->children as $child)
+                                    <div class="small mb-1">
+                                        <a href="{{ route('admin.users.edit', $child) }}">{{ $child->name }}</a>
+                                        <span class="text-muted">· {{ $child->eduClass?->name ?? 'No class' }}</span>
+                                    </div>
+                                @empty
+                                    <p class="small text-muted mb-0">No children linked yet. Open a student's Edit page and choose this parent.</p>
+                                @endforelse
+                            </div>
                         @endif
 
                         <div class="d-flex gap-2">
@@ -119,3 +181,31 @@
     </div>
 
 @endsection
+
+@if($user->isStudent() && $classes->isNotEmpty())
+@push('scripts')
+<script>
+(function () {
+    const sectionsData = @json($classes->mapWithKeys(fn($c) => [$c->id => $c->sections->map(fn($s) => ['id' => $s->id, 'name' => $s->name])]));
+    const classSelect  = document.getElementById('classSelect');
+    const secSelect    = document.getElementById('sectionSelect');
+    let selected       = secSelect.dataset.selected;
+
+    function populateSections() {
+        secSelect.innerHTML = '<option value="">— Select Section —</option>';
+        (sectionsData[classSelect.value] || []).forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.name;
+            if (String(s.id) === String(selected)) opt.selected = true;
+            secSelect.appendChild(opt);
+        });
+        selected = null; // only pre-select on first render
+    }
+
+    classSelect.addEventListener('change', populateSections);
+    populateSections();
+})();
+</script>
+@endpush
+@endif
