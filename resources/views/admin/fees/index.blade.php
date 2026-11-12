@@ -16,6 +16,11 @@
 </div>
 
 {{-- Flash --}}
+@if(session('error'))
+    <div class="mod-alert mod-alert-danger">
+        <i class="bi bi-exclamation-triangle-fill"></i>{{ session('error') }}
+    </div>
+@endif
 @if(session('success'))
     <div class="mod-alert mod-alert-success">
         <i class="bi bi-check-circle-fill"></i>{{ session('success') }}

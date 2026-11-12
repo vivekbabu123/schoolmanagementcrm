@@ -24,8 +24,9 @@ class FeeController extends Controller
                                   ->get();
         $classes    = $institute->classes;
         $summary = [
+            // Includes money received on partially-paid bills, not just fully-paid ones.
             'total_collected' => FeeCollection::whereHas('feeStructure', fn($q) => $q->where('institute_id', $institute->id))
-                                              ->where('status', 'paid')->sum('paid_amount'),
+                                              ->sum('paid_amount'),
             'total_pending'   => FeeCollection::whereHas('feeStructure', fn($q) => $q->where('institute_id', $institute->id))
                                               ->whereIn('status', ['pending','partial'])->count(),
         ];
@@ -47,7 +48,7 @@ class FeeController extends Controller
         abort_if($fee->institute_id !== $this->institute()->id, 403);
         $fee->load('eduClass');
         $collections = FeeCollection::where('fee_structure_id', $fee->id)
-                                    ->with('student')
+                                    ->with(['student', 'payments'])
                                     ->latest('due_date')
                                     ->paginate(20);
         $institute = $this->institute();
@@ -57,6 +58,13 @@ class FeeController extends Controller
     public function destroy(FeeStructure $fee)
     {
         abort_if($fee->institute_id !== $this->institute()->id, 403);
+
+        // Deleting the structure cascades to its bills and payments - never
+        // let that erase money that has actually been received.
+        if ($fee->collections()->where('paid_amount', '>', 0)->exists()) {
+            return back()->with('error', 'This fee structure already has payments recorded and cannot be deleted, otherwise the payment history would be lost.');
+        }
+
         $fee->delete();
         return back()->with('success', 'Fee structure deleted.');
     }
@@ -76,8 +84,11 @@ class FeeController extends Controller
     {
         $data = $request->validated();
 
-        $collection = $action->execute($collection, (float) $data['paid_amount'], $data['remarks'] ?? null, Auth::id());
+        abort_if($collection->feeStructure()->withoutGlobalScopes()->value('institute_id') !== $this->institute()->id, 403);
 
-        return back()->with('success', "Payment of ₹{$collection->paid_amount} recorded. Status: " . ucfirst($collection->status));
+        $payment    = $action->execute($collection, (float) $data['paid_amount'], $data['payment_mode'], $data['remarks'] ?? null, Auth::id());
+        $collection = $payment->collection;
+
+        return back()->with('success', 'Payment of ₹' . number_format((float) $payment->amount, 2) . " recorded (Receipt {$payment->receipt_number}). Status: " . ucfirst($collection->status));
     }
 }

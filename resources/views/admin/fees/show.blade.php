@@ -25,6 +25,11 @@
         <i class="bi bi-check-circle-fill"></i>{{ session('success') }}
     </div>
 @endif
+@if($errors->any())
+    <div class="mod-alert mod-alert-danger">
+        <i class="bi bi-exclamation-triangle-fill"></i>{{ $errors->first() }}
+    </div>
+@endif
 
 {{-- Summary --}}
 <div class="mod-summary-row mb-4">
@@ -72,11 +77,13 @@
                     <div class="pay-avatar">{{ strtoupper(substr($col->student->name ?? 'S', 0, 1)) }}</div>
                     <div class="flex-grow-1">
                         <div class="pay-student-name">{{ $col->student->name ?? '—' }}</div>
-                        <div class="pay-due-date">Due: {{ $col->due_date->format('d M Y') }}
-                            @if($col->receipt_number)
-                                &nbsp;<span class="receipt-chip"><i class="bi bi-ticket"></i>{{ $col->receipt_number }}</span>
-                            @endif
-                        </div>
+                        <div class="pay-due-date">Due: {{ $col->due_date->format('d M Y') }}</div>
+                        @foreach($col->payments as $p)
+                            <div class="pay-history-line">
+                                <span class="receipt-chip"><i class="bi bi-ticket"></i>{{ $p->receipt_number }}</span>
+                                ₹{{ number_format($p->amount, 0) }} · {{ $p->modeLabel() }} · {{ $p->paid_on->format('d M Y') }}
+                            </div>
+                        @endforeach
                     </div>
                     <div class="pay-amount-col me-3">
                         <div class="pay-amount-paid">₹{{ number_format($col->paid_amount, 0) }}</div>
@@ -93,8 +100,13 @@
                         <div class="pay-inline-form">
                             <input type="number" name="paid_amount" class="pay-inline-input"
                                    placeholder="₹ amount"
-                                   value="{{ $col->balance() > 0 ? $col->balance() : $col->amount }}"
-                                   min="0.01" step="0.01" required>
+                                   value="{{ $col->balance() }}"
+                                   min="0.01" max="{{ $col->balance() }}" step="0.01" required>
+                            <select name="payment_mode" class="pay-inline-input pay-inline-select" required>
+                                @foreach(\App\Models\FeePayment::MODES as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
                             <button type="submit" class="pay-inline-btn">
                                 <i class="bi bi-check-lg"></i> Collect
                             </button>

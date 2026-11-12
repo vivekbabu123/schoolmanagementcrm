@@ -522,6 +522,19 @@ video {
     background: #166534;
 }
 
+.pay-inline-select {
+    width: auto;
+    background: #fff;
+}
+.pay-history-line {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #4b5563;
+}
+
 .receipt-chip {
     display: inline-flex;
     align-items: center;

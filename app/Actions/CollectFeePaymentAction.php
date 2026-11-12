@@ -5,22 +5,55 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Models\FeeCollection;
+use App\Models\FeePayment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CollectFeePaymentAction
 {
-    public function execute(FeeCollection $collection, float $paidAmount, ?string $remarks, int $collectedBy): FeeCollection
+    // Records one installment and re-derives the bill's cached totals from
+    // the payment rows. The row lock stops two staff collecting against the
+    // same bill at once from both passing the balance check.
+    public function execute(FeeCollection $collection, float $amount, string $mode, ?string $remarks, int $collectedBy): FeePayment
     {
-        $status = $paidAmount >= (float) $collection->amount ? 'paid' : 'partial';
+        return DB::transaction(function () use ($collection, $amount, $mode, $remarks, $collectedBy) {
+            $collection = FeeCollection::withoutGlobalScopes()->lockForUpdate()->findOrFail($collection->id);
 
-        $collection->update([
-            'paid_amount'    => $paidAmount,
-            'paid_date'      => now()->toDateString(),
-            'status'         => $status,
-            'remarks'        => $remarks,
-            'collected_by'   => $collectedBy,
-            'receipt_number' => $collection->receipt_number ?? FeeCollection::generateReceiptNumber(),
-        ]);
+            $balance = round((float) $collection->amount - (float) $collection->paid_amount, 2);
 
-        return $collection->fresh();
+            if ($collection->status === 'waived' || $balance <= 0) {
+                throw ValidationException::withMessages(['paid_amount' => 'This fee is already fully settled.']);
+            }
+
+            if (round($amount, 2) > $balance) {
+                throw ValidationException::withMessages(['paid_amount' => 'Amount ₹' . number_format($amount, 2) . ' is more than the balance due (₹' . number_format($balance, 2) . ').']);
+            }
+
+            $payment = FeePayment::create([
+                'institute_id'      => $collection->feeStructure()->withoutGlobalScopes()->value('institute_id'),
+                'fee_collection_id' => $collection->id,
+                'amount'            => $amount,
+                'paid_on'           => now()->toDateString(),
+                'payment_mode'      => $mode,
+                'receipt_number'    => FeePayment::generateReceiptNumber(),
+                'remarks'           => $remarks,
+                'collected_by'      => $collectedBy,
+            ]);
+
+            $paid = (float) $collection->payments()->sum('amount');
+
+            // paid_date/receipt_number/collected_by mirror the latest
+            // installment so existing student/guardian views keep working.
+            $collection->update([
+                'paid_amount'    => $paid,
+                'status'         => $paid >= (float) $collection->amount ? 'paid' : 'partial',
+                'paid_date'      => $payment->paid_on,
+                'receipt_number' => $payment->receipt_number,
+                'remarks'        => $remarks,
+                'collected_by'   => $collectedBy,
+            ]);
+
+            return $payment;
+        });
     }
 }

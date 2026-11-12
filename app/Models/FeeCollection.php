@@ -4,6 +4,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToAcademicSession;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FeeCollection extends Model
 {
@@ -25,6 +26,7 @@ class FeeCollection extends Model
     public function feeStructure(): BelongsTo { return $this->belongsTo(FeeStructure::class); }
     public function student(): BelongsTo      { return $this->belongsTo(User::class, 'student_id')->withTrashed(); }
     public function collectedBy(): BelongsTo  { return $this->belongsTo(User::class, 'collected_by')->withTrashed(); }
+    public function payments(): HasMany       { return $this->hasMany(FeePayment::class)->orderBy('id'); }
 
     public function balance(): float { return (float)$this->amount - (float)$this->paid_amount; }
 
@@ -35,9 +37,5 @@ class FeeCollection extends Model
             'waived'  => 'badge-fee-waived',
             default   => 'badge-fee-pending',
         };
-    }
-
-    public static function generateReceiptNumber(): string {
-        return 'RCP-' . strtoupper(substr(md5(uniqid()), 0, 8));
     }
 }
