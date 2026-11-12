@@ -20,9 +20,9 @@ class ParentTask extends Model
     ];
 
     public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
-    public function teacher(): BelongsTo   { return $this->belongsTo(User::class, 'created_by'); }
-    public function student(): BelongsTo   { return $this->belongsTo(User::class, 'student_id'); }
-    public function guardian(): BelongsTo  { return $this->belongsTo(User::class, 'guardian_id'); }
+    public function teacher(): BelongsTo   { return $this->belongsTo(User::class, 'created_by')->withTrashed(); }
+    public function student(): BelongsTo   { return $this->belongsTo(User::class, 'student_id')->withTrashed(); }
+    public function guardian(): BelongsTo  { return $this->belongsTo(User::class, 'guardian_id')->withTrashed(); }
 
     public function isOverdue(): bool
     {

@@ -21,7 +21,7 @@ class Notice extends Model
         'expires_at'   => 'date',
     ];
 
-    public function creator(): BelongsTo   { return $this->belongsTo(User::class,'created_by'); }
+    public function creator(): BelongsTo   { return $this->belongsTo(User::class,'created_by')->withTrashed(); }
     public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
 
     public function isExpired(): bool

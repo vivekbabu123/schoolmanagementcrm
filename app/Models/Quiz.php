@@ -25,7 +25,7 @@ class Quiz extends Model
     public function institute(): BelongsTo  { return $this->belongsTo(Institute::class); }
     public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function eduClass(): BelongsTo   { return $this->belongsTo(EduClass::class,'edu_class_id'); }
-    public function creator(): BelongsTo    { return $this->belongsTo(User::class,'created_by'); }
+    public function creator(): BelongsTo    { return $this->belongsTo(User::class,'created_by')->withTrashed(); }
     public function questions(): HasMany    { return $this->hasMany(QuizQuestion::class)->orderBy('sort_order'); }
     public function attempts(): HasMany     { return $this->hasMany(QuizAttempt::class); }
 

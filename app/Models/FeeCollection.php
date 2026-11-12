@@ -23,8 +23,8 @@ class FeeCollection extends Model
 
     public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function feeStructure(): BelongsTo { return $this->belongsTo(FeeStructure::class); }
-    public function student(): BelongsTo      { return $this->belongsTo(User::class, 'student_id'); }
-    public function collectedBy(): BelongsTo  { return $this->belongsTo(User::class, 'collected_by'); }
+    public function student(): BelongsTo      { return $this->belongsTo(User::class, 'student_id')->withTrashed(); }
+    public function collectedBy(): BelongsTo  { return $this->belongsTo(User::class, 'collected_by')->withTrashed(); }
 
     public function balance(): float { return (float)$this->amount - (float)$this->paid_amount; }
 

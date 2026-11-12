@@ -14,7 +14,7 @@ class SelfAttendance extends Model
     ];
     protected $casts = ['date'=>'date'];
 
-    public function user(): BelongsTo      { return $this->belongsTo(User::class); }
+    public function user(): BelongsTo      { return $this->belongsTo(User::class)->withTrashed(); }
     public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
 
     public static function markedToday(int $userId): bool {

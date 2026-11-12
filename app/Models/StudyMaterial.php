@@ -15,7 +15,7 @@ class StudyMaterial extends Model
     ];
     protected $casts = ['is_published'=>'boolean','allow_download'=>'boolean','published_at'=>'datetime'];
 
-    public function uploader(): BelongsTo  { return $this->belongsTo(User::class,'uploaded_by'); }
+    public function uploader(): BelongsTo  { return $this->belongsTo(User::class,'uploaded_by')->withTrashed(); }
     public function eduClass(): BelongsTo  { return $this->belongsTo(EduClass::class,'edu_class_id'); }
     public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
 

@@ -19,7 +19,7 @@ class Exam extends Model
 
     public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function eduClass(): BelongsTo { return $this->belongsTo(EduClass::class,'edu_class_id'); }
-    public function creator(): BelongsTo  { return $this->belongsTo(User::class,'created_by'); }
+    public function creator(): BelongsTo  { return $this->belongsTo(User::class,'created_by')->withTrashed(); }
     public function results(): HasMany    { return $this->hasMany(ExamResult::class); }
 
     public function statusBadgeClass(): string {

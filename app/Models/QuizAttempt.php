@@ -18,7 +18,7 @@ class QuizAttempt extends Model
     ];
 
     public function quiz(): BelongsTo    { return $this->belongsTo(Quiz::class); }
-    public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id'); }
+    public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id')->withTrashed(); }
 
     public function isCompleted(): bool  { return $this->completed_at !== null; }
     public function percentage(): float  {

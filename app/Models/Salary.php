@@ -18,9 +18,9 @@ class Salary extends Model
 
     protected $casts = ['paid_date' => 'date'];
 
-    public function user(): BelongsTo       { return $this->belongsTo(User::class); }
+    public function user(): BelongsTo       { return $this->belongsTo(User::class)->withTrashed(); }
     public function institute(): BelongsTo  { return $this->belongsTo(Institute::class); }
-    public function generatedBy(): BelongsTo { return $this->belongsTo(User::class,'generated_by'); }
+    public function generatedBy(): BelongsTo { return $this->belongsTo(User::class,'generated_by')->withTrashed(); }
 
     public function monthLabel(): string
     {

@@ -20,7 +20,7 @@ class VideoLecture extends Model
     public function institute(): BelongsTo   { return $this->belongsTo(Institute::class); }
     public function eduClass(): BelongsTo    { return $this->belongsTo(EduClass::class, 'edu_class_id'); }
     public function section(): BelongsTo     { return $this->belongsTo(Section::class); }
-    public function uploadedBy(): BelongsTo  { return $this->belongsTo(User::class, 'uploaded_by'); }
+    public function uploadedBy(): BelongsTo  { return $this->belongsTo(User::class, 'uploaded_by')->withTrashed(); }
 
     public function youtubeId(): ?string {
         if (!$this->video_url) return null;

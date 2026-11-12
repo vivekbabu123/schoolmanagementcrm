@@ -23,7 +23,7 @@ class Timetable extends Model
     public function academicSession(): BelongsTo { return $this->belongsTo(AcademicSession::class); }
     public function eduClass(): BelongsTo  { return $this->belongsTo(EduClass::class); }
     public function section(): BelongsTo   { return $this->belongsTo(Section::class); }
-    public function teacher(): BelongsTo   { return $this->belongsTo(User::class, 'teacher_id'); }
+    public function teacher(): BelongsTo   { return $this->belongsTo(User::class, 'teacher_id')->withTrashed(); }
     public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
 
     public static function days(): array

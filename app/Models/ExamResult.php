@@ -8,7 +8,7 @@ class ExamResult extends Model
     protected $fillable = ['exam_id','student_id','marks_obtained','grade','result','remarks'];
 
     public function exam(): BelongsTo    { return $this->belongsTo(Exam::class); }
-    public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id'); }
+    public function student(): BelongsTo { return $this->belongsTo(User::class,'student_id')->withTrashed(); }
 
     public function percentage(): float {
         if (!$this->exam || !$this->exam->max_marks) return 0;

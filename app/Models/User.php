@@ -17,6 +17,7 @@ use App\Models\Section;
 use App\Notifications\VerifyEmailWithOtp;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
@@ -24,7 +25,19 @@ use Illuminate\Support\Facades\Hash;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, MustVerifyEmailTrait;
+    use HasFactory, Notifiable, MustVerifyEmailTrait, SoftDeletes;
+
+    // A soft-deleted row still holds its email, and the users.email unique
+    // index (plus every `unique:users,email` rule) would then block
+    // re-adding the same person - e.g. a student who left and re-joins.
+    // Prefixing the email on removal frees it while keeping the original
+    // readable for anyone looking at historical records.
+    protected static function booted(): void
+    {
+        static::softDeleted(function (User $user) {
+            $user->forceFill(['email' => "deleted_{$user->id}_{$user->email}"])->saveQuietly();
+        });
+    }
 
     protected $fillable = [
         'institute_id',
@@ -84,7 +97,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function guardian(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'guardian_id');
+        return $this->belongsTo(User::class, 'guardian_id')->withTrashed();
     }
 
     public function children(): HasMany

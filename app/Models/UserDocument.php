@@ -14,8 +14,8 @@ class UserDocument extends Model
     ];
     protected $casts = ['is_verified'=>'boolean','verified_at'=>'datetime'];
 
-    public function owner(): BelongsTo    { return $this->belongsTo(User::class,'user_id'); }
-    public function verifier(): BelongsTo { return $this->belongsTo(User::class,'verified_by'); }
+    public function owner(): BelongsTo    { return $this->belongsTo(User::class,'user_id')->withTrashed(); }
+    public function verifier(): BelongsTo { return $this->belongsTo(User::class,'verified_by')->withTrashed(); }
 
     public function typeLabel(): string {
         return match($this->document_type) {

@@ -15,8 +15,8 @@ class LeaveApplication extends Model
     ];
     protected $casts = ['from_date'=>'date','to_date'=>'date','reviewed_at'=>'datetime'];
 
-    public function applicant(): BelongsTo { return $this->belongsTo(User::class,'user_id'); }
-    public function reviewer(): BelongsTo  { return $this->belongsTo(User::class,'reviewed_by'); }
+    public function applicant(): BelongsTo { return $this->belongsTo(User::class,'user_id')->withTrashed(); }
+    public function reviewer(): BelongsTo  { return $this->belongsTo(User::class,'reviewed_by')->withTrashed(); }
     public function institute(): BelongsTo { return $this->belongsTo(Institute::class); }
 
     public function statusBadgeClass(): string {
