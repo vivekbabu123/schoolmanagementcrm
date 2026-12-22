@@ -18,7 +18,7 @@ class EnsureSingleSession
     {
         $user = $request->user();
 
-        if (! SingleSession::enabled() || ! $user || ! $user->session_token) {
+        if (! $user || ! $user->session_token || ! SingleSession::appliesTo($user)) {
             return $next($request);
         }
 

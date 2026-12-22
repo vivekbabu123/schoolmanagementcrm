@@ -18,6 +18,14 @@ class SingleSession
         return (bool) config('auth.single_session', true);
     }
 
+    // Admins typically work from an office PC and a phone at once, so
+    // their roles (auth.single_session_exempt_roles) may stay on many devices.
+    public static function appliesTo(User $user): bool
+    {
+        return self::enabled()
+            && ! in_array($user->role->value, (array) config('auth.single_session_exempt_roles', []), true);
+    }
+
     // Call just before Auth::login(). Rotates the token other sessions are
     // checked against, and the remember-me token so another device's
     // "remember me" cookie can't quietly log it back in.

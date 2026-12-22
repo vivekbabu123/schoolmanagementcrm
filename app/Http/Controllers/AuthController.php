@@ -51,7 +51,7 @@ class AuthController extends Controller
             }
 
             // One device at a time: this login takes over from any other.
-            $token = SingleSession::enabled() ? SingleSession::claim($result) : null;
+            $token = SingleSession::appliesTo($result) ? SingleSession::claim($result) : null;
 
             Auth::login($result, $request->boolean('remember'));
             $request->session()->regenerate();
