@@ -18,7 +18,7 @@ class SingleSession
         return (bool) config('auth.single_session', true);
     }
 
-    // Admins typically work from an office PC and a phone at once, so
+    // Admins and superadmins typically work from several devices at once, so
     // their roles (auth.single_session_exempt_roles) may stay on many devices.
     public static function appliesTo(User $user): bool
     {

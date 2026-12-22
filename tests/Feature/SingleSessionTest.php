@@ -97,3 +97,16 @@ it('lets admins stay logged in on several devices', function () {
         ->get('/admin/dashboard')
         ->assertOk();
 });
+
+it('lets the superadmin stay logged in on several devices', function () {
+    $superadmin = User::create([
+        'name' => 'Owner', 'email' => 'owner@platform.test', 'password' => 'owner-pass1',
+        'role' => Role::SuperAdmin->value, 'status' => 'active', 'email_verified_at' => now(),
+        'session_token' => 'token-of-other-device',
+    ]);
+
+    $this->actingAs($superadmin)
+        ->withSession([SingleSession::SESSION_KEY => 'token-of-old-device'])
+        ->get('/superadmin/dashboard')
+        ->assertOk();
+});

@@ -106,7 +106,7 @@ return [
 
     // Roles allowed on several devices at once (comma-separated role values,
     // e.g. "admin,superadmin").
-    'single_session_exempt_roles' => array_filter(array_map('trim', explode(',', env('AUTH_SINGLE_SESSION_EXEMPT_ROLES', 'admin')))),
+    'single_session_exempt_roles' => array_filter(array_map('trim', explode(',', env('AUTH_SINGLE_SESSION_EXEMPT_ROLES', 'admin,superadmin')))),
 
     'passwords' => [
         'users' => [
