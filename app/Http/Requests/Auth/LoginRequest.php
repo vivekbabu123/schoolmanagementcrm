@@ -11,13 +11,13 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email'    => ['required', 'email'],
+            'login'    => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ];
     }
 
     public function credentials(): array
     {
-        return $this->only('email', 'password');
+        return $this->only('login', 'password');
     }
 }

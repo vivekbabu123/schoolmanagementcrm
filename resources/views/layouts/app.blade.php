@@ -568,6 +568,7 @@
                             <div class="px-3 py-2">
                                 <div class="fw-semibold small">{{ auth()->user()->name }}</div>
                                 <div class="text-muted text-xs">{{ auth()->user()->email }}</div>
+                                <div class="text-muted text-xs">Login ID: {{ auth()->user()->username }}</div>
                             </div>
                         </li>
                         <li><hr class="dropdown-divider"></li>

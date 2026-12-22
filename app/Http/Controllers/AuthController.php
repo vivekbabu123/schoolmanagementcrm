@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Status;
+use App\Models\User;
+use App\Support\LoginId;
+use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -17,26 +21,37 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    // One box takes an email, a Login ID (users.username) or a mobile
+    // number - students and parents often have no email at all.
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+        $request->validate([
+            'login'    => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
+        ], [], ['login' => 'email / Login ID / mobile']);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $result = $this->findUser(trim($request->login), $request->password);
+
+        if ($result === 'ambiguous') {
+            return back()->withErrors([
+                'login' => 'More than one account uses this mobile number with this password. Please log in with your Login ID instead.',
+            ])->onlyInput('login');
+        }
+
+        if ($result instanceof User) {
+            Auth::login($result, $request->boolean('remember'));
             $request->session()->regenerate();
 
             $user = Auth::user();
 
             if (!$user->isActive()) {
                 Auth::logout();
-                return back()->withErrors(['email' => 'Your account has been deactivated. Contact admin.'])->onlyInput('email');
+                return back()->withErrors(['login' => 'Your account has been deactivated. Contact admin.'])->onlyInput('login');
             }
 
             if ($user->institute && $user->institute->status === Status::Inactive) {
                 Auth::logout();
-                return back()->withErrors(['email' => 'Your institute has been blocked. Contact the platform administrator.'])->onlyInput('email');
+                return back()->withErrors(['login' => 'Your institute has been blocked. Contact the platform administrator.'])->onlyInput('login');
             }
 
             // Unverified email or a still-pending institute don't block login
@@ -49,7 +64,39 @@ class AuthController extends Controller
             return redirect($user->dashboardRoute());
         }
 
-        return back()->withErrors(['email' => 'These credentials do not match our records.'])->onlyInput('email');
+        return back()->withErrors(['login' => 'These credentials do not match our records.'])->onlyInput('login');
+    }
+
+    // The user these credentials belong to, 'ambiguous' when a shared family
+    // mobile matches more than one account with the same password, or null.
+    private function findUser(string $login, string $password): User|string|null
+    {
+        $matches = fn (?User $u) => $u && Hash::check($password, $u->password) ? $u : null;
+
+        if (str_contains($login, '@')) {
+            return $matches(User::where('email', $login)->first());
+        }
+
+        $byLoginId = User::where('username', LoginId::normalize($login))->first();
+        if ($byLoginId) {
+            return $matches($byLoginId);
+        }
+
+        $phone = Phone::normalize($login);
+        if (! $phone) {
+            return null;
+        }
+
+        // A parent and child often share one number: the password decides
+        // which account is meant.
+        $found = User::where('phone', $phone)->get()
+            ->filter(fn (User $u) => Hash::check($password, $u->password));
+
+        return match ($found->count()) {
+            0       => null,
+            1       => $found->first(),
+            default => 'ambiguous',
+        };
     }
 
     public function logout(Request $request)

@@ -22,13 +22,15 @@ class ProfileController extends Controller
 
         $request->validate([
             'name'  => ['required','string','max:255'],
-            'email' => ['required','email', Rule::unique('users','email')->ignore($user->id)],
+            // Admins need an email (password reset, institute contact);
+            // students, parents and staff can sign in with Login ID / mobile.
+            'email' => [($user->isAdmin() || $user->isSuperAdmin()) ? 'required' : 'nullable', 'email', Rule::unique('users','email')->ignore($user->id)],
             'phone' => ['nullable','string','max:20', Phone::rule()],
         ]);
 
         $user->update([
             'name'  => $request->name,
-            'email' => $request->email,
+            'email' => $request->email ?: null,
             'phone' => Phone::normalize($request->phone),
         ]);
 

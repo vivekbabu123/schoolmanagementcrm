@@ -72,12 +72,22 @@
                             @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
+                        {{-- Login ID --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Login ID</label>
+                            <input type="text" name="username" maxlength="30" autocapitalize="characters"
+                                   class="form-control @error('username') is-invalid @enderror"
+                                   value="{{ old('username') }}" placeholder="Leave blank to auto-generate">
+                            @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">Students and parents can log in with this, their email or mobile. Blank = created for you (e.g. {{ $institute->receiptPrefix() }}-1001).</div>
+                        </div>
+
                         {{-- Email --}}
                         <div class="mb-3">
-                            <label class="form-label fw-medium">Email Address <span class="text-danger">*</span></label>
+                            <label class="form-label fw-medium">Email Address</label>
                             <input type="email" name="email"
                                    class="form-control @error('email') is-invalid @enderror"
-                                   value="{{ old('email') }}" placeholder="user@example.com" required>
+                                   value="{{ old('email') }}" placeholder="Optional - user@example.com">
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
@@ -154,7 +164,7 @@
                                     <option value="">— No Guardian —</option>
                                     @foreach($guardians as $g)
                                         <option value="{{ $g->id }}" {{ old('guardian_id') == $g->id ? 'selected' : '' }}>
-                                            {{ $g->name }} &mdash; {{ $g->email }}
+                                            {{ $g->name }} &mdash; {{ $g->phone ? \App\Support\Phone::format($g->phone) : ($g->email ?: $g->username) }}
                                         </option>
                                     @endforeach
                                 </select>

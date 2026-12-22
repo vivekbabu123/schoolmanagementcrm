@@ -15,6 +15,8 @@ use App\Models\EduClass;
 use App\Models\Enrollment;
 use App\Models\Section;
 use App\Notifications\VerifyEmailWithOtp;
+use App\Support\LoginId;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -34,9 +36,25 @@ class User extends Authenticatable implements MustVerifyEmail
     // readable for anyone looking at historical records.
     protected static function booted(): void
     {
-        static::softDeleted(function (User $user) {
-            $user->forceFill(['email' => "deleted_{$user->id}_{$user->email}"])->saveQuietly();
+        // Every account gets a Login ID, so people without an email can
+        // still sign in. An admin-typed one is kept; otherwise generate.
+        static::creating(function (User $user) {
+            if (! $user->username) {
+                $user->username = LoginId::generate($user->institute_id ? Institute::find($user->institute_id) : null);
+            }
         });
+
+        static::softDeleted(function (User $user) {
+            if ($user->email) {
+                $user->forceFill(['email' => "deleted_{$user->id}_{$user->email}"])->saveQuietly();
+            }
+        });
+    }
+
+    // Stored upper-case so "rps-1001" and "RPS-1001" are the same login.
+    protected function username(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value) => LoginId::normalize($value));
     }
 
     protected $fillable = [
@@ -45,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'section_id',
         'guardian_id',
         'name',
+        'username',
         'email',
         'phone',
         'password',

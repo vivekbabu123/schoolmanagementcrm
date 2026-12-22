@@ -50,7 +50,7 @@
         <div class="tbl-search-wrap">
             <i class="bi bi-search"></i>
             <input type="text" name="search" class="tbl-search"
-                   placeholder="Search name or email…"
+                   placeholder="Search name, Login ID, email or mobile…"
                    value="{{ request('search') }}"
                    onchange="document.getElementById('filterForm').submit()">
         </div>
@@ -107,7 +107,10 @@
                             <div class="tbl-avatar bg-{{ $user->role->avatarColor() }}">
                                 {{ strtoupper(substr($user->name, 0, 1)) }}
                             </div>
-                            <span class="tbl-name">{{ $user->name }}</span>
+                            <div>
+                                <span class="tbl-name">{{ $user->name }}</span>
+                                <div class="small text-muted"><i class="bi bi-person-badge me-1"></i>{{ $user->username }}</div>
+                            </div>
                         </div>
                     </td>
                     <td class="text-muted">
@@ -201,9 +204,16 @@
             </div>
 
             <div class="mb-3">
-                <label class="mod-form-label">Email Address <span class="text-danger">*</span></label>
-                <input type="email" name="email" class="mod-form-input" placeholder="user@example.com"
-                       value="{{ old('email') }}" required>
+                <label class="mod-form-label">Email Address</label>
+                <input type="email" name="email" class="mod-form-input" placeholder="Optional - user@example.com"
+                       value="{{ old('email') }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="mod-form-label">Mobile Number</label>
+                <input type="tel" name="phone" class="mod-form-input" inputmode="tel" maxlength="20"
+                       placeholder="10-digit mobile, e.g. 98765 43210" value="{{ old('phone') }}">
+                <div class="form-text">A Login ID is created automatically - they can log in with it, their email or this mobile.</div>
             </div>
 
             <div class="mb-3">
@@ -275,7 +285,7 @@
                 {{-- Instructions --}}
                 <div class="mod-alert mod-alert-success mb-3" style="font-size:.82rem;">
                     <i class="bi bi-info-circle me-1"></i>
-                    CSV columns: <strong>Name, Email, Role, Password, Phone</strong> (Role = teacher/student/employee/parent; Phone optional)
+                    CSV columns: <strong>Name, Email, Role, Password, Phone</strong> (Role = teacher/student/employee/parent; Email and Phone optional - every user gets a Login ID)
                 </div>
 
                 <form action="{{ route('admin.users.import') }}" method="POST" enctype="multipart/form-data">

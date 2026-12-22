@@ -35,7 +35,10 @@ class UserController extends Controller
 
         if ($request->filled('search')) {
             $s = $request->search;
-            $query->where(fn($q) => $q->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%"));
+            $query->where(fn($q) => $q->where('name', 'like', "%$s%")
+                ->orWhere('email', 'like', "%$s%")
+                ->orWhere('username', 'like', "%$s%")
+                ->orWhere('phone', 'like', '%'.(Phone::normalize($s) ?? $s).'%'));
         }
 
         if ($request->filled('role')) {
@@ -73,9 +76,10 @@ class UserController extends Controller
 
         return CsvExport::download(
             'users_' . $institute->slug . '_' . now()->format('Y-m-d') . '.csv',
-            ['Name', 'Email', 'Phone', 'Role', 'Class', 'Section', 'Status', 'Joined'],
+            ['Name', 'Login ID', 'Email', 'Phone', 'Role', 'Class', 'Section', 'Status', 'Joined'],
             $users->map(fn ($u) => [
                 $u->name,
+                $u->username,
                 $u->email,
                 $u->phone,
                 $u->roleLabel(),
@@ -105,7 +109,7 @@ class UserController extends Controller
         $classes   = EduClass::where('institute_id', $institute->id)
             ->with('sections')->orderBy('order')->orderBy('name')->get();
         $guardians = User::where('institute_id', $institute->id)
-            ->where('role', Role::Guardian->value)->orderBy('name')->get(['id','name','email']);
+            ->where('role', Role::Guardian->value)->orderBy('name')->get(['id','name','username','email','phone']);
 
         return view('admin.users.create', compact('classes', 'institute', 'guardians'));
     }
@@ -118,7 +122,8 @@ class UserController extends Controller
             'institute_id'      => $institute->id,
             'guardian_id'       => $request->role === Role::Student->value ? $request->guardian_id : null,
             'name'              => $request->name,
-            'email'             => $request->email,
+            'username'          => $request->username, // null -> auto-generated
+            'email'             => $request->email ?: null,
             'phone'             => Phone::normalize($request->phone),
             'password'          => Hash::make($request->password),
             'role'              => $request->role,
@@ -133,11 +138,11 @@ class UserController extends Controller
         }
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => "\"{$request->name}\" added successfully."]);
+            return response()->json(['success' => true, 'message' => "\"{$request->name}\" added successfully. Login ID: {$user->username}"]);
         }
 
         return redirect()->route('admin.users.index')
-            ->with('success', "\"{$request->name}\" added as " . ucfirst($request->role) . ".");
+            ->with('success', "\"{$request->name}\" added as " . ucfirst($request->role) . ". Login ID: {$user->username}");
     }
 
     public function edit(User $user)
@@ -151,7 +156,7 @@ class UserController extends Controller
             'institute' => $institute,
             'classes'   => EduClass::where('institute_id', $institute->id)->with('sections')->orderBy('order')->orderBy('name')->get(),
             'guardians' => User::where('institute_id', $institute->id)->where('role', Role::Guardian->value)
-                               ->orderBy('name')->get(['id', 'name', 'email', 'phone']),
+                               ->orderBy('name')->get(['id', 'name', 'username', 'email', 'phone']),
         ]);
     }
 
@@ -162,9 +167,10 @@ class UserController extends Controller
         $data = $request->validated();
 
         $user->update([
-            'name'  => $data['name'],
-            'email' => $data['email'],
-            'phone' => Phone::normalize($data['phone'] ?? null),
+            'name'     => $data['name'],
+            'username' => $data['username'],
+            'email'    => ($data['email'] ?? null) ?: null,
+            'phone'    => Phone::normalize($data['phone'] ?? null),
         ]);
 
         if ($user->isStudent()) {

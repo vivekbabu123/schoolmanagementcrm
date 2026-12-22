@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Admin\Concerns\ValidatesStudentPlacement;
+use App\Support\LoginId;
 use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,9 +19,20 @@ class UpdateUserRequest extends FormRequest
     {
         return array_merge([
             'name'  => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($this->route('user'))],
+            'username' => ['required', 'string', LoginId::rule(), Rule::unique('users', 'username')->ignore($this->route('user'))],
+            'email'    => ['nullable', 'email', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'phone' => ['nullable', 'string', 'max:20', Phone::rule()],
         ], $this->placementRules());
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['username' => LoginId::normalize($this->input('username'))]);
+    }
+
+    public function attributes(): array
+    {
+        return ['username' => 'Login ID'];
     }
 
     public function after(): array

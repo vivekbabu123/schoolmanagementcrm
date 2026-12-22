@@ -33,7 +33,8 @@ class ImportUsersAction
             $email = strtolower(trim($email));
 
             if (!in_array($role, StoreUserRequest::CREATABLE_ROLES)) { $skipped++; continue; }
-            if (User::where('email', $email)->exists()) { $skipped++; continue; }
+            // Email is optional - each imported user also gets a Login ID.
+            if ($email !== '' && (! filter_var($email, FILTER_VALIDATE_EMAIL) || User::where('email', $email)->exists())) { $skipped++; continue; }
 
             // Optional 5th column. A bad number doesn't block the row; it is
             // left blank and counted so the admin can fix it afterwards.
@@ -44,7 +45,7 @@ class ImportUsersAction
             User::create([
                 'institute_id'      => $institute->id,
                 'name'              => trim($name),
-                'email'             => $email,
+                'email'             => $email !== '' ? $email : null,
                 'phone'             => $phone,
                 'role'              => $role,
                 'password'          => Hash::make($password),

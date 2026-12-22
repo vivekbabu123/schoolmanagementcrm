@@ -43,11 +43,18 @@
                         @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Login ID</label>
+                        <input type="text" value="{{ $user->username }}" class="form-control" readonly>
+                        <div class="form-text">Use this, your email or your mobile to log in. Ask your admin to change it.</div>
+                    </div>
+
                     <div class="mb-4">
                         <label class="form-label fw-semibold">Email Address</label>
                         <input type="email" name="email" value="{{ old('email', $user->email) }}"
                                class="form-control @error('email') is-invalid @enderror"
-                               placeholder="Your email" required>
+                               placeholder="{{ ($user->isAdmin() || $user->isSuperAdmin()) ? 'Your email' : 'Optional' }}"
+                               {{ ($user->isAdmin() || $user->isSuperAdmin()) ? 'required' : '' }}>
                         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 

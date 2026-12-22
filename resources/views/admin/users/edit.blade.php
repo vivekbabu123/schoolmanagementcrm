@@ -47,10 +47,19 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-medium">Email Address <span class="text-danger">*</span></label>
+                            <label class="form-label fw-medium">Login ID <span class="text-danger">*</span></label>
+                            <input type="text" name="username" maxlength="30" autocapitalize="characters"
+                                   class="form-control @error('username') is-invalid @enderror"
+                                   value="{{ old('username', $user->username) }}" required>
+                            @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">They can log in with this, their email or their mobile number.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Email Address</label>
                             <input type="email" name="email"
                                    class="form-control @error('email') is-invalid @enderror"
-                                   value="{{ old('email', $user->email) }}" required>
+                                   value="{{ old('email', $user->email) }}" placeholder="Optional">
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
@@ -107,7 +116,7 @@
                                         <option value="">— No Guardian —</option>
                                         @foreach($guardians as $g)
                                             <option value="{{ $g->id }}" @selected(old('guardian_id', $user->guardian_id) == $g->id)>
-                                                {{ $g->name }} — {{ $g->phone ? \App\Support\Phone::format($g->phone) : $g->email }}
+                                                {{ $g->name }} — {{ $g->phone ? \App\Support\Phone::format($g->phone) : ($g->email ?: $g->username) }}
                                             </option>
                                         @endforeach
                                     </select>

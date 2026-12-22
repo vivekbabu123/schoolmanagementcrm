@@ -104,11 +104,12 @@
                 @csrf
 
                 <div class="auth-field">
-                    <label class="auth-label">Email Address</label>
+                    <label class="auth-label">Email, Login ID or Mobile</label>
                     <div class="auth-input-wrap">
-                        <i class="bi bi-envelope auth-input-icon"></i>
-                        <input type="email" name="email" class="auth-input @error('email') is-invalid @enderror"
-                               value="{{ old('email') }}" placeholder="you@example.com" required autofocus>
+                        <i class="bi bi-person auth-input-icon"></i>
+                        <input type="text" name="login" class="auth-input @error('login') is-invalid @enderror"
+                               value="{{ old('login') }}" placeholder="you@example.com / RPS-1001 / 98765 43210"
+                               autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
                     </div>
                 </div>
 

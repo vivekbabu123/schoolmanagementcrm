@@ -6,6 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\Role;
 use App\Http\Requests\Admin\Concerns\ValidatesStudentPlacement;
+use App\Support\LoginId;
 use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,11 +28,23 @@ class StoreUserRequest extends FormRequest
     {
         return array_merge([
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'email', 'unique:users,email'],
+            // Optional: students and parents log in with their Login ID or mobile.
+            'username' => ['nullable', 'string', LoginId::rule(), Rule::unique('users', 'username')],
+            'email'    => ['nullable', 'email', 'unique:users,email'],
             'phone'    => ['nullable', 'string', 'max:20', Phone::rule()],
             'password' => ['required', 'string', 'min:8'],
             'role'     => ['required', Rule::in(self::CREATABLE_ROLES)],
         ], $this->placementRules());
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['username' => LoginId::normalize($this->input('username'))]);
+    }
+
+    public function attributes(): array
+    {
+        return ['username' => 'Login ID'];
     }
 
     public function after(): array
