@@ -9,6 +9,7 @@ use App\Enums\Status;
 use App\Models\EduClass;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Institute extends Model
@@ -24,13 +25,95 @@ class Institute extends Model
         'logo',
         'receipt_prefix',
         'status',
+        'plan_id',
+        'plan_expires_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'status' => Status::class,
+            'status'          => Status::class,
+            'plan_expires_at' => 'date',
         ];
+    }
+
+    // Every new institute starts on the default (Free) plan. Its clock
+    // starts when it goes live - see startPlanClock().
+    protected static function booted(): void
+    {
+        static::creating(function (Institute $institute) {
+            if (! $institute->plan_id) {
+                $institute->plan_id = Plan::default()?->id;
+            }
+        });
+    }
+
+    // ── Plan / subscription ───────────────────────────────────
+
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    // Valid through the whole of plan_expires_at; locked from the day after.
+    public function planExpired(): bool
+    {
+        return $this->plan_expires_at !== null && $this->plan_expires_at->endOfDay()->isPast();
+    }
+
+    // Days until expiry (0 = last day, negative = expired), null = never.
+    public function planDaysLeft(): ?int
+    {
+        return $this->plan_expires_at === null
+            ? null
+            : (int) now()->startOfDay()->diffInDays($this->plan_expires_at->copy()->startOfDay(), false);
+    }
+
+    // Sets the expiry from the plan's length, if not already set. Called
+    // when the institute goes live (approve / activate).
+    public function startPlanClock(): void
+    {
+        if ($this->plan_expires_at === null && $this->plan?->duration_days) {
+            $this->plan_expires_at = now()->addDays($this->plan->duration_days)->toDateString();
+        }
+    }
+
+    public function studentCount(): int
+    {
+        return $this->students()->count();
+    }
+
+    // Teachers and employees share one "staff" limit.
+    public function staffCount(): int
+    {
+        return $this->users()->whereIn('role', [Role::Teacher->value, Role::Employee->value])->count();
+    }
+
+    // How many more users of this role the plan allows: null = no limit
+    // (parents and admins are never counted, nor is an institute without a plan).
+    public function remainingSlots(Role|string $role): ?int
+    {
+        $role = $role instanceof Role ? $role : Role::tryFrom($role);
+        $plan = $this->plan;
+
+        [$limit, $used] = match ($role) {
+            Role::Student                  => [$plan?->max_students, fn () => $this->studentCount()],
+            Role::Teacher, Role::Employee  => [$plan?->max_staff, fn () => $this->staffCount()],
+            default                        => [null, null],
+        };
+
+        return $limit === null ? null : max(0, $limit - $used());
+    }
+
+    public function planLimitMessage(Role|string $role): string
+    {
+        $role  = $role instanceof Role ? $role : Role::from($role);
+        $plan  = $this->plan?->name ?? 'current';
+        $what  = $role === Role::Student
+            ? "{$this->plan?->max_students} students"
+            : "{$this->plan?->max_staff} staff (teachers + employees)";
+
+        return "Your {$plan} plan allows {$what}, and that limit is reached. Please upgrade your plan to add more.";
     }
 
     // ── Relationships ─────────────────────────────────────────

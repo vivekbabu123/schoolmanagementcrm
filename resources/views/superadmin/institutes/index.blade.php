@@ -38,6 +38,7 @@
                         <th class="text-center">Admins</th>
                         <th class="text-center">Teachers</th>
                         <th class="text-center">Students</th>
+                        <th>Plan</th>
                         <th>Status</th>
                         <th data-hidden>Registered</th>
                         <th class="text-end pe-4" data-no-print>Actions</th>
@@ -71,6 +72,14 @@
                             <td class="text-center fw-semibold text-danger">{{ $institute->admins_count }}</td>
                             <td class="text-center fw-semibold text-success">{{ $institute->teachers_count }}</td>
                             <td class="text-center fw-semibold text-primary">{{ $institute->students_count }}</td>
+                            <td class="nowrap">
+                                <div class="fw-semibold small">{{ $institute->plan?->name ?? '—' }}</div>
+                                @if($institute->planExpired())
+                                    <div class="text-xs text-danger">Expired {{ $institute->plan_expires_at->format('d M Y') }}</div>
+                                @elseif($institute->plan_expires_at)
+                                    <div class="text-xs {{ $institute->planDaysLeft() <= 15 ? 'text-warning' : 'text-muted' }}">till {{ $institute->plan_expires_at->format('d M Y') }}</div>
+                                @endif
+                            </td>
                             <td>
                                 @if($institute->status === \App\Enums\Status::Pending)
                                     <span class="status-pill status-pill-pending">Pending</span>
@@ -123,7 +132,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="text-center text-muted py-5">
+                            <td colspan="12" class="text-center text-muted py-5">
                                 <i class="bi bi-building d-block fs-2 mb-2 text-secondary"></i>
                                 No institutes yet. Institutes are created when users register.
                             </td>

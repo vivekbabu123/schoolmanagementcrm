@@ -49,6 +49,17 @@ class StoreUserRequest extends FormRequest
 
     public function after(): array
     {
-        return [fn (Validator $v) => $this->input('role') === Role::Student->value ? $this->checkSectionBelongsToClass($v) : null];
+        return [
+            fn (Validator $v) => $this->input('role') === Role::Student->value ? $this->checkSectionBelongsToClass($v) : null,
+            // Plan limit: students, and staff (teachers + employees). Parents are free.
+            function (Validator $v) {
+                $institute = $this->user()?->institute;
+                $role      = $this->input('role');
+
+                if ($institute && in_array($role, self::CREATABLE_ROLES, true) && $institute->remainingSlots($role) === 0) {
+                    $v->errors()->add('role', $institute->planLimitMessage($role));
+                }
+            },
+        ];
     }
 }

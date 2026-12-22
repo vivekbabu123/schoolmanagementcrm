@@ -99,6 +99,7 @@ class UserController extends Controller
         $msg = "{$result['imported']} user(s) imported.";
         if ($result['skipped']) $msg .= " {$result['skipped']} row(s) skipped (duplicate email or invalid role).";
         if ($result['invalid_phones']) $msg .= " {$result['invalid_phones']} invalid phone number(s) were left blank - add them from Edit User.";
+        if ($result['over_limit']) $msg .= " {$result['over_limit']} row(s) not added because your {$institute->plan?->name} plan's limit is reached - upgrade to add them.";
 
         return redirect()->route('admin.users.index')->with('success', $msg);
     }

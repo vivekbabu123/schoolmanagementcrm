@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\DashboardController  as SuperAdminDashboard;
 use App\Http\Controllers\SuperAdmin\InstituteController;
+use App\Http\Controllers\SuperAdmin\PlanController;
 use App\Http\Controllers\SuperAdmin\UserController       as SuperAdminUserController;
 
 Route::middleware(['auth', 'role:superadmin'])
@@ -15,6 +16,11 @@ Route::middleware(['auth', 'role:superadmin'])
 
         Route::post('institutes/{institute}/toggle-status',
             [InstituteController::class, 'toggleStatus'])->name('institutes.toggle-status');
+
+        Route::patch('institutes/{institute}/plan',
+            [InstituteController::class, 'updatePlan'])->name('institutes.plan');
+
+        Route::resource('plans', PlanController::class)->except(['create', 'show']);
 
         Route::post('institutes/{institute}/approve',
             [InstituteController::class, 'approve'])->name('institutes.approve');

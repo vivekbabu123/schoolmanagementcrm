@@ -6,6 +6,7 @@ use App\Actions\DeleteInstituteAction;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Institute;
+use App\Models\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -13,7 +14,7 @@ class InstituteController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Institute::withCount(['admins', 'teachers', 'students', 'employees']);
+        $query = Institute::with('plan')->withCount(['admins', 'teachers', 'students', 'employees']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -26,10 +27,11 @@ class InstituteController extends Controller
 
     public function show(Institute $institute)
     {
-        $institute->loadCount(['admins', 'teachers', 'students', 'employees', 'guardians']);
+        $institute->load('plan')->loadCount(['admins', 'teachers', 'students', 'employees', 'guardians']);
         $admins = $institute->admins()->latest()->get();
+        $plans  = Plan::orderByRaw('max_students IS NULL')->orderBy('max_students')->get();
 
-        return view('superadmin.institutes.show', compact('institute', 'admins'));
+        return view('superadmin.institutes.show', compact('institute', 'admins', 'plans'));
     }
 
     public function edit(Institute $institute)
@@ -47,7 +49,11 @@ class InstituteController extends Controller
             'status' => ['required', 'in:active,inactive'],
         ]);
 
-        $institute->update($data);
+        $institute->fill($data);
+        if ($institute->isActive()) {
+            $institute->startPlanClock();
+        }
+        $institute->save();
 
         return redirect()
             ->route('superadmin.institutes.show', $institute)
@@ -60,9 +66,13 @@ class InstituteController extends Controller
     {
         abort_unless($institute->status === Status::Pending, 404);
 
-        $institute->update(['status' => Status::Active->value]);
+        $institute->status = Status::Active;
+        $institute->startPlanClock(); // free trial runs from approval, not sign-up
+        $institute->save();
 
-        return back()->with('success', "\"{$institute->name}\" approved and is now live.");
+        $until = $institute->plan_expires_at ? ' '.$institute->plan?->name.' plan valid till '.$institute->plan_expires_at->format('d M Y').'.' : '';
+
+        return back()->with('success', "\"{$institute->name}\" approved and is now live.{$until}");
     }
 
     // One-click block/unblock from the list or detail page, instead of
@@ -70,13 +80,34 @@ class InstituteController extends Controller
     public function toggleStatus(Institute $institute)
     {
         $newStatus = $institute->isActive() ? Status::Inactive : Status::Active;
-        $institute->update(['status' => $newStatus->value]);
+        $institute->status = $newStatus;
+        if ($newStatus === Status::Active) {
+            $institute->startPlanClock();
+        }
+        $institute->save();
 
         $message = $newStatus === Status::Active
             ? "\"{$institute->name}\" is now active. Their staff and students can log in again."
             : "\"{$institute->name}\" has been blocked. Their staff and students can no longer log in.";
 
         return back()->with('success', $message);
+    }
+
+    // Put an institute on a plan and/or set when it ends. A blank date
+    // means it never expires. Renewing an expired institute unlocks it at once.
+    public function updatePlan(Request $request, Institute $institute)
+    {
+        $data = $request->validate([
+            'plan_id'         => ['required', 'exists:plans,id'],
+            'plan_expires_at' => ['nullable', 'date'],
+        ]);
+
+        $institute->update($data);
+        $institute->load('plan');
+
+        $until = $institute->plan_expires_at ? 'valid till '.$institute->plan_expires_at->format('d M Y') : 'with no expiry';
+
+        return back()->with('success', "\"{$institute->name}\" is now on the {$institute->plan->name} plan, {$until}.");
     }
 
     public function destroy(Institute $institute, DeleteInstituteAction $action)

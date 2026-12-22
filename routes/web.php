@@ -38,6 +38,10 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
+// ── PLAN EXPIRED (see EnsurePlanActive) ──────────────────────────
+Route::get('/plan-expired', App\Http\Controllers\PlanExpiredController::class)->middleware('auth')->name('plan.expired');
+
+
 // ── FIRST-LOGIN PASSWORD CHANGE (see EnsurePasswordChanged) ───────
 Route::middleware(['auth'])->group(function () {
     Route::get('/set-password',  [App\Http\Controllers\ForcePasswordChangeController::class, 'show'])->name('password.force');

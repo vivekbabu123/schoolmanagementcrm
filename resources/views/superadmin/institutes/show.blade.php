@@ -79,6 +79,91 @@
         </div>
     </div>
 
+    {{-- Subscription: plan, usage, expiry --}}
+    @php
+        $plan      = $institute->plan;
+        $students  = $institute->studentCount();
+        $staff     = $institute->staffCount();
+        $daysLeft  = $institute->planDaysLeft();
+        $pct       = fn ($used, $max) => $max ? min(100, (int) round($used * 100 / max(1, $max))) : 0;
+        $barClass  = fn ($p) => $p >= 100 ? 'bg-danger' : ($p >= 80 ? 'bg-warning' : 'bg-success');
+    @endphp
+    <div class="card border-0 shadow-sm mb-4" id="subscription">
+        <div class="card-section-head">
+            <span class="card-section-title"><i class="bi bi-gem me-2 text-primary"></i>Subscription</span>
+            @if($institute->planExpired())
+                <span class="status-pill status-pill-blocked" style="color:#e7515a;background:rgba(231,81,90,.12)">Expired</span>
+            @elseif($institute->status === \App\Enums\Status::Pending && ! $institute->plan_expires_at)
+                <span class="status-pill status-pill-pending">Starts on approval</span>
+            @elseif($daysLeft !== null && $daysLeft <= 15)
+                <span class="status-pill status-pill-pending">{{ $daysLeft }} day(s) left</span>
+            @else
+                <span class="status-pill status-pill-active">Active</span>
+            @endif
+        </div>
+        <div class="card-body">
+            <div class="row g-4 align-items-start">
+                <div class="col-md-5">
+                    <div class="text-muted small mb-1">Current plan</div>
+                    <div class="fs-5 fw-bold mb-1">{{ $plan?->name ?? 'No plan' }}</div>
+                    <div class="small text-muted mb-3">
+                        @if($institute->plan_expires_at)
+                            {{ $institute->planExpired() ? 'Expired on' : 'Valid till' }} <strong>{{ $institute->plan_expires_at->format('d M Y') }}</strong>
+                        @elseif($institute->status === \App\Enums\Status::Pending && $plan?->duration_days)
+                            {{ $plan->duration_days }}-day clock starts when you approve this institute
+                        @else
+                            Never expires
+                        @endif
+                    </div>
+
+                    @foreach([['Students', $students, $plan?->max_students], ['Staff (teachers + employees)', $staff, $plan?->max_staff]] as [$label, $used, $max])
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>{{ $label }}</span>
+                            <span class="fw-semibold">{{ $used }} / {{ \App\Models\Plan::limitLabel($max) }}</span>
+                        </div>
+                        <div class="progress mb-3" style="height:6px;">
+                            <div class="progress-bar {{ $barClass($pct($used, $max)) }}" style="width: {{ $max === null ? 0 : $pct($used, $max) }}%"></div>
+                        </div>
+                    @endforeach
+                    <div class="text-muted text-xs">Parents and admins are not counted.</div>
+                </div>
+
+                <div class="col-md-7">
+                    <form method="POST" action="{{ route('superadmin.institutes.plan', $institute) }}" class="p-3 rounded-3" style="background:var(--t-soft-bg,#f6f7fb)">
+                        @csrf @method('PATCH')
+                        <div class="fw-semibold mb-3"><i class="bi bi-arrow-repeat me-1"></i>Change plan / renew</div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-medium">Plan</label>
+                                <select name="plan_id" class="form-select" id="planSelect">
+                                    @foreach($plans as $p)
+                                        <option value="{{ $p->id }}" data-days="{{ $p->duration_days }}" {{ $plan?->id === $p->id ? 'selected' : '' }}>
+                                            {{ $p->name }} ({{ \App\Models\Plan::limitLabel($p->max_students) }} students, {{ \App\Models\Plan::limitLabel($p->max_staff) }} staff)
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-medium">Valid till</label>
+                                <input type="date" name="plan_expires_at" id="planExpiry" class="form-control @error('plan_expires_at') is-invalid @enderror"
+                                       value="{{ old('plan_expires_at', $institute->plan_expires_at?->format('Y-m-d')) }}">
+                                <div class="form-text">Blank = never expires.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="extendBtn">
+                                <i class="bi bi-calendar-plus me-1"></i>Set to today + plan validity
+                            </button>
+                            <button type="submit" class="btn btn-sm btn-primary ms-auto">
+                                <i class="bi bi-check-lg me-1"></i>Save Subscription
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- Stats --}}
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
@@ -301,10 +386,21 @@
 
 @push('scripts')
 <script>
-    @if($errors->any())
+    {{-- Re-open the Add Admin modal for its own errors, not the Subscription form's --}}
+    @if($errors->any() && ! $errors->hasAny(['plan_id', 'plan_expires_at']))
         document.addEventListener('DOMContentLoaded', function() {
             new bootstrap.Modal(document.getElementById('addAdminModal')).show();
         });
     @endif
+
+    // "Today + plan validity" helper for the Subscription form
+    document.getElementById('extendBtn')?.addEventListener('click', () => {
+        const days = Number(document.getElementById('planSelect').selectedOptions[0].dataset.days || 0);
+        const input = document.getElementById('planExpiry');
+        if (!days) { input.value = ''; return; }
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        input.value = d.toISOString().slice(0, 10);
+    });
 </script>
 @endpush

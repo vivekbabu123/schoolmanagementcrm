@@ -43,6 +43,47 @@
     </div>
 @endif
 
+{{-- Plan usage --}}
+@php
+    $plan     = $institute->plan;
+    $usage    = [
+        ['Students', $institute->studentCount(), $plan?->max_students, 'bi-mortarboard'],
+        ['Staff', $institute->staffCount(), $plan?->max_staff, 'bi-person-workspace'],
+    ];
+    $daysLeft = $institute->planDaysLeft();
+@endphp
+@if($plan)
+<div class="mod-card mb-4">
+    <div class="p-3 d-flex flex-wrap align-items-center gap-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="stat-icon-v2 accent-blue"><i class="bi bi-gem"></i></div>
+            <div>
+                <div class="text-muted small">Your plan</div>
+                <div class="fw-bold fs-6">{{ $plan->name }}</div>
+                <div class="small {{ $daysLeft !== null && $daysLeft <= 15 ? 'text-danger fw-semibold' : 'text-muted' }}">
+                    {{ $institute->plan_expires_at ? 'Valid till '.$institute->plan_expires_at->format('d M Y') : 'No expiry' }}
+                </div>
+            </div>
+        </div>
+        @foreach($usage as [$label, $used, $max, $icon])
+            @php $pct = $max ? min(100, (int) round($used * 100 / max(1, $max))) : 0; @endphp
+            <div class="flex-grow-1" style="min-width:180px;">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span><i class="bi {{ $icon }} me-1"></i>{{ $label }}</span>
+                    <span class="fw-semibold">{{ $used }} / {{ \App\Models\Plan::limitLabel($max) }}</span>
+                </div>
+                <div class="progress" style="height:6px;">
+                    <div class="progress-bar {{ $pct >= 100 ? 'bg-danger' : ($pct >= 80 ? 'bg-warning' : 'bg-success') }}" style="width: {{ $pct }}%"></div>
+                </div>
+                @if($max !== null && $used >= $max)
+                    <div class="text-danger text-xs mt-1">Limit reached - upgrade to add more {{ strtolower($label) }}.</div>
+                @endif
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
 {{-- Stats Row --}}
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">

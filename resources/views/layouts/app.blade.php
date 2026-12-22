@@ -73,6 +73,12 @@
                             <i class="bi bi-building me-2"></i> Institutes
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('superadmin.plans.index') }}"
+                           class="nav-link {{ request()->routeIs('superadmin.plans.*') ? 'active' : '' }}">
+                            <i class="bi bi-gem me-2"></i> Plans
+                        </a>
+                    </li>
                     <li class="sidebar-section-label">Account</li>
                     <li class="nav-item">
                         <a href="{{ route('profile.index') }}"
@@ -593,6 +599,20 @@
 
         {{-- Main content --}}
         <main class="flex-grow-1 p-3 p-md-4">
+            {{-- Plan ending soon: warn the admin on every page for the last 15 days --}}
+            @php $planDays = auth()->user()->isAdmin() ? auth()->user()->institute?->planDaysLeft() : null; @endphp
+            @if($planDays !== null && $planDays >= 0 && $planDays <= 15)
+                <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-hourglass-split"></i>
+                    <div>
+                        Your <strong>{{ auth()->user()->institute->plan?->name }}</strong> plan
+                        {{ $planDays === 0 ? 'ends today' : 'ends in '.$planDays.' day(s)' }}
+                        ({{ auth()->user()->institute->plan_expires_at->format('d M Y') }}).
+                        After that, nobody at your institute can use the dashboard until it is renewed.
+                        @if(config('app.support_phone')) Call <strong>{{ config('app.support_phone') }}</strong> to renew. @endif
+                    </div>
+                </div>
+            @endif
             @yield('content')
         </main>
 

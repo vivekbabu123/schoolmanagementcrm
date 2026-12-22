@@ -15,6 +15,10 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Shown to institutes whose plan has expired, so they can renew.
+    'support_phone' => env('SUPPORT_PHONE'),
+    'support_email' => env('SUPPORT_EMAIL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
