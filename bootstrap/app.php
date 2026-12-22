@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Runs on every web page, so a user with an admin-chosen password
         // can't reach anything until they set their own.
         $middleware->web(append: [
+            \App\Http\Middleware\EnsureSingleSession::class,
             \App\Http\Middleware\EnsurePasswordChanged::class,
         ]);
     })

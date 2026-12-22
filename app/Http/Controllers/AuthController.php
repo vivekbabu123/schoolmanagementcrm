@@ -6,6 +6,7 @@ use App\Enums\Status;
 use App\Models\User;
 use App\Support\LoginId;
 use App\Support\Phone;
+use App\Support\SingleSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -39,20 +40,27 @@ class AuthController extends Controller
         }
 
         if ($result instanceof User) {
-            Auth::login($result, $request->boolean('remember'));
-            $request->session()->regenerate();
-
-            $user = Auth::user();
-
-            if (!$user->isActive()) {
-                Auth::logout();
+            // Checked before logging in, so a refused attempt never signs
+            // the account out of the device it is already on.
+            if (!$result->isActive()) {
                 return back()->withErrors(['login' => 'Your account has been deactivated. Contact admin.'])->onlyInput('login');
             }
 
-            if ($user->institute && $user->institute->status === Status::Inactive) {
-                Auth::logout();
+            if ($result->institute && $result->institute->status === Status::Inactive) {
                 return back()->withErrors(['login' => 'Your institute has been blocked. Contact the platform administrator.'])->onlyInput('login');
             }
+
+            // One device at a time: this login takes over from any other.
+            $token = SingleSession::enabled() ? SingleSession::claim($result) : null;
+
+            Auth::login($result, $request->boolean('remember'));
+            $request->session()->regenerate();
+
+            if ($token) {
+                $request->session()->put(SingleSession::SESSION_KEY, $token);
+            }
+
+            $user = Auth::user();
 
             // Unverified email or a still-pending institute don't block login
             // outright (the verification link itself requires an authenticated

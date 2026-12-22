@@ -92,6 +92,18 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | One Device At A Time
+    |--------------------------------------------------------------------------
+    |
+    | When true, logging in signs the same account out of every other device
+    | (newest login wins). See App\Http\Middleware\EnsureSingleSession.
+    |
+    */
+
+    'single_session' => env('AUTH_SINGLE_SESSION', true),
+
     'passwords' => [
         'users' => [
             'provider' => 'users',
