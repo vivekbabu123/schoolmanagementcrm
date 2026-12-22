@@ -126,6 +126,8 @@ class UserController extends Controller
             'email'             => $request->email ?: null,
             'phone'             => Phone::normalize($request->phone),
             'password'          => Hash::make($request->password),
+            // The admin knows this password - the user picks their own on first login.
+            'must_change_password' => true,
             'role'              => $request->role,
             'status'            => Status::Active->value,
             // Admin-created accounts skip email verification - only the
@@ -197,12 +199,12 @@ class UserController extends Controller
 
         $request->validate(['password' => ['required', 'string', 'min:8', 'confirmed']]);
 
-        $user->forceFill(['password' => $request->password, 'remember_token' => null])->save();
+        $user->forceFill(['password' => $request->password, 'must_change_password' => true, 'remember_token' => null])->save();
 
         // Sign them out of any device still logged in with the old password.
         \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
 
-        return back()->with('success', "Password for {$user->name} has been reset. Share the new password with them securely.");
+        return back()->with('success', "Password for {$user->name} has been reset. Share it with them - they'll be asked to set their own when they log in.");
     }
 
     public function destroy(User $user)

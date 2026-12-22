@@ -108,6 +108,7 @@
                                    class="form-control @error('password') is-invalid @enderror"
                                    placeholder="Min 8 characters" required>
                             @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">A starting password - they will be asked to set their own on first login.</div>
                         </div>
 
                         <div class="mb-4">

@@ -28,6 +28,7 @@ class UserController extends Controller
             'name'              => $request->name,
             'email'             => $request->email,
             'password'          => Hash::make($request->password),
+            'must_change_password' => true,
             'role'              => Role::Admin->value,
             'status'            => Status::Active->value,
             'email_verified_at' => now(),
@@ -63,7 +64,7 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user->update(['password' => Hash::make($request->password)]);
+        $user->forceFill(['password' => Hash::make($request->password), 'must_change_password' => true])->save();
 
         return redirect()
             ->route('superadmin.institutes.show', $institute)

@@ -15,6 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role'          => \App\Http\Middleware\RoleMiddleware::class,
             'account.ready' => \App\Http\Middleware\EnsureAccountIsReady::class,
         ]);
+
+        // Runs on every web page, so a user with an admin-chosen password
+        // can't reach anything until they set their own.
+        $middleware->web(append: [
+            \App\Http\Middleware\EnsurePasswordChanged::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

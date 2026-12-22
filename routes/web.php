@@ -38,6 +38,13 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
+// ── FIRST-LOGIN PASSWORD CHANGE (see EnsurePasswordChanged) ───────
+Route::middleware(['auth'])->group(function () {
+    Route::get('/set-password',  [App\Http\Controllers\ForcePasswordChangeController::class, 'show'])->name('password.force');
+    Route::post('/set-password', [App\Http\Controllers\ForcePasswordChangeController::class, 'update'])->middleware('throttle:10,1')->name('password.force.update');
+});
+
+
 // ── PROFILE (all authenticated users) ────────────────────────────
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile',          [ProfileController::class, 'index'])->name('profile.index');

@@ -67,6 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'phone',
         'password',
+        'must_change_password',
         'role',
         'status',
         'email_verified_at',
@@ -83,6 +84,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at'     => 'datetime',
             'email_otp_expires_at'  => 'datetime',
             'password'              => 'hashed',
+            'must_change_password'  => 'boolean',
             'role'                  => Role::class,
             'status'                => Status::class,
         ];

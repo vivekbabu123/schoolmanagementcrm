@@ -51,6 +51,7 @@ class PasswordResetController extends Controller
             function (User $user, string $password) {
                 $user->forceFill([
                     'password'       => $password,   // hashed by the model cast
+                    'must_change_password' => false, // they chose it themselves
                     'remember_token' => Str::random(60),
                 ])->save();
 

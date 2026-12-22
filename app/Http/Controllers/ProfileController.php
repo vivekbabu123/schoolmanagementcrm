@@ -50,7 +50,7 @@ class ProfileController extends Controller
             return back()->withErrors(['current_password' => 'Current password is incorrect.']);
         }
 
-        $user->update(['password' => Hash::make($request->password)]);
+        $user->forceFill(['password' => Hash::make($request->password), 'must_change_password' => false])->save();
 
         return back()->with('success', 'Password changed successfully.');
     }

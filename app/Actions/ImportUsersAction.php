@@ -49,6 +49,8 @@ class ImportUsersAction
                 'phone'             => $phone,
                 'role'              => $role,
                 'password'          => Hash::make($password),
+                // Often the shared default - each user must replace it on first login.
+                'must_change_password' => true,
                 'status'            => Status::Active->value,
                 'email_verified_at' => now(),
             ]);
