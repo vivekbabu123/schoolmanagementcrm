@@ -6,6 +6,8 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
+use App\Support\Modules;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +17,8 @@ class PlanController extends Controller
     public function index()
     {
         return view('superadmin.plans.index', [
-            'plans' => Plan::withCount('institutes')->orderByRaw('max_students IS NULL')->orderBy('max_students')->get(),
+            'plans'    => Plan::withCount('institutes')->orderByRaw('max_students IS NULL')->orderBy('max_students')->get(),
+            'disabled' => Modules::disabledGlobally(),
         ]);
     }
 
@@ -37,6 +40,24 @@ class PlanController extends Controller
 
         return redirect()->route('superadmin.plans.index')
             ->with('success', "Plan \"{$plan->name}\" updated. New limits apply to its institutes right away.");
+    }
+
+    // Platform-wide module switches: an unticked module is hidden from every
+    // institute, whatever its plan.
+    public function updateModules(Request $request)
+    {
+        $request->validate([
+            'enabled'   => ['array'],
+            'enabled.*' => [Rule::in(Modules::keys())],
+        ]);
+
+        $off = array_values(array_diff(Modules::keys(), $request->input('enabled', [])));
+        Modules::setDisabledGlobally($off);
+
+        return redirect(route('superadmin.plans.index').'#modules')
+            ->with('success', $off
+                ? 'Modules updated. Switched off for everyone: '.implode(', ', array_map([Modules::class, 'label'], $off)).'.'
+                : 'Modules updated. All modules are on.');
     }
 
     public function destroy(Plan $plan)
@@ -64,7 +85,14 @@ class PlanController extends Controller
             'max_staff'     => ['nullable', 'integer', 'min:0', 'max:100000'],
             'duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
             'price'         => ['nullable', 'numeric', 'min:0', 'max:10000000'],
+            'modules'       => ['array'],
+            'modules.*'     => [Rule::in(Modules::keys())],
         ]);
+
+        // Every module ticked is stored as null, so modules added in future
+        // updates are included automatically.
+        $picked          = array_values(array_intersect(Modules::keys(), $request->input('modules', [])));
+        $data['modules'] = count($picked) === count(Modules::keys()) ? null : $picked;
 
         DB::transaction(function () use ($plan, $data, $request) {
             $makeDefault = $request->boolean('is_default');

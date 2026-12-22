@@ -529,6 +529,79 @@ html[data-theme="dark"] .panel-body .status-pill-pending { color: #f0b45a; }
 html[data-theme="dark"] .panel-body .status-pill-active  { color: #3ddc84; }
 html[data-theme="dark"] .panel-body .status-pill-blocked { color: #a6b0c8; }
 
+/* ── Plans & modules (SuperAdmin) ──────────────────────────────── */
+.panel-body .plan-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--t-panel-bg);
+    border: 1px solid var(--t-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--t-shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.panel-body .plan-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -12px rgba(67, 97, 238, 0.25); }
+.panel-body .plan-card-default { border-color: var(--t-primary); box-shadow: 0 0 0 1px var(--t-primary), var(--t-shadow); }
+.panel-body .plan-card-name { font-size: 1.2rem; font-weight: 700; margin: 0; color: var(--t-text); }
+.panel-body .plan-card-desc { font-size: 0.85rem; color: var(--t-text-muted); min-height: 1.2em; }
+.panel-body .plan-card-price { margin: 1.1rem 0 1rem; display: flex; align-items: baseline; gap: 0.35rem; }
+.panel-body .plan-price-amount { font-size: 2rem; font-weight: 800; color: var(--t-text); letter-spacing: -0.02em; line-height: 1; }
+.panel-body .plan-price-period { font-size: 0.9rem; color: var(--t-text-muted); }
+.panel-body .plan-card-facts { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.45rem; font-size: 0.9rem; color: var(--t-text); }
+.panel-body .plan-card-facts i { color: var(--t-text-muted); margin-right: 0.5rem; }
+.panel-body .plan-card-facts .text-muted { font-size: 0.78rem; }
+.panel-body .plan-card-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1.25rem; }
+.panel-body .module-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--t-primary-soft);
+    color: var(--t-primary);
+}
+.panel-body .module-chip-off { background: var(--t-soft-bg); color: var(--t-text-muted); text-decoration: line-through; }
+.panel-body .plan-card-actions { margin-top: auto; display: flex; align-items: center; gap: 0.5rem; }
+.panel-body .plan-card-actions form { margin: 0; }
+.panel-body .plan-card-actions .btn-link:disabled { opacity: 0.45; }
+
+.panel-body .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+.panel-body .module-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--t-border);
+    border-radius: 10px;
+    background: var(--t-panel-bg);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.panel-body .module-tile:hover { border-color: var(--t-primary); }
+.panel-body .module-tile-icon {
+    width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--t-primary-soft); color: var(--t-primary); font-size: 1rem;
+}
+.panel-body .module-tile-text { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; }
+.panel-body .module-tile-name { font-weight: 700; font-size: 0.9rem; color: var(--t-text); }
+.panel-body .module-tile-desc { font-size: 0.75rem; color: var(--t-text-muted); line-height: 1.3; }
+.panel-body .module-tile .form-switch .form-check-input { width: 2.4em; height: 1.3em; cursor: pointer; }
+.panel-body .module-tile-off { background: var(--t-soft-bg); }
+.panel-body .module-tile-off .module-tile-icon { background: var(--t-border); color: var(--t-text-muted); }
+.panel-body .module-tile-off .module-tile-name { color: var(--t-text-muted); }
+
+.panel-body .plan-module-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.4rem; }
+.panel-body .plan-module-option {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 0.65rem; border: 1px solid var(--t-border); border-radius: 8px;
+    font-size: 0.85rem; cursor: pointer; margin: 0;
+}
+.panel-body .plan-module-option .form-check-input { margin: 0; }
+.panel-body .plan-module-option i { color: var(--t-text-muted); }
+.panel-body .plan-module-option:has(input:checked) { border-color: var(--t-primary); background: var(--t-primary-soft); }
+.panel-body .plan-module-option:has(input:checked) i { color: var(--t-primary); }
+
 /* Dashboard chart legend dots match the chart palette */
 .panel-body .legend-dot-teacher  { background: #4361ee; }
 .panel-body .legend-dot-student  { background: #00ab55; }

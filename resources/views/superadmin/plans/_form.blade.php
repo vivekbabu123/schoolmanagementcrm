@@ -42,6 +42,27 @@
     Staff = teachers + employees. Parents and admins are never counted.
     Leave a limit blank for unlimited, and validity blank for a plan that never expires.
 </div>
+{{-- Modules included in this plan --}}
+@php $picked = old('modules', $plan->exists ? $plan->moduleKeys() : \App\Support\Modules::keys()); @endphp
+<div class="mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <label class="form-label fw-medium mb-0">Modules included</label>
+        <span class="small">
+            <a href="#" class="text-decoration-none" data-pick-all>All</a> ·
+            <a href="#" class="text-decoration-none" data-pick-none>None</a>
+        </span>
+    </div>
+    <div class="plan-module-picker">
+        @foreach(\App\Support\Modules::ALL as $key => [$label, $icon])
+            <label class="plan-module-option">
+                <input type="checkbox" class="form-check-input" name="modules[]" value="{{ $key }}" {{ in_array($key, $picked, true) ? 'checked' : '' }}>
+                <i class="bi {{ $icon }}"></i><span>{{ $label }}</span>
+            </label>
+        @endforeach
+    </div>
+    <div class="form-text">Dashboard, users, classes, sessions and promotion are always included.</div>
+</div>
+
 <div class="form-check mb-4">
     <input class="form-check-input" type="checkbox" name="is_default" value="1" id="isDefault"
            {{ old('is_default', $plan->is_default) ? 'checked' : '' }} {{ $plan->is_default ? 'disabled' : '' }}>

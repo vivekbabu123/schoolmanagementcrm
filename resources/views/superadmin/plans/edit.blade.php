@@ -13,7 +13,7 @@
     </nav>
 
     <div class="row">
-        <div class="col-lg-6">
+        <div class="col-lg-8 col-xl-7">
             <div class="card border-0 shadow-sm">
                 <div class="card-section-head">
                     <span class="card-section-title"><i class="bi bi-gem me-2 text-primary"></i>Edit {{ $plan->name }}</span>
@@ -38,3 +38,7 @@
     </div>
 
 @endsection
+
+@push('scripts')
+@include('superadmin.plans._picker_script')
+@endpush

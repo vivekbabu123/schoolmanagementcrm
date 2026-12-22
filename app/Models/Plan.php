@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Plan extends Model
 {
     protected $fillable = [
-        'name', 'description', 'max_students', 'max_staff', 'duration_days', 'price', 'is_default',
+        'name', 'description', 'max_students', 'max_staff', 'duration_days', 'price', 'modules', 'is_default',
     ];
 
     protected function casts(): array
@@ -22,6 +22,7 @@ class Plan extends Model
             'max_staff'     => 'integer',
             'duration_days' => 'integer',
             'price'         => 'decimal:2',
+            'modules'       => 'array',
             'is_default'    => 'boolean',
         ];
     }
@@ -39,6 +40,23 @@ class Plan extends Model
     public static function limitLabel(?int $limit): string
     {
         return $limit === null ? 'Unlimited' : (string) $limit;
+    }
+
+    // Module keys this plan includes (null in the DB = every module).
+    public function moduleKeys(): array
+    {
+        return $this->modules ?? \App\Support\Modules::keys();
+    }
+
+    // "/ year", "/ 90 days" - for the price tag.
+    public function periodLabel(): string
+    {
+        return match (true) {
+            $this->duration_days === null => '',
+            $this->duration_days === 365  => '/ year',
+            $this->duration_days === 30   => '/ month',
+            default                       => '/ '.$this->duration_days.' days',
+        };
     }
 
     public function durationLabel(): string

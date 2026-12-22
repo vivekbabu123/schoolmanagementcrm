@@ -133,6 +133,7 @@
         </div>
     </div>
 
+    @module('salaries')
     {{-- Monthly Salary Summary Bar --}}
     <div class="col-md-7 col-lg-8">
         <div class="dash-chart-card">
@@ -149,11 +150,13 @@
             </div>
         </div>
     </div>
+    @endmodule
 </div>
 
 {{-- Bottom Row: Upcoming Exams + Pinned Notices + Quick Actions --}}
 <div class="row g-3 mb-4">
 
+    @module('exams')
     {{-- Upcoming Exams --}}
     <div class="col-md-6 col-lg-5">
         <div class="dash-chart-card">
@@ -177,7 +180,9 @@
             </div>
         </div>
     </div>
+    @endmodule
 
+    @module('notices')
     {{-- Pinned Notices --}}
     <div class="col-md-6 col-lg-4">
         <div class="dash-chart-card">
@@ -201,6 +206,7 @@
             </div>
         </div>
     </div>
+    @endmodule
 
     {{-- Quick Actions --}}
     <div class="col-lg-3">
@@ -212,21 +218,29 @@
                 <a href="{{ route('admin.classes.index') }}" class="qa-btn w-100">
                     <i class="bi bi-collection"></i><span>Classes</span>
                 </a>
+                @module('salaries')
                 <a href="{{ route('admin.salaries.index') }}" class="qa-btn w-100">
                     <i class="bi bi-wallet2"></i><span>Salary</span>
                 </a>
+                @endmodule
+                @module('notices')
                 <a href="{{ route('admin.notices.index') }}" class="qa-btn w-100">
                     <i class="bi bi-megaphone"></i><span>Notices</span>
                 </a>
+                @endmodule
+                @module('exams')
                 <a href="{{ route('admin.exams.index') }}" class="qa-btn w-100">
                     <i class="bi bi-clipboard2-check"></i><span>Exams</span>
                 </a>
+                @endmodule
                 <a href="{{ route('admin.users.index') }}" class="qa-btn w-100">
                     <i class="bi bi-people"></i><span>Users</span>
                 </a>
+                @module('fees')
                 <a href="{{ route('admin.fees.index') }}" class="qa-btn w-100">
                     <i class="bi bi-cash-coin"></i><span>Fees</span>
                 </a>
+                @endmodule
             </div>
         </div>
     </div>
@@ -321,8 +335,8 @@ const roleChart = new Chart(roleCtx, {
 });
 
 // Salary Bar Chart
-const salCtx = document.getElementById('salaryChart').getContext('2d');
-const salaryChart = new Chart(salCtx, {
+const salCanvas = document.getElementById('salaryChart'); // absent when Salaries is not in the plan
+const salaryChart = salCanvas && new Chart(salCanvas.getContext('2d'), {
     type: 'bar',
     data: {
         labels: ['{{ now()->format("M Y") }}'],
@@ -346,8 +360,8 @@ const salaryChart = new Chart(salCtx, {
 document.addEventListener('panel-theme-change', (e) => {
     const dark = e.detail.dark;
     Chart.defaults.color = dark ? '#888ea8' : '#506690';
-    salaryChart.options.scales.y.grid.color = dark ? '#1b2e4b' : '#e0e6ed';
-    [roleChart, salaryChart].forEach(c => c.update());
+    if (salaryChart) salaryChart.options.scales.y.grid.color = dark ? '#1b2e4b' : '#e0e6ed';
+    [roleChart, salaryChart].filter(Boolean).forEach(c => c.update());
 });
 </script>
 @endpush

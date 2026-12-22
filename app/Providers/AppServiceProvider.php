@@ -22,5 +22,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layouts.app', SidebarComposer::class);
+
+        // @module('fees') ... @endmodule - show only if the signed-in user's
+        // institute has that module (plan + platform switch).
+        \Illuminate\Support\Facades\Blade::if('module', fn (string $key) => \App\Support\Modules::allowedFor(auth()->user(), $key));
     }
 }

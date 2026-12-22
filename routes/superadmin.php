@@ -20,6 +20,7 @@ Route::middleware(['auth', 'role:superadmin'])
         Route::patch('institutes/{institute}/plan',
             [InstituteController::class, 'updatePlan'])->name('institutes.plan');
 
+        Route::patch('plans/modules', [PlanController::class, 'updateModules'])->name('plans.modules');
         Route::resource('plans', PlanController::class)->except(['create', 'show']);
 
         Route::post('institutes/{institute}/approve',
