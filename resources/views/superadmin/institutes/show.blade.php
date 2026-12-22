@@ -116,7 +116,7 @@
                         @endif
                     </div>
 
-                    @foreach([['Students', $students, $plan?->max_students], ['Staff (teachers + employees)', $staff, $plan?->max_staff]] as [$label, $used, $max])
+                    @foreach([['Students', $students, $institute->studentLimit()], ['Staff (teachers + employees)', $staff, $institute->staffLimit()]] as [$label, $used, $max])
                         <div class="d-flex justify-content-between small mb-1">
                             <span>{{ $label }}</span>
                             <span class="fw-semibold">{{ $used }} / {{ \App\Models\Plan::limitLabel($max) }}</span>

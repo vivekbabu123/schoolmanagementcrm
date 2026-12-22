@@ -16,7 +16,7 @@
         <h1 class="dash-title">Welcome back, {{ auth()->user()->name }}</h1>
         <p class="dash-subtitle">{{ $institute->name }} — Admin Dashboard</p>
     </div>
-    <a href="{{ route('admin.users.create') }}" class="btn btn-dark btn-sm d-flex align-items-center gap-2 px-3">
+    <a href="{{ route('admin.users.index', ['add' => 1]) }}" class="btn btn-dark btn-sm d-flex align-items-center gap-2 px-3">
         <i class="bi bi-plus-lg"></i> Add Member
     </a>
 </div>
@@ -28,18 +28,51 @@
     </div>
 @endif
 
-{{-- Getting Started guide for a brand-new institute --}}
-@if($stats['total_classes'] === 0)
-    <div class="mod-alert mod-alert-success mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <div>
-            <strong><i class="bi bi-signpost-split me-2"></i>Let's set up {{ $institute->name }}</strong>
-            <div class="small text-muted mt-1">
-                Start by creating your first class — students, attendance, exams and timetable all need at least one class to exist first.
+{{-- Getting started: the setup steps in sidebar order, until all are done --}}
+@php
+    $setupDone  = collect($setup)->where('done', true)->count();
+    $setupTotal = count($setup);
+    $nextStep   = collect($setup)->firstWhere('done', false);
+@endphp
+@if($nextStep)
+    <div class="setup-card mb-4" id="setupCard" data-key="setup-hidden:{{ $institute->id }}">
+        <div class="setup-head">
+            <div class="d-flex align-items-center gap-3">
+                <div class="setup-ring" style="--pct: {{ round($setupDone / $setupTotal * 100) }}">
+                    <span>{{ $setupDone }}/{{ $setupTotal }}</span>
+                </div>
+                <div>
+                    <div class="setup-title">Getting started with {{ $institute->name }}</div>
+                    <div class="setup-sub">Finish these steps in order and the school is ready to run. Next: <strong>{{ $nextStep['title'] }}</strong></div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ $nextStep['url'] }}" class="btn btn-primary btn-sm px-3">
+                    {{ $nextStep['cta'] }} <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-light border" id="setupToggle" aria-expanded="true" aria-controls="setupSteps">
+                    <span class="when-open">Hide</span><span class="when-closed">Show steps</span>
+                </button>
             </div>
         </div>
-        <a href="{{ route('admin.classes.index') }}" class="btn btn-dark btn-sm">
-            <i class="bi bi-collection me-1"></i> Create First Class
-        </a>
+        <ol class="setup-steps" id="setupSteps">
+            @foreach($setup as $step)
+                <li class="setup-step {{ $step['done'] ? 'is-done' : '' }} {{ $step === $nextStep ? 'is-next' : '' }}">
+                    <span class="setup-check">
+                        @if($step['done'])<i class="bi bi-check-lg"></i>@else{{ $loop->iteration }}@endif
+                    </span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="setup-step-title"><i class="bi {{ $step['icon'] }} me-1"></i>{{ $step['title'] }}</div>
+                        <div class="setup-step-hint">{{ $step['hint'] }}</div>
+                    </div>
+                    @if($step['done'])
+                        <a href="{{ $step['url'] }}" class="setup-step-link">View</a>
+                    @else
+                        <a href="{{ $step['url'] }}" class="btn btn-sm {{ $step === $nextStep ? 'btn-primary' : 'btn-outline-primary' }}">{{ $step['cta'] }}</a>
+                    @endif
+                </li>
+            @endforeach
+        </ol>
     </div>
 @endif
 
@@ -47,8 +80,8 @@
 @php
     $plan     = $institute->plan;
     $usage    = [
-        ['Students', $institute->studentCount(), $plan?->max_students, 'bi-mortarboard'],
-        ['Staff', $institute->staffCount(), $plan?->max_staff, 'bi-person-workspace'],
+        ['Students', $institute->studentCount(), $institute->studentLimit(), 'bi-mortarboard'],
+        ['Staff', $institute->staffCount(), $institute->staffLimit(), 'bi-person-workspace'],
     ];
     $daysLeft = $institute->planDaysLeft();
 @endphp
@@ -304,6 +337,24 @@
 @endsection
 
 @push('scripts')
+<script>
+// Getting started: Hide / Show steps, remembered on this browser.
+(function () {
+    const card = document.getElementById('setupCard');
+    if (!card) return;
+    const btn = document.getElementById('setupToggle');
+    const set = closed => {
+        card.classList.toggle('is-collapsed', closed);
+        btn.setAttribute('aria-expanded', String(!closed));
+    };
+    set(localStorage.getItem(card.dataset.key) === '1');
+    btn.addEventListener('click', () => {
+        const closed = !card.classList.contains('is-collapsed');
+        localStorage.setItem(card.dataset.key, closed ? '1' : '0');
+        set(closed);
+    });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 // Follow the panel's light/dark mode (see layouts/app.blade.php)

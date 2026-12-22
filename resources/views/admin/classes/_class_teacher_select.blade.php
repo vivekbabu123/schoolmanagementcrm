@@ -1,6 +1,6 @@
 {{-- Class-teacher picker that saves on change. Expects $class, $teachers, $section (or null), $current. --}}
 @if($teachers->isEmpty())
-    <a href="{{ route('admin.users.create') }}?role=teacher" class="small">Add a teacher first</a>
+    <a href="{{ route('admin.users.index', ['role' => 'teacher', 'add' => 1]) }}" class="small">Add a teacher first</a>
 @else
     <form action="{{ route('admin.classes.class-teacher', $class) }}" method="POST" class="m-0">
         @csrf @method('PATCH')

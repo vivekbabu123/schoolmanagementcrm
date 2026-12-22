@@ -94,17 +94,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | One Device At A Time
+    | Devices Per User
     |--------------------------------------------------------------------------
     |
-    | When true, logging in signs the same account out of every other device
-    | (newest login wins). See App\Http\Middleware\EnsureSingleSession.
+    | When true, an account may be logged in on only as many devices as its
+    | institute allows ("devices per user", default 1); a login over that
+    | signs out the least recently used device. See App\Support\DeviceSessions.
     |
     */
 
     'single_session' => env('AUTH_SINGLE_SESSION', true),
 
-    // Roles allowed on several devices at once (comma-separated role values,
+    // Roles with no device limit (comma-separated role values,
     // e.g. "admin,superadmin").
     'single_session_exempt_roles' => array_filter(array_map('trim', explode(',', env('AUTH_SINGLE_SESSION_EXEMPT_ROLES', 'admin,superadmin')))),
 

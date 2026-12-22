@@ -79,6 +79,12 @@
                             <i class="bi bi-gem me-2"></i> Plans
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('superadmin.sessions.index') }}"
+                           class="nav-link {{ request()->routeIs('superadmin.sessions.*') ? 'active' : '' }}">
+                            <i class="bi bi-broadcast me-2"></i> Live sessions
+                        </a>
+                    </li>
                     <li class="sidebar-section-label">Account</li>
                     <li class="nav-item">
                         <a href="{{ route('profile.index') }}"
@@ -96,38 +102,118 @@
                             <i class="bi bi-speedometer2 me-2"></i> Dashboard
                         </a>
                     </li>
-                    <li class="sidebar-section-label">People</li>
+                    <li class="sidebar-section-label sidebar-step"><span class="sidebar-step-num">1</span>School setup</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.academic-sessions.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.academic-sessions.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-range me-2"></i> Academic Sessions
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.classes.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.classes.*') ? 'active' : '' }}">
+                            <i class="bi bi-collection me-2"></i> Classes
+                        </a>
+                    </li>
+                    @module('timetable')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.timetable.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.timetable.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar3 me-2"></i> Timetable
+                        </a>
+                    </li>
+                    @endmodule
+                    <li class="sidebar-section-label sidebar-step"><span class="sidebar-step-num">2</span>People</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.index', ['role' => 'teacher']) }}"
+                           class="nav-link {{ request()->routeIs('admin.users.index', 'admin.users.create') && request('role') === 'teacher' ? 'active' : '' }}">
+                            <i class="bi bi-person-workspace me-2"></i> Teachers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.index', ['role' => 'student']) }}"
+                           class="nav-link {{ request()->routeIs('admin.users.index', 'admin.users.create') && request('role') === 'student' ? 'active' : '' }}">
+                            <i class="bi bi-mortarboard me-2"></i> Students
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.index', ['role' => 'parent']) }}"
+                           class="nav-link {{ request()->routeIs('admin.users.index', 'admin.users.create') && request('role') === 'parent' ? 'active' : '' }}">
+                            <i class="bi bi-people-fill me-2"></i> Parents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.users.index', ['role' => 'employee']) }}"
+                           class="nav-link {{ request()->routeIs('admin.users.index', 'admin.users.create') && request('role') === 'employee' ? 'active' : '' }}">
+                            <i class="bi bi-briefcase me-2"></i> Employees
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a href="{{ route('admin.users.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                           class="nav-link {{ request()->routeIs('admin.users.*') && ! (request()->routeIs('admin.users.index', 'admin.users.create') && in_array(request('role'), ['teacher', 'student', 'employee', 'parent'], true)) ? 'active' : '' }}">
                             <i class="bi bi-people me-2"></i> All Users
                         </a>
                     </li>
+                    @module('documents')
                     <li class="nav-item">
-                        <a href="{{ route('admin.users.create') }}?role=teacher"
-                           class="nav-link">
-                            <i class="bi bi-person-workspace me-2"></i> Add Teacher
+                        <a href="{{ route('admin.documents.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.documents.*') ? 'active' : '' }}">
+                            <i class="bi bi-file-earmark-check me-2"></i> Staff Documents
                         </a>
                     </li>
+                    @endmodule
+                    <li class="sidebar-section-label sidebar-step"><span class="sidebar-step-num">3</span>Daily work</li>
+                    @module('attendance')
                     <li class="nav-item">
-                        <a href="{{ route('admin.users.create') }}?role=student"
-                           class="nav-link">
-                            <i class="bi bi-mortarboard me-2"></i> Add Student
+                        <a href="{{ route('admin.attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-check me-2"></i> Attendance
                         </a>
                     </li>
+                    @endmodule
+                    @module('selfie_attendance')
                     <li class="nav-item">
-                        <a href="{{ route('admin.users.create') }}?role=employee"
-                           class="nav-link">
-                            <i class="bi bi-briefcase me-2"></i> Add Employee
+                        <a href="{{ route('admin.self_attendance.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.self_attendance.*') ? 'active' : '' }}">
+                            <i class="bi bi-camera me-2"></i> Selfie Attendance
                         </a>
                     </li>
+                    @endmodule
+                    @module('leaves')
                     <li class="nav-item">
-                        <a href="{{ route('admin.users.create') }}?role=parent"
-                           class="nav-link">
-                            <i class="bi bi-people-fill me-2"></i> Add Parent
+                        <a href="{{ route('admin.leaves.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.leaves.*') ? 'active' : '' }}">
+                            <i class="bi bi-calendar-minus me-2"></i> Leave Requests
+                            @if($sidebarPendingLeaves > 0)
+                                <span class="sidebar-badge">{{ $sidebarPendingLeaves }}</span>
+                            @endif
                         </a>
                     </li>
-                    <li class="sidebar-section-label">Finance</li>
+                    @endmodule
+                    @module('notices')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.notices.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.notices.*') ? 'active' : '' }}">
+                            <i class="bi bi-megaphone me-2"></i> Notice Board
+                        </a>
+                    </li>
+                    @endmodule
+                    <li class="sidebar-section-label sidebar-step"><span class="sidebar-step-num">4</span>Exams & results</li>
+                    @module('exams')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.exams.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.exams.*') ? 'active' : '' }}">
+                            <i class="bi bi-clipboard2-check me-2"></i> Exams
+                        </a>
+                    </li>
+                    @endmodule
+                    <li class="nav-item">
+                        <a href="{{ route('admin.promotion.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.promotion.*') ? 'active' : '' }}">
+                            <i class="bi bi-arrow-up-right-circle me-2"></i> Promote Students
+                        </a>
+                    </li>
+                    <li class="sidebar-section-label sidebar-step"><span class="sidebar-step-num">5</span>Fees & salary</li>
                     @module('fees')
                     <li class="nav-item">
                         <a href="{{ route('admin.fees.index') }}"
@@ -149,86 +235,6 @@
                         <a href="{{ route('admin.reports.index') }}"
                            class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
                             <i class="bi bi-bar-chart-line me-2"></i> Reports
-                        </a>
-                    </li>
-                    @endmodule
-                    <li class="sidebar-section-label">Academic</li>
-                    <li class="nav-item">
-                        <a href="{{ route('admin.classes.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.classes.*') ? 'active' : '' }}">
-                            <i class="bi bi-collection me-2"></i> Classes
-                        </a>
-                    </li>
-                    @module('attendance')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.attendance.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.attendance.*') ? 'active' : '' }}">
-                            <i class="bi bi-calendar-check me-2"></i> Attendance
-                        </a>
-                    </li>
-                    @endmodule
-                    @module('exams')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.exams.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.exams.*') ? 'active' : '' }}">
-                            <i class="bi bi-clipboard2-check me-2"></i> Exams
-                        </a>
-                    </li>
-                    @endmodule
-                    <li class="nav-item">
-                        <a href="{{ route('admin.academic-sessions.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.academic-sessions.*') ? 'active' : '' }}">
-                            <i class="bi bi-calendar-range me-2"></i> Academic Sessions
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('admin.promotion.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.promotion.*') ? 'active' : '' }}">
-                            <i class="bi bi-arrow-up-right-circle me-2"></i> Promote Students
-                        </a>
-                    </li>
-                    @module('leaves')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.leaves.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.leaves.*') ? 'active' : '' }}">
-                            <i class="bi bi-calendar-minus me-2"></i> Leave Requests
-                            @if($sidebarPendingLeaves > 0)
-                                <span class="sidebar-badge">{{ $sidebarPendingLeaves }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    @endmodule
-                    @module('documents')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.documents.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.documents.*') ? 'active' : '' }}">
-                            <i class="bi bi-file-earmark-check me-2"></i> Staff Documents
-                        </a>
-                    </li>
-                    @endmodule
-                    @module('selfie_attendance')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.self_attendance.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.self_attendance.*') ? 'active' : '' }}">
-                            <i class="bi bi-camera me-2"></i> Selfie Attendance
-                        </a>
-                    </li>
-                    @endmodule
-                    <li class="sidebar-section-label">Scheduling</li>
-                    @module('timetable')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.timetable.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.timetable.*') ? 'active' : '' }}">
-                            <i class="bi bi-calendar3 me-2"></i> Timetable
-                        </a>
-                    </li>
-                    @endmodule
-                    <li class="sidebar-section-label">Communication</li>
-                    @module('notices')
-                    <li class="nav-item">
-                        <a href="{{ route('admin.notices.index') }}"
-                           class="nav-link {{ request()->routeIs('admin.notices.*') ? 'active' : '' }}">
-                            <i class="bi bi-megaphone me-2"></i> Notice Board
                         </a>
                     </li>
                     @endmodule

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\DashboardController  as SuperAdminDashboard;
 use App\Http\Controllers\SuperAdmin\InstituteController;
 use App\Http\Controllers\SuperAdmin\PlanController;
+use App\Http\Controllers\SuperAdmin\SessionController;
 use App\Http\Controllers\SuperAdmin\UserController       as SuperAdminUserController;
 
 Route::middleware(['auth', 'role:superadmin'])
@@ -19,6 +20,12 @@ Route::middleware(['auth', 'role:superadmin'])
 
         Route::patch('institutes/{institute}/plan',
             [InstituteController::class, 'updatePlan'])->name('institutes.plan');
+
+        Route::post('institutes/{institute}/logout-all',
+            [InstituteController::class, 'logoutAll'])->name('institutes.logout-all');
+
+        Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
+        Route::delete('sessions/{device}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 
         Route::patch('plans/modules', [PlanController::class, 'updateModules'])->name('plans.modules');
         Route::resource('plans', PlanController::class)->except(['create', 'show']);

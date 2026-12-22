@@ -1,7 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Add User')
-@section('page_title', 'Add User')
+@php
+    $roleOptions = [
+        ['value' => 'teacher',  'label' => 'Teacher',  'icon' => 'bi-person-workspace', 'color' => 'success'],
+        ['value' => 'student',  'label' => 'Student',  'icon' => 'bi-mortarboard',      'color' => 'primary'],
+        ['value' => 'employee', 'label' => 'Employee', 'icon' => 'bi-briefcase',        'color' => 'warning'],
+        ['value' => 'parent',   'label' => 'Parent',   'icon' => 'bi-people',           'color' => 'info'],
+    ];
+    // Opened from "Add Teacher", "Add Student"... in the menu: that role only.
+    $fixedRole = collect($roleOptions)->firstWhere('value', request('role'));
+    $pageTitle = $fixedRole ? 'Add '.$fixedRole['label'] : 'Add User';
+@endphp
+
+@section('title', $pageTitle)
+@section('page_title', $pageTitle)
 
 @section('content')
 
@@ -9,7 +21,7 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
             <li class="breadcrumb-item"><a href="{{ route('admin.users.index') }}">Users</a></li>
-            <li class="breadcrumb-item active">Add User</li>
+            <li class="breadcrumb-item active">{{ $pageTitle }}</li>
         </ol>
     </nav>
 
@@ -18,7 +30,11 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-bottom py-3">
                     <h6 class="fw-semibold mb-0">
-                        <i class="bi bi-person-plus me-2 text-primary"></i>Add New User
+                        @if($fixedRole)
+                            <i class="bi {{ $fixedRole['icon'] }} me-2 text-{{ $fixedRole['color'] }}"></i>Add New {{ $fixedRole['label'] }}
+                        @else
+                            <i class="bi bi-person-plus me-2 text-primary"></i>Add New User
+                        @endif
                     </h6>
                 </div>
                 <div class="card-body p-4">
@@ -36,16 +52,14 @@
                     <form method="POST" action="{{ route('admin.users.store') }}">
                         @csrf
 
-                        {{-- Role Selection --}}
-                        <div class="mb-4">
+                        {{-- Role Selection (hidden when the role came from the menu) --}}
+                        @if($fixedRole)
+                            <input type="radio" class="d-none" name="role" value="{{ $fixedRole['value'] }}" checked>
+                        @endif
+                        <div class="mb-4 {{ $fixedRole ? 'd-none' : '' }}">
                             <label class="form-label fw-medium">Role <span class="text-danger">*</span></label>
                             <div class="row g-2" id="roleSelector">
-                                @foreach([
-                                    ['value' => 'teacher',  'label' => 'Teacher',  'icon' => 'bi-person-workspace', 'color' => 'success'],
-                                    ['value' => 'student',  'label' => 'Student',  'icon' => 'bi-mortarboard',      'color' => 'primary'],
-                                    ['value' => 'employee', 'label' => 'Employee', 'icon' => 'bi-briefcase',        'color' => 'warning'],
-                                    ['value' => 'parent',   'label' => 'Parent',   'icon' => 'bi-people',           'color' => 'info'],
-                                ] as $r)
+                                @foreach($fixedRole ? [] : $roleOptions as $r)
                                     <div class="col-6 col-md-3">
                                         <input type="radio" class="btn-check" name="role"
                                                id="role_{{ $r['value'] }}" value="{{ $r['value'] }}"

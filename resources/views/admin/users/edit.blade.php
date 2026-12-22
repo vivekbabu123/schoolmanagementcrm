@@ -72,6 +72,73 @@
                             <div class="form-text">Used for SMS/WhatsApp alerts. +91, spaces and dashes are fine.</div>
                         </div>
 
+                        @php $r = $user->role->value; @endphp
+                        <div class="mb-4 p-3 rounded-3 border">
+                            <div class="fw-semibold small mb-3 text-muted text-uppercase" style="letter-spacing:.06em;">
+                                <i class="bi bi-card-text me-1"></i> {{ $r === 'student' ? 'Admission details' : 'Details' }}
+                            </div>
+                            <div class="row g-3">
+                                @if($r === 'student')
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Admission no.</label>
+                                        <input type="text" name="admission_no" maxlength="30" class="form-control @error('admission_no') is-invalid @enderror" value="{{ old('admission_no', $user->admission_no) }}">
+                                        @error('admission_no')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Roll no.</label>
+                                        <input type="text" name="roll_no" maxlength="10" class="form-control" value="{{ old('roll_no', $user->roll_no) }}">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Date of birth</label>
+                                        <input type="date" name="date_of_birth" class="form-control @error('date_of_birth') is-invalid @enderror" value="{{ old('date_of_birth', $user->date_of_birth?->format('Y-m-d')) }}">
+                                        @error('date_of_birth')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                @endif
+                                @if($r === 'teacher')
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Subject</label>
+                                        <input type="text" name="subject" list="subjectList" maxlength="100" class="form-control" value="{{ old('subject', $user->subject) }}">
+                                        <datalist id="subjectList">@foreach(\App\Http\Requests\Admin\StoreUserRequest::SUBJECTS as $sub)<option value="{{ $sub }}">@endforeach</datalist>
+                                    </div>
+                                @endif
+                                @if($r === 'employee')
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Designation <span class="text-danger">*</span></label>
+                                        <input type="text" name="designation" list="designationList" maxlength="60" required class="form-control @error('designation') is-invalid @enderror" value="{{ old('designation', $user->designation) }}">
+                                        <datalist id="designationList">@foreach(\App\Http\Requests\Admin\StoreUserRequest::DESIGNATIONS as $d)<option value="{{ $d }}">@endforeach</datalist>
+                                        @error('designation')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                @endif
+                                @if($r !== 'parent')
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Gender</label>
+                                        <select name="gender" class="form-select">
+                                            <option value="">—</option>
+                                            @foreach(['male' => 'Male', 'female' => 'Female', 'other' => 'Other'] as $g => $gl)
+                                                <option value="{{ $g }}" @selected(old('gender', $user->gender) === $g)>{{ $gl }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+                                @if($r === 'student')
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Father's name</label>
+                                        <input type="text" name="father_name" class="form-control" value="{{ old('father_name', $user->father_name) }}">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-medium small">Mother's name</label>
+                                        <input type="text" name="mother_name" class="form-control" value="{{ old('mother_name', $user->mother_name) }}">
+                                    </div>
+                                @endif
+                                @if(in_array($r, ['student', 'parent'], true))
+                                    <div class="col-12">
+                                        <label class="form-label fw-medium small">Address</label>
+                                        <textarea name="address" rows="2" maxlength="500" class="form-control">{{ old('address', $user->address) }}</textarea>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
                         @if($user->isStudent())
                             <div class="mb-4 p-3 rounded-3 border bg-light">
                                 <div class="fw-semibold small mb-3 text-muted text-uppercase" style="letter-spacing:.06em;">
@@ -109,7 +176,7 @@
                                 <label class="form-label fw-medium small">Parent / Guardian</label>
                                 @if($guardians->isEmpty())
                                     <p class="small text-muted mb-0">
-                                        No parent accounts yet. <a href="{{ route('admin.users.create') }}?role=parent">Add the parent</a>, then come back here to link them.
+                                        No parent accounts yet. <a href="{{ route('admin.users.index', ['role' => 'parent', 'add' => 1]) }}">Add the parent</a>, then come back here to link them.
                                     </p>
                                 @else
                                     <select name="guardian_id" class="form-select @error('guardian_id') is-invalid @enderror">
@@ -165,7 +232,7 @@
                         For users who forgot their password and can't use the email reset link.
                         They will be signed out of all devices.
                     </p>
-                    <form method="POST" action="{{ route('admin.users.password', $user) }}">
+                    <form method="POST" action="{{ route('admin.users.password', $user) }}" id="password" style="scroll-margin-top:90px">
                         @csrf
                         @method('PUT')
                         <div class="row g-2 mb-3">

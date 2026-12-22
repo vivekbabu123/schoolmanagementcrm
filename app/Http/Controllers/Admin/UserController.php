@@ -11,11 +11,13 @@ use App\Http\Requests\Admin\ImportUsersRequest;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\EduClass;
+use App\Models\Section;
 use App\Models\User;
 use App\Support\CsvExport;
 use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -31,18 +33,22 @@ class UserController extends Controller
 
         $query = User::where('institute_id', $institute->id)
             ->where('role', '!=', Role::Admin->value)
-            ->with(['eduClass', 'section']);
+            ->with(['eduClass', 'section', 'children:id,name,guardian_id']);
 
         if ($request->filled('search')) {
             $s = $request->search;
             $query->where(fn($q) => $q->where('name', 'like', "%$s%")
                 ->orWhere('email', 'like', "%$s%")
                 ->orWhere('username', 'like', "%$s%")
+                ->orWhere('admission_no', 'like', "%$s%")
+                ->orWhere('father_name', 'like', "%$s%")
                 ->orWhere('phone', 'like', '%'.(Phone::normalize($s) ?? $s).'%'));
         }
 
-        if ($request->filled('role')) {
-            $query->where('role', $request->role);
+        // Sidebar "Teachers", "Students"... open this list on that role.
+        $role = in_array($request->role, StoreUserRequest::CREATABLE_ROLES, true) ? Role::from($request->role) : null;
+        if ($role) {
+            $query->where('role', $role->value);
         }
 
         $users = $query->latest()->paginate(20)->withQueryString();
@@ -57,7 +63,15 @@ class UserController extends Controller
         $classes = EduClass::where('institute_id', $institute->id)
             ->with('sections')->orderBy('order')->orderBy('name')->get();
 
-        return view('admin.users.index', compact('users', 'stats', 'institute', 'classes'));
+        // "Class teacher of 5, 6-A" for the teachers on this page.
+        $teacherIds = $users->filter(fn ($u) => $u->role === Role::Teacher)->pluck('id');
+        $classTeacherOf = $teacherIds->isEmpty() ? collect() : EduClass::whereIn('class_teacher_id', $teacherIds)->get(['name', 'class_teacher_id'])
+            ->map(fn ($c) => [$c->class_teacher_id, $c->name])
+            ->concat(Section::with('eduClass:id,name')->whereIn('class_teacher_id', $teacherIds)->get()
+                ->map(fn ($s) => [$s->class_teacher_id, ($s->eduClass?->name ? $s->eduClass->name.'-' : '').$s->name]))
+            ->groupBy(0)->map(fn ($rows) => $rows->pluck(1)->implode(', '));
+
+        return view('admin.users.index', compact('users', 'stats', 'institute', 'classes', 'role', 'classTeacherOf'));
     }
 
     public function export(Request $request)
@@ -118,10 +132,17 @@ class UserController extends Controller
     public function store(StoreUserRequest $request, EnrollStudentAction $enrollAction)
     {
         $institute = $this->institute();
+        $isStudent = $request->role === Role::Student->value;
 
-        $user = User::create([
+        DB::beginTransaction();
+
+        // A student's parent: picked from the list, or found / created from
+        // the parent's mobile in the same admission form.
+        [$guardianId, $parentNote] = $isStudent ? $this->resolveParent($request, $institute) : [null, ''];
+
+        $user = User::create(array_merge($this->profileData($request, $institute), [
             'institute_id'      => $institute->id,
-            'guardian_id'       => $request->role === Role::Student->value ? $request->guardian_id : null,
+            'guardian_id'       => $guardianId,
             'name'              => $request->name,
             'username'          => $request->username, // null -> auto-generated
             'email'             => $request->email ?: null,
@@ -134,18 +155,91 @@ class UserController extends Controller
             // Admin-created accounts skip email verification - only the
             // public self-registration flow (RegisterController) needs it.
             'email_verified_at' => now(),
-        ]);
+        ]));
 
-        if ($request->role === Role::Student->value) {
-            $enrollAction->execute($user, $request->edu_class_id, $request->section_id);
+        if ($isStudent) {
+            $enrollAction->execute($user, $request->edu_class_id ? (int) $request->edu_class_id : null, $request->section_id ? (int) $request->section_id : null);
         }
+
+        DB::commit();
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => "\"{$request->name}\" added successfully. Login ID: {$user->username}"]);
+            return response()->json(['success' => true, 'message' => "\"{$user->name}\" added successfully. Login ID: {$user->username}{$parentNote}"]);
         }
 
-        return redirect()->route('admin.users.index')
-            ->with('success', "\"{$request->name}\" added as " . ucfirst($request->role) . ". Login ID: {$user->username}");
+        // Back to the list the "Add" drawer was opened from.
+        $listRole = in_array($request->input('list_role'), StoreUserRequest::CREATABLE_ROLES, true) ? $request->input('list_role') : null;
+
+        return redirect()->route('admin.users.index', array_filter(['role' => $listRole]))
+            ->with('success', "\"{$user->name}\" added as " . $user->roleLabel() . ". Login ID: {$user->username}.{$parentNote}");
+    }
+
+    // Only the fields that belong to this role.
+    private function profileData(Request $request, $institute, ?User $user = null): array
+    {
+        $role = $user?->role->value ?? $request->role;
+
+        return match ($role) {
+            Role::Student->value => [
+                'admission_no'  => $request->admission_no ?: ($user?->admission_no ?? $this->nextAdmissionNo($institute->id)),
+                'roll_no'       => $request->roll_no ?: null,
+                'date_of_birth' => $request->date_of_birth ?: null,
+                'gender'        => $request->gender ?: null,
+                'father_name'   => $request->father_name ?: null,
+                'mother_name'   => $request->mother_name ?: null,
+                'address'       => $request->address ?: null,
+            ],
+            Role::Teacher->value  => ['subject' => $request->subject ?: null, 'gender' => $request->gender ?: null],
+            Role::Employee->value => ['designation' => $request->designation ?: null, 'gender' => $request->gender ?: null],
+            Role::Guardian->value => ['address' => $request->address ?: null],
+            default               => [],
+        };
+    }
+
+    // 1001, 1002... continuing from the highest numeric admission number.
+    private function nextAdmissionNo(int $instituteId): string
+    {
+        $max = User::withTrashed()->where('institute_id', $instituteId)
+            ->whereRaw("admission_no REGEXP '^[0-9]+$'")
+            ->max(DB::raw('CAST(admission_no AS UNSIGNED)'));
+
+        return (string) max(1001, (int) $max + 1);
+    }
+
+    // [guardian id, note for the success message]
+    private function resolveParent(Request $request, $institute): array
+    {
+        if ($request->filled('guardian_id')) {
+            return [(int) $request->guardian_id, ''];
+        }
+
+        $phone = Phone::normalize($request->parent_phone);
+        if (! $phone) {
+            return [null, ''];
+        }
+
+        $parent = User::where('institute_id', $institute->id)
+            ->where('role', Role::Guardian->value)
+            ->where('phone', $phone)
+            ->first();
+
+        if ($parent) {
+            return [$parent->id, " Linked to parent {$parent->name} ({$parent->username})."];
+        }
+
+        $parent = User::create([
+            'institute_id'         => $institute->id,
+            'name'                 => $request->father_name ?: ($request->mother_name ?: 'Parent of '.$request->name),
+            'phone'                => $phone,
+            'address'              => $request->address ?: null,
+            'password'             => Hash::make($request->password),
+            'must_change_password' => true,
+            'role'                 => Role::Guardian->value,
+            'status'               => Status::Active->value,
+            'email_verified_at'    => now(),
+        ]);
+
+        return [$parent->id, " Parent account created for {$parent->name} - Login ID {$parent->username}, same starting password."];
     }
 
     public function edit(User $user)
@@ -169,12 +263,12 @@ class UserController extends Controller
 
         $data = $request->validated();
 
-        $user->update([
+        $user->update(array_merge($this->profileData($request, $this->institute(), $user), [
             'name'     => $data['name'],
             'username' => $data['username'],
             'email'    => ($data['email'] ?? null) ?: null,
             'phone'    => Phone::normalize($data['phone'] ?? null),
-        ]);
+        ]));
 
         if ($user->isStudent()) {
             $user->update(['guardian_id' => $data['guardian_id'] ?? null]);
@@ -204,6 +298,7 @@ class UserController extends Controller
 
         // Sign them out of any device still logged in with the old password.
         \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+        \App\Models\UserDevice::where('user_id', $user->id)->delete();
 
         return back()->with('success', "Password for {$user->name} has been reset. Share it with them - they'll be asked to set their own when they log in.");
     }

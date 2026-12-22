@@ -6,7 +6,7 @@ use App\Enums\Status;
 use App\Models\User;
 use App\Support\LoginId;
 use App\Support\Phone;
-use App\Support\SingleSession;
+use App\Support\DeviceSessions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -50,14 +50,15 @@ class AuthController extends Controller
                 return back()->withErrors(['login' => 'Your institute has been blocked. Contact the platform administrator.'])->onlyInput('login');
             }
 
-            // One device at a time: this login takes over from any other.
-            $token = SingleSession::appliesTo($result) ? SingleSession::claim($result) : null;
+            // Registers this device; over the institute's devices-per-user
+            // limit, the least recently used device is signed out.
+            $token = DeviceSessions::start($result, $request);
 
             Auth::login($result, $request->boolean('remember'));
             $request->session()->regenerate();
 
             if ($token) {
-                $request->session()->put(SingleSession::SESSION_KEY, $token);
+                DeviceSessions::remember($request, $result, $token);
             }
 
             $user = Auth::user();
@@ -109,6 +110,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        DeviceSessions::end($request);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -27,6 +27,9 @@ class Institute extends Model
         'status',
         'plan_id',
         'plan_expires_at',
+        'max_devices',
+        'student_limit',
+        'staff_limit',
     ];
 
     protected function casts(): array
@@ -34,6 +37,9 @@ class Institute extends Model
         return [
             'status'          => Status::class,
             'plan_expires_at' => 'date',
+            'max_devices'     => 'integer',
+            'student_limit'   => 'integer',
+            'staff_limit'     => 'integer',
         ];
     }
 
@@ -78,6 +84,18 @@ class Institute extends Model
         }
     }
 
+    // The institute's own cap when the SuperAdmin set one, else the plan's
+    // (null = unlimited).
+    public function studentLimit(): ?int
+    {
+        return $this->student_limit ?? $this->plan?->max_students;
+    }
+
+    public function staffLimit(): ?int
+    {
+        return $this->staff_limit ?? $this->plan?->max_staff;
+    }
+
     public function studentCount(): int
     {
         return $this->students()->count();
@@ -94,11 +112,9 @@ class Institute extends Model
     public function remainingSlots(Role|string $role): ?int
     {
         $role = $role instanceof Role ? $role : Role::tryFrom($role);
-        $plan = $this->plan;
-
         [$limit, $used] = match ($role) {
-            Role::Student                  => [$plan?->max_students, fn () => $this->studentCount()],
-            Role::Teacher, Role::Employee  => [$plan?->max_staff, fn () => $this->staffCount()],
+            Role::Student                  => [$this->studentLimit(), fn () => $this->studentCount()],
+            Role::Teacher, Role::Employee  => [$this->staffLimit(), fn () => $this->staffCount()],
             default                        => [null, null],
         };
 
@@ -110,8 +126,8 @@ class Institute extends Model
         $role  = $role instanceof Role ? $role : Role::from($role);
         $plan  = $this->plan?->name ?? 'current';
         $what  = $role === Role::Student
-            ? "{$this->plan?->max_students} students"
-            : "{$this->plan?->max_staff} staff (teachers + employees)";
+            ? "{$this->studentLimit()} students"
+            : "{$this->staffLimit()} staff (teachers + employees)";
 
         return "Your {$plan} plan allows {$what}, and that limit is reached. Please upgrade your plan to add more.";
     }

@@ -71,12 +71,20 @@ class User extends Authenticatable implements MustVerifyEmail
         'role',
         'status',
         'email_verified_at',
+        'designation',
+        'subject',
+        'admission_no',
+        'roll_no',
+        'date_of_birth',
+        'gender',
+        'father_name',
+        'mother_name',
+        'address',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
-        'session_token',
     ];
 
     protected function casts(): array
@@ -86,6 +94,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_otp_expires_at'  => 'datetime',
             'password'              => 'hashed',
             'must_change_password'  => 'boolean',
+            'date_of_birth'         => 'date',
             'role'                  => Role::class,
             'status'                => Status::class,
         ];

@@ -74,7 +74,10 @@ class DashboardController extends Controller
             'pending' => Salary::where('institute_id',$institute->id)->where('month',now()->month)->where('year',now()->year)->where('status','pending')->sum('net_salary'),
         ];
 
+        $setup = \App\Support\SetupChecklist::for($institute);
+
         return view('admin.dashboard', compact(
+            'setup',
             'stats','recent_users','institute',
             'feeMonths','roleCounts',
             'upcomingExams','pinnedNotices','salarySummary'

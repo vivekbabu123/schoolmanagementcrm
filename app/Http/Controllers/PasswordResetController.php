@@ -57,6 +57,7 @@ class PasswordResetController extends Controller
 
                 // Sign the account out everywhere else (lost/stolen device case).
                 DB::table('sessions')->where('user_id', $user->id)->delete();
+                \App\Models\UserDevice::where('user_id', $user->id)->delete();
 
                 event(new PasswordReset($user));
             }

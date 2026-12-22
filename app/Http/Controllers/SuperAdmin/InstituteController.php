@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Actions\DeleteInstituteAction;
+use App\Enums\Role;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Institute;
 use App\Models\Plan;
+use App\Models\UserDevice;
+use App\Support\DeviceSessions;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -14,15 +17,37 @@ class InstituteController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Institute::with('plan')->withCount(['admins', 'teachers', 'students', 'employees']);
+        $query = Institute::with('plan')->withCount([
+            'students',
+            'users as staff_count' => fn ($q) => $q->whereIn('role', [Role::Teacher->value, Role::Employee->value]),
+        ]);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
+        if ($search = trim((string) $request->input('search'))) {
+            $query->where(fn ($q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('slug', 'like', "%{$search}%")
+                ->orWhere('receipt_prefix', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%"));
+        }
+
         $institutes = $query->latest()->paginate(10)->withQueryString();
 
-        return view('superadmin.institutes.index', compact('institutes'));
+        // Devices logged in right now, per institute.
+        $online = UserDevice::live()
+            ->join('users', 'users.id', '=', 'user_devices.user_id')
+            ->whereIn('users.institute_id', $institutes->pluck('id'))
+            ->groupBy('users.institute_id')
+            ->selectRaw('users.institute_id, COUNT(*) AS total')
+            ->pluck('total', 'institute_id');
+
+        $plans = Plan::orderByRaw('max_students IS NULL')->orderBy('max_students')->get();
+
+        return view('superadmin.institutes.index', compact('institutes', 'online', 'plans'));
     }
 
     public function show(Institute $institute)
@@ -86,6 +111,10 @@ class InstituteController extends Controller
         }
         $institute->save();
 
+        if ($newStatus === Status::Inactive) {
+            DeviceSessions::signOutInstitute($institute->id);
+        }
+
         $message = $newStatus === Status::Active
             ? "\"{$institute->name}\" is now active. Their staff and students can log in again."
             : "\"{$institute->name}\" has been blocked. Their staff and students can no longer log in.";
@@ -93,13 +122,22 @@ class InstituteController extends Controller
         return back()->with('success', $message);
     }
 
-    // Put an institute on a plan and/or set when it ends. A blank date
-    // means it never expires. Renewing an expired institute unlocks it at once.
+    // Put an institute on a plan and/or set when it ends (blank = never
+    // expires; renewing an expired institute unlocks it at once). From the
+    // list's "Edit plan & limits" it also sets devices per user and optional
+    // student/staff caps that override the plan's (blank = the plan's).
     public function updatePlan(Request $request, Institute $institute)
     {
         $data = $request->validate([
             'plan_id'         => ['required', 'exists:plans,id'],
             'plan_expires_at' => ['nullable', 'date'],
+            'max_devices'     => ['sometimes', 'required', 'integer', 'min:1', 'max:20'],
+            'student_limit'   => ['sometimes', 'nullable', 'integer', 'min:0', 'max:1000000'],
+            'staff_limit'     => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
+        ], [], [
+            'max_devices'   => 'devices per user',
+            'student_limit' => 'student limit',
+            'staff_limit'   => 'staff limit',
         ]);
 
         $institute->update($data);
@@ -108,6 +146,16 @@ class InstituteController extends Controller
         $until = $institute->plan_expires_at ? 'valid till '.$institute->plan_expires_at->format('d M Y') : 'with no expiry';
 
         return back()->with('success', "\"{$institute->name}\" is now on the {$institute->plan->name} plan, {$until}.");
+    }
+
+    // Signs every user of this institute out of every device.
+    public function logoutAll(Institute $institute)
+    {
+        $count = DeviceSessions::signOutInstitute($institute->id);
+
+        return back()->with('success', $count
+            ? "Signed out {$count} ".str('device')->plural($count)." of \"{$institute->name}\"."
+            : "No one from \"{$institute->name}\" is logged in.");
     }
 
     public function destroy(Institute $institute, DeleteInstituteAction $action)
