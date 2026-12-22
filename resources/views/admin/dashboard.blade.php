@@ -251,15 +251,20 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
+// Follow the panel's light/dark mode (see layouts/app.blade.php)
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+Chart.defaults.font.family = "'Nunito', 'Inter', sans-serif";
+Chart.defaults.color = isDark() ? '#888ea8' : '#506690';
+
 // Role Distribution Donut
 const roleCtx = document.getElementById('roleChart').getContext('2d');
-new Chart(roleCtx, {
+const roleChart = new Chart(roleCtx, {
     type: 'doughnut',
     data: {
         labels: ['Teachers','Students','Employees','Parents'],
         datasets: [{
             data: [{{ implode(',', $roleCounts) }}],
-            backgroundColor: ['#3D6B2C','#1d4ed8','#b45309','#6d28d9'],
+            backgroundColor: ['#4361ee','#00ab55','#e2a03f','#805dca'],
             borderWidth: 0,
             hoverOffset: 6,
         }]
@@ -276,13 +281,13 @@ new Chart(roleCtx, {
 
 // Salary Bar Chart
 const salCtx = document.getElementById('salaryChart').getContext('2d');
-new Chart(salCtx, {
+const salaryChart = new Chart(salCtx, {
     type: 'bar',
     data: {
         labels: ['{{ now()->format("M Y") }}'],
         datasets: [
-            { label:'Paid', data:[{{ $salarySummary['paid'] }}], backgroundColor:'#22c55e', borderRadius:6 },
-            { label:'Pending', data:[{{ $salarySummary['pending'] }}], backgroundColor:'#ef4444', borderRadius:6 },
+            { label:'Paid', data:[{{ $salarySummary['paid'] }}], backgroundColor:'#00ab55', borderRadius:6 },
+            { label:'Pending', data:[{{ $salarySummary['pending'] }}], backgroundColor:'#e7515a', borderRadius:6 },
         ]
     },
     options: {
@@ -291,9 +296,17 @@ new Chart(salCtx, {
         plugins: { legend: { display: false } },
         scales: {
             x: { grid: { display: false }, ticks: { font: { size:11 } } },
-            y: { grid: { color:'#f3f4f6' }, ticks: { font: { size:11 }, callback: v => '₹' + (v>=1000 ? (v/1000)+'k' : v) } }
+            y: { grid: { color: isDark() ? '#1b2e4b' : '#e0e6ed' }, ticks: { font: { size:11 }, callback: v => '₹' + (v>=1000 ? (v/1000)+'k' : v) } }
         }
     }
+});
+
+// Re-colour axes when the user flips light/dark mode
+document.addEventListener('panel-theme-change', (e) => {
+    const dark = e.detail.dark;
+    Chart.defaults.color = dark ? '#888ea8' : '#506690';
+    salaryChart.options.scales.y.grid.color = dark ? '#1b2e4b' : '#e0e6ed';
+    [roleChart, salaryChart].forEach(c => c.update());
 });
 </script>
 @endpush

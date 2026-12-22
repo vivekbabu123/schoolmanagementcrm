@@ -7,28 +7,42 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v={{ filemtime(public_path('assets/css/theme.css')) }}">
 
+    {{-- Apply saved dark mode / mini sidebar before first paint (no flash) --}}
+    <script>
+        (function () {
+            var root = document.documentElement;
+            if (localStorage.getItem('panel-theme') === 'dark') {
+                root.setAttribute('data-theme', 'dark');
+                root.setAttribute('data-bs-theme', 'dark');
+            }
+            if (localStorage.getItem('panel-sidebar') === 'mini') {
+                root.classList.add('sidebar-mini');
+            }
+        })();
+    </script>
 </head>
-<body class="bg-light">
+<body class="panel-body">
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <div class="d-flex" id="wrapper">
 
     {{-- ── SIDEBAR ──────────────────────────────────────────────── --}}
-    <div class="sidebar bg-dark d-flex flex-column position-sticky top-0 vh-100" id="sidebar">
+    <div class="sidebar d-flex flex-column position-sticky top-0 vh-100" id="sidebar">
 
         {{-- Brand --}}
-        <div class="px-3 py-3 border-bottom border-secondary">
-            <div class="d-flex align-items-center gap-2">
+        <div class="sidebar-brand px-3 d-flex align-items-center">
+            <div class="d-flex align-items-center gap-2 w-100">
                 <div class="nav-logo-icon">
                     <i class="bi bi-mortarboard-fill"></i>
                 </div>
-                <div>
+                <div class="sidebar-brand-text">
                     <div class="sidebar-brand-name">EduSaaS</div>
                     @if(auth()->user()->institute)
                         <div class="sidebar-type-label">{{ auth()->user()->institute->typeLabel() }}</div>
@@ -449,12 +463,12 @@
         </nav>
 
         {{-- User info --}}
-        <div class="border-top border-secondary px-3 py-3">
+        <div class="sidebar-user px-3 py-3">
             <div class="d-flex align-items-center gap-2">
                 <div class="avatar-circle bg-{{ auth()->user()->role->avatarColor() }}">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
-                <div class="overflow-hidden">
+                <div class="sidebar-user-text overflow-hidden">
                     <div class="sidebar-user-name">{{ auth()->user()->name }}</div>
                     <div class="sidebar-user-role">{{ auth()->user()->roleLabel() }}</div>
                 </div>
@@ -467,16 +481,24 @@
     <div class="flex-grow-1 d-flex flex-column" id="page-content">
 
         {{-- Topbar --}}
-        <nav class="topbar bg-white border-bottom d-flex align-items-center px-4 sticky-top">
-            <button class="btn btn-sm btn-outline-secondary d-lg-none me-3" id="sidebarToggle">
-                <i class="bi bi-list fs-5"></i>
+        <nav class="topbar d-flex align-items-center px-4 sticky-top">
+            <button type="button" class="topbar-icon-btn d-lg-none me-3" id="sidebarToggle" aria-label="Open menu">
+                <i class="bi bi-list"></i>
+            </button>
+            <button type="button" class="topbar-icon-btn d-none d-lg-inline-flex me-3" id="sidebarCollapse" aria-label="Collapse menu" title="Collapse menu">
+                <i class="bi bi-list"></i>
             </button>
 
             <div class="d-none d-md-block">
-                <span class="text-muted small">@yield('page_title', 'Dashboard')</span>
+                <span class="topbar-page-title">@yield('page_title', 'Dashboard')</span>
             </div>
 
             <div class="ms-auto d-flex align-items-center gap-3">
+                <button type="button" class="topbar-icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Light / Dark">
+                    <i class="bi bi-moon-stars theme-icon-light"></i>
+                    <i class="bi bi-sun theme-icon-dark"></i>
+                </button>
+
                 @if(auth()->user()->institute)
                     <span class="{{ auth()->user()->institute->typeBadgeClass() }} d-none d-md-inline-block">
                         <i class="bi {{ auth()->user()->institute->typeIcon() }} me-1"></i>
@@ -573,6 +595,8 @@
             @yield('content')
         </main>
 
+        <footer class="panel-footer">© {{ date('Y') }} {{ auth()->user()->institute?->name ?? 'EduSaaS' }}. All rights reserved.</footer>
+
     </div>
     {{-- ── END PAGE CONTENT ─────────────────────────────────────── --}}
 
@@ -592,6 +616,24 @@
         sidebar.classList.contains('sidebar-open') ? closeSidebar() : openSidebar();
     });
     if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    // Desktop: collapse sidebar to icons only (remembered per browser)
+    const collapseBtn = document.getElementById('sidebarCollapse');
+    if (collapseBtn) collapseBtn.addEventListener('click', () => {
+        const mini = document.documentElement.classList.toggle('sidebar-mini');
+        localStorage.setItem('panel-sidebar', mini ? 'mini' : 'full');
+    });
+
+    // Light / dark mode (remembered per browser)
+    const themeBtn = document.getElementById('themeToggle');
+    if (themeBtn) themeBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.getAttribute('data-theme') !== 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        localStorage.setItem('panel-theme', dark ? 'dark' : 'light');
+        document.dispatchEvent(new CustomEvent('panel-theme-change', { detail: { dark } }));
+    });
 </script>
 </body>
 </html>
