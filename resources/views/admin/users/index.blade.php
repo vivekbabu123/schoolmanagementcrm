@@ -65,6 +65,9 @@
         </select>
 
         <div class="ms-auto d-flex gap-2 flex-wrap">
+            {{-- Columns picker + Print (public/assets/js/table-tools.js) --}}
+            <div data-table-tools="usersTable"></div>
+
             {{-- Export --}}
             <a href="{{ route('admin.users.export', request()->only('role')) }}" class="btn-export">
                 <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
@@ -85,17 +88,17 @@
 
     {{-- Table --}}
     <div class="table-responsive">
-        <table class="tbl-compact">
+        <table class="tbl-compact" id="usersTable" data-print-title="Members{{ request('role') ? ' — '.ucfirst(request('role')).'s' : '' }}">
             <thead>
                 <tr>
-                    <th style="width:40px">#</th>
+                    <th style="width:40px" data-no-toggle>#</th>
                     <th>Name</th>
                     <th>Contact</th>
                     <th>Role</th>
                     <th>Class / Section</th>
                     <th>Status</th>
                     <th>Joined</th>
-                    <th style="width:90px"></th>
+                    <th style="width:90px" data-no-toggle data-no-print aria-label="Actions"></th>
                 </tr>
             </thead>
             <tbody>

@@ -27,7 +27,7 @@
         })();
     </script>
 </head>
-<body class="panel-body">
+<body class="panel-body" data-org-name="{{ auth()->user()->institute?->name ?? 'EduSaaS' }}">
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -604,6 +604,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('assets/js/table-tools.js') }}?v={{ filemtime(public_path('assets/js/table-tools.js')) }}"></script>
 @stack('scripts')
 <script>
     const sidebar   = document.getElementById('sidebar');
