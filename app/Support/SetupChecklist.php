@@ -26,6 +26,13 @@ class SetupChecklist
 
         $steps = [
             [
+                'key' => 'profile', 'icon' => 'bi-building-gear',
+                'title' => 'Add school details & logo', 'cta' => 'Open profile',
+                'hint'  => 'Logo, address and bank account - printed on every fee receipt.',
+                'done'  => (bool) ($institute->logo && $institute->address),
+                'url'   => route('admin.school.edit'),
+            ],
+            [
                 'key' => 'session', 'icon' => 'bi-calendar-range',
                 'title' => 'Set the academic year', 'cta' => 'Open sessions',
                 'hint'  => 'E.g. 2026-27. Attendance, exams and fees are kept per year.',

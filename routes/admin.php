@@ -33,8 +33,11 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::delete('/users/{user}',    [AdminUserController::class, 'destroy'])->name('users.destroy');
 
         // Class & Section management
+        Route::get('/school-profile', [\App\Http\Controllers\Admin\SchoolProfileController::class, 'edit'])->name('school.edit');
+        Route::put('/school-profile', [\App\Http\Controllers\Admin\SchoolProfileController::class, 'update'])->name('school.update');
         Route::get('/classes',                                         [AdminClassController::class, 'index'])->name('classes.index');
         Route::post('/classes',                                        [AdminClassController::class, 'store'])->name('classes.store');
+        Route::post('/classes/bulk',                                   [AdminClassController::class, 'bulkStore'])->name('classes.bulk');
         Route::get('/classes/{class}',                                 [AdminClassController::class, 'show'])->name('classes.show');
         Route::delete('/classes/{class}',                              [AdminClassController::class, 'destroy'])->name('classes.destroy');
         Route::post('/classes/{class}/sections',                       [AdminClassController::class, 'storeSection'])->name('classes.sections.store');

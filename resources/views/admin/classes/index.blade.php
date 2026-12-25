@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $institute->typeLabel() . ' Classes')
+@section('page_title', 'Classes & Sections')
 
 @section('content')
 <div class="dash-header">
@@ -21,6 +22,10 @@
     </div>
 @endif
 
+@error('classes')
+    <div class="alert alert-danger border-0 rounded-3 mb-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ $message }}</div>
+@enderror
+
 <div class="row g-4">
     {{-- Left: class list --}}
     <div class="col-lg-8">
@@ -30,17 +35,23 @@
                     <i class="bi bi-collection me-2 text-primary"></i>All Classes
                     <span class="badge bg-primary ms-2">{{ $classes->count() }}</span>
                 </span>
+                @if($classes->isNotEmpty())
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#bulkClassesModal">
+                        <i class="bi bi-lightning-charge me-1"></i>Add standard classes
+                    </button>
+                @endif
             </div>
 
             @if($classes->isEmpty())
-                <div class="text-center py-5">
-                    <div class="accent-green mx-auto mb-3" style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;">
-                        <i class="bi bi-collection fs-3 text-success"></i>
+                <div class="p-4">
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div class="people-head-icon tone-indigo"><i class="bi bi-lightning-charge"></i></div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Set up all your classes in one click</h5>
+                            <p class="text-muted small mb-0">The usual classes for a {{ strtolower($institute->typeLabel()) }} are ticked below. Untick any you don't have, choose the sections, and create them together.</p>
+                        </div>
                     </div>
-                    <p class="text-muted mb-3">No classes created yet.</p>
-                    <a href="#quick-add-class" class="btn btn-army btn-sm px-4">
-                        <i class="bi bi-plus-lg me-2"></i>Create First Class
-                    </a>
+                    @include('admin.classes._bulk_form', ['idPrefix' => 'empty'])
                 </div>
             @else
                 <div class="table-responsive">
@@ -64,7 +75,7 @@
                                             <i class="bi bi-collection-fill text-success small"></i>
                                         </div>
                                         <div>
-                                            <div class="fw-semibold">{{ $cls->name }}</div>
+                                            <div class="fw-semibold">{{ \App\Support\ClassTemplates::label($cls->name) }}</div>
                                             @if($cls->description)
                                                 <div class="text-muted small">{{ $cls->description }}</div>
                                             @endif
@@ -107,7 +118,7 @@
         <div class="card border-0 shadow-sm rounded-4" id="quick-add-class">
             <div class="card-section-head">
                 <span class="card-section-title">
-                    <i class="bi bi-plus-circle me-2 text-success"></i>Quick Add Class
+                    <i class="bi bi-plus-circle me-2 text-success"></i>Add one class
                 </span>
             </div>
             <div class="card-body">
@@ -165,4 +176,29 @@
         </div>
     </div>
 </div>
+@if($classes->isNotEmpty())
+    <div class="modal fade" id="bulkClassesModal" tabindex="-1" aria-labelledby="bulkClassesTitle">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bulkClassesTitle"><i class="bi bi-lightning-charge text-primary me-2"></i>Add standard classes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @include('admin.classes._bulk_form', ['idPrefix' => 'modal'])
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
 @endsection
+
+@push('scripts')
+<script>
+document.querySelectorAll('.bulk-classes').forEach(function (form) {
+    const boxes = () => form.querySelectorAll('input[name="classes[]"]:not(:disabled)');
+    form.querySelector('[data-bulk-all]').addEventListener('click', e => { e.preventDefault(); boxes().forEach(b => b.checked = true); });
+    form.querySelector('[data-bulk-none]').addEventListener('click', e => { e.preventDefault(); boxes().forEach(b => b.checked = false); });
+});
+</script>
+@endpush

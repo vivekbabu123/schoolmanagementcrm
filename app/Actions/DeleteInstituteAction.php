@@ -30,6 +30,7 @@ class DeleteInstituteAction
             ->merge(DB::table('user_documents')->where('institute_id', $id)->pluck('file_path'))
             ->merge(DB::table('self_attendances')->where('institute_id', $id)->pluck('selfie_path'))
             ->merge(DB::table('study_materials')->where('institute_id', $id)->pluck('file_path'))
+            ->push($institute->logo)
             ->filter()
             ->unique()
             ->values();

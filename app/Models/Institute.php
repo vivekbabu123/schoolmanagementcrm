@@ -30,6 +30,9 @@ class Institute extends Model
         'max_devices',
         'student_limit',
         'staff_limit',
+        'tagline', 'address', 'city', 'state', 'pincode', 'alt_phone', 'website',
+        'board', 'affiliation_no', 'udise_code', 'principal_name', 'established_year',
+        'bank_name', 'bank_account_name', 'bank_account_no', 'bank_ifsc', 'bank_branch', 'upi_id', 'gstin',
     ];
 
     protected function casts(): array
@@ -52,6 +55,29 @@ class Institute extends Model
                 $institute->plan_id = Plan::default()?->id;
             }
         });
+    }
+
+    // ── School profile ───────────────────────────────────────
+
+    // Served by a route (the file is on the private disk), so it works
+    // without "php artisan storage:link" on shared hosting.
+    public function logoUrl(): ?string
+    {
+        return $this->logo ? route('institute.logo', ['institute' => $this->id, 'v' => substr(md5($this->logo), 0, 8)]) : null;
+    }
+
+    // "12 MG Road, Patna, Bihar - 800001"
+    public function fullAddress(): string
+    {
+        $place = collect([$this->city, $this->state])->filter()->implode(', ');
+
+        return collect([$this->address, $place ?: null])->filter()->implode(', ')
+            .($this->pincode ? ' - '.$this->pincode : '');
+    }
+
+    public function hasBankDetails(): bool
+    {
+        return (bool) ($this->bank_account_no || $this->upi_id);
     }
 
     // ── Plan / subscription ───────────────────────────────────

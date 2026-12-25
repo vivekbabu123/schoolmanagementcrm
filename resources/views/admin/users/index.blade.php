@@ -106,7 +106,7 @@
                                     @case('student')
                                         @if($user->eduClass)
                                             <div class="nowrap fw-medium">
-                                                Class {{ $user->eduClass->name }}@if($user->section) · {{ $user->section->name }}@endif
+                                                {{ \App\Support\ClassTemplates::label($user->eduClass->name) }}@if($user->section) · {{ $user->section->name }}@endif
                                                 @if($user->roll_no)<span class="text-muted fw-normal"> · Roll {{ $user->roll_no }}</span>@endif
                                             </div>
                                         @else

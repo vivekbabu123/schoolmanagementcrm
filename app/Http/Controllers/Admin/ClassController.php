@@ -40,6 +40,49 @@ class ClassController extends Controller
                          ->with('success', 'Class created successfully.');
     }
 
+    // One-click setup: the ticked standard classes, each with the chosen
+    // sections. Classes that already exist (same name) are skipped.
+    public function bulkStore(\Illuminate\Http\Request $request)
+    {
+        $institute = $this->institute();
+
+        $data = $request->validate([
+            'classes'   => ['required', 'array', 'min:1'],
+            'classes.*' => ['string', 'max:100'],
+            'sections'  => ['nullable', 'string', 'max:60'],
+        ], ['classes.required' => 'Tick at least one class.']);
+
+        $sections = collect(explode(',', (string) ($data['sections'] ?? '')))
+            ->map(fn ($s) => strtoupper(trim($s)))->filter()->unique()->take(10)->values();
+        $existing = EduClass::where('institute_id', $institute->id)->pluck('name')->map(fn ($n) => mb_strtolower($n));
+        $order    = (int) EduClass::where('institute_id', $institute->id)->max('order');
+
+        // Keep the template's order (Nursery before 1), whatever order the boxes were ticked in.
+        $template = \App\Support\ClassTemplates::for($institute->type);
+        $names    = collect($data['classes'])->map(fn ($n) => trim($n))->filter()->unique()
+            ->sortBy(fn ($n) => ($i = array_search($n, $template, true)) === false ? 999 : $i)->values();
+
+        $created = 0;
+        \Illuminate\Support\Facades\DB::transaction(function () use ($names, $existing, $sections, $institute, &$order, &$created) {
+            foreach ($names as $name) {
+                if ($existing->contains(mb_strtolower($name))) {
+                    continue;
+                }
+                $class = EduClass::create(['institute_id' => $institute->id, 'name' => $name, 'order' => min(255, ++$order)]);
+                foreach ($sections as $section) {
+                    Section::create(['edu_class_id' => $class->id, 'name' => $section]);
+                }
+                $created++;
+            }
+        });
+
+        $withSections = $sections->isNotEmpty() ? ' with sections '.$sections->implode(', ') : '';
+
+        return redirect()->route('admin.classes.index')->with('success', $created
+            ? "{$created} ".str('class')->plural($created)." created{$withSections}. Next: assign a class teacher to each."
+            : 'Those classes already exist.');
+    }
+
     public function show(EduClass $class)
     {
         $this->authorizeClass($class);

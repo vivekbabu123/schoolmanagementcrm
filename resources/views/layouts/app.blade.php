@@ -39,11 +39,17 @@
         {{-- Brand --}}
         <div class="sidebar-brand px-3 d-flex align-items-center">
             <div class="d-flex align-items-center gap-2 w-100">
-                <div class="nav-logo-icon">
-                    <i class="bi bi-mortarboard-fill"></i>
-                </div>
+                @php $brandSchool = auth()->user()->institute; @endphp
+                @if($brandSchool?->logo)
+                    <img src="{{ $brandSchool->logoUrl() }}" alt="" class="nav-logo-img">
+                @else
+                    <div class="nav-logo-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                @endif
                 <div class="sidebar-brand-text">
-                    <div class="sidebar-brand-name">EduSaaS</div>
+                    {{-- A school sees its own name; the platform name is for the SuperAdmin. --}}
+                    <div class="sidebar-brand-name {{ $brandSchool ? 'is-school' : '' }}" title="{{ $brandSchool?->name }}">{{ $brandSchool?->name ?? 'EduSaaS' }}</div>
                     @if(auth()->user()->institute)
                         <div class="sidebar-type-label">{{ auth()->user()->institute->typeLabel() }}</div>
                     @elseif(auth()->user()->isSuperAdmin())
@@ -103,6 +109,12 @@
                         </a>
                     </li>
                     <li class="sidebar-section-label sidebar-step"><span class="sidebar-step-num">1</span>School setup</li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.school.edit') }}"
+                           class="nav-link {{ request()->routeIs('admin.school.*') ? 'active' : '' }}">
+                            <i class="bi bi-building-gear me-2"></i> School Profile
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a href="{{ route('admin.academic-sessions.index') }}"
                            class="nav-link {{ request()->routeIs('admin.academic-sessions.*') ? 'active' : '' }}">

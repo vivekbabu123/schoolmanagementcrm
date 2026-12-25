@@ -57,3 +57,18 @@ it('hides fee and timetable steps when the plan leaves those modules out', funct
         ->not->toContain('fees')
         ->not->toContain('timetable');
 });
+
+it('creates the usual classes with sections in one click, skipping existing ones', function () {
+    EduClass::create(['institute_id' => $this->school->id, 'name' => 'LKG', 'order' => 1]);
+
+    $this->actingAs($this->admin)->get('/admin/classes')->assertOk()->assertSee('Add standard classes');
+
+    $this->actingAs($this->admin)->post('/admin/classes/bulk', [
+        'classes' => ['1', 'Nursery', 'LKG'], 'sections' => 'A,B',
+    ])->assertSessionHas('success', fn ($m) => str_starts_with($m, '2 classes created with sections A, B'));
+
+    $names = EduClass::where('institute_id', $this->school->id)->orderBy('order')->pluck('name')->all();
+    expect($names)->toBe(['LKG', 'Nursery', '1'])
+        ->and(EduClass::where('name', 'Nursery')->first()->sections->pluck('name')->all())->toBe(['A', 'B'])
+        ->and(EduClass::where('name', 'LKG')->first()->sections)->toHaveCount(0);
+});

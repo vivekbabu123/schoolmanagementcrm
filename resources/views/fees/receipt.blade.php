@@ -14,6 +14,10 @@
         .head { text-align: center; border-bottom: 2px solid #111827; padding-bottom: 12px; }
         .inst-name { font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin: 0; }
         .inst-contact { color: #4b5563; font-size: 12.5px; margin-top: 4px; }
+        .head-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+        .head-row img { width: 64px; height: 64px; object-fit: contain; }
+        .inst-tag { font-style: italic; color: #4b5563; font-size: 12.5px; }
+        .bank { margin-top: 14px; padding: 8px 10px; border: 1px dashed #9ca3af; font-size: 12.5px; }
         .title { display: inline-block; margin-top: 10px; padding: 3px 14px; border: 1px solid #111827; font-weight: 700; letter-spacing: 2px; font-size: 13px; }
         .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 16px 0 12px; font-size: 13.5px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-bottom: 16px; }
@@ -60,10 +64,33 @@
         <div class="void-stamp">CANCELLED</div>
     @endif
     <div class="head">
-        <h1 class="inst-name">{{ $institute->name }}</h1>
-        @if($institute->phone || $institute->email)
+        <div class="head-row">
+            @if($institute->logo)
+                <img src="{{ $institute->logoUrl() }}" alt="">
+            @endif
+            <div>
+                <h1 class="inst-name">{{ $institute->name }}</h1>
+                @if($institute->tagline)<div class="inst-tag">{{ $institute->tagline }}</div>@endif
+            </div>
+        </div>
+        @if($institute->fullAddress())
+            <div class="inst-contact">{{ $institute->fullAddress() }}</div>
+        @endif
+        @if($institute->phone || $institute->alt_phone || $institute->email || $institute->website)
             <div class="inst-contact">
-                {{ collect([$institute->phone ? 'Ph: '.$institute->phone : null, $institute->email])->filter()->implode('  ·  ') }}
+                {{ collect([
+                    $institute->phone ? 'Ph: '.\App\Support\Phone::format($institute->phone).($institute->alt_phone ? ', '.\App\Support\Phone::format($institute->alt_phone) : '') : null,
+                    $institute->email,
+                    $institute->website ? preg_replace('#^https?://#', '', $institute->website) : null,
+                ])->filter()->implode('  ·  ') }}
+            </div>
+        @endif
+        @if($institute->board || $institute->affiliation_no || $institute->gstin)
+            <div class="inst-contact">
+                {{ collect([
+                    $institute->board ? $institute->board.($institute->affiliation_no ? ' Affiliation No. '.$institute->affiliation_no : '') : ($institute->affiliation_no ? 'Affiliation No. '.$institute->affiliation_no : null),
+                    $institute->gstin ? 'GSTIN '.$institute->gstin : null,
+                ])->filter()->implode('  ·  ') }}
             </div>
         @endif
         <div class="title">FEE RECEIPT</div>
@@ -134,12 +161,29 @@
         </tr>
     </table>
 
+    @if($institute->hasBankDetails())
+        <div class="bank">
+            <strong>Pay fees to:</strong>
+            {{ collect([
+                $institute->bank_account_name,
+                $institute->bank_name,
+                $institute->bank_account_no ? 'A/c '.$institute->bank_account_no : null,
+                $institute->bank_ifsc ? 'IFSC '.$institute->bank_ifsc : null,
+                $institute->bank_branch ? $institute->bank_branch.' branch' : null,
+            ])->filter()->implode(' · ') }}
+            @if($institute->upi_id)<br><strong>UPI:</strong> {{ $institute->upi_id }}@endif
+        </div>
+    @endif
+
     <div class="foot">
         <div>
             Received by: {{ $payment->collectedBy?->name ?? '—' }}<br>
             This is a computer-generated receipt.
         </div>
-        <div class="sign">Authorised Signatory</div>
+        <div class="sign">
+            Authorised Signatory
+            @if($institute->principal_name)<br><span style="color:#4b5563">{{ $institute->principal_name }}, Principal</span>@endif
+        </div>
     </div>
 </div>
 

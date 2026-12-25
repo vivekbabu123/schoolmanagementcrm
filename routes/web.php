@@ -13,6 +13,7 @@ Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('ho
 Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/institutes/{institute}/logo', [App\Http\Controllers\Admin\SchoolProfileController::class, 'logo'])->name('institute.logo');
 
 
 // ── FORGOT / RESET PASSWORD (guest) ──────────────────────────────

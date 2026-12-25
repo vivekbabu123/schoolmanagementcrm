@@ -827,3 +827,65 @@ html.sidebar-mini .panel-body .sidebar-step-num { display: none; }
 .panel-body .setup-card.is-collapsed .when-open { display: none; }
 .panel-body .setup-card.is-collapsed .when-closed { display: inline; }
 .panel-body .min-w-0 { min-width: 0; }
+
+/* Classes: one-click setup */
+.panel-body .bulk-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.panel-body .bulk-chip {
+    padding: 0.4rem 0.8rem; border-radius: 999px; cursor: pointer; user-select: none;
+    border: 1px solid var(--t-border); font-size: 0.85rem; font-weight: 600; color: var(--t-nav-text);
+    background: var(--t-panel-bg);
+}
+.panel-body .btn-check:checked + .bulk-chip { border-color: var(--t-primary); background: var(--t-primary-soft); color: var(--t-primary); }
+.panel-body .bulk-chip.is-existing { cursor: default; opacity: 0.6; border-style: dashed; }
+.panel-body .bulk-seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.panel-body .bulk-seg label {
+    padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--t-border); font-size: 0.85rem; font-weight: 600; color: var(--t-nav-text);
+}
+.panel-body .bulk-seg .btn-check:checked + label { border-color: var(--t-primary); background: var(--t-primary-soft); color: var(--t-primary); }
+
+/* Admin: School Profile */
+.panel-body .school-sec-title {
+    display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.1rem;
+    font-weight: 800; font-size: 1rem; color: var(--t-text);
+}
+.panel-body .school-sec-title span {
+    width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center;
+    background: var(--t-primary-soft); color: var(--t-primary); font-size: 0.75rem;
+}
+.panel-body .school-logo-box { width: 140px; }
+.panel-body .school-logo-drop {
+    width: 140px; height: 140px; border-radius: 18px; cursor: pointer; overflow: hidden;
+    border: 2px dashed var(--t-border); background: var(--t-soft-bg);
+    display: grid; place-items: center; transition: border-color .15s;
+}
+.panel-body .school-logo-drop:hover { border-color: var(--t-primary); }
+.panel-body .school-logo-drop img { width: 100%; height: 100%; object-fit: contain; padding: 10px; background: #fff; }
+.panel-body .school-logo-drop span { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; color: var(--t-text-muted); }
+.panel-body .school-logo-drop span i { font-size: 2rem; color: var(--t-primary); }
+.panel-body .school-preview-wrap { position: sticky; top: 90px; }
+.panel-body .school-preview {
+    background: #fff; color: #111827; border-radius: 14px; padding: 1.1rem;
+    border: 1px solid var(--t-border); box-shadow: var(--t-shadow); font-family: "Segoe UI", Arial, sans-serif;
+}
+.panel-body .school-preview .sp-head { display: flex; gap: 0.75rem; align-items: center; border-bottom: 2px solid #111827; padding-bottom: 0.6rem; }
+.panel-body .school-preview .sp-head img { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; }
+.panel-body .school-preview .sp-name { font-weight: 800; text-transform: uppercase; letter-spacing: .3px; font-size: 0.95rem; line-height: 1.2; }
+.panel-body .school-preview .sp-tag { font-style: italic; font-size: 0.72rem; color: #4b5563; }
+.panel-body .school-preview .sp-line { font-size: 0.68rem; color: #4b5563; line-height: 1.35; }
+.panel-body .school-preview .sp-title { text-align: center; margin: 0.6rem 0; font-size: 0.68rem; font-weight: 800; letter-spacing: 2px; }
+.panel-body .school-preview .sp-fake { display: grid; gap: 6px; }
+.panel-body .school-preview .sp-fake span { height: 8px; border-radius: 4px; background: #eef0f4; }
+.panel-body .school-preview .sp-fake span:nth-child(2) { width: 80%; }
+.panel-body .school-preview .sp-fake span:nth-child(3) { width: 60%; }
+.panel-body .school-preview .sp-bank { margin-top: 0.8rem; padding: 0.5rem 0.6rem; border: 1px dashed #9ca3af; border-radius: 6px; font-size: 0.68rem; color: #111827; }
+
+/* Sidebar brand with the school's own logo */
+.panel-body .nav-logo-img {
+    width: 38px; height: 38px; border-radius: 10px; object-fit: contain; background: #fff;
+    border: 1px solid var(--t-border); padding: 2px; flex-shrink: 0;
+}
+.panel-body .sidebar-brand-name.is-school {
+    font-size: 0.95rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;
+}
+html[data-theme="dark"] .panel-body .form-text { color: var(--t-text-muted); }
