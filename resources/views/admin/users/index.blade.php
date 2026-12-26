@@ -164,6 +164,15 @@
                                                 <i class="bi bi-key"></i>Reset password
                                             </a>
                                         </li>
+                                        @if($user->role === \App\Enums\Role::Student)
+                                        @module('id_cards')
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('admin.certificates.show', [$user, 'type' => 'bonafide']) }}" target="_blank">
+                                                <i class="bi bi-award"></i>Certificates
+                                            </a>
+                                        </li>
+                                        @endmodule
+                                        @endif
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
@@ -217,6 +226,7 @@
             @csrf
             <input type="hidden" name="_panel" value="1">
             <input type="hidden" name="list_role" value="{{ $role?->value }}">
+            <input type="hidden" name="enquiry_id" value="{{ old('enquiry_id', request('enquiry')) }}">
 
             <div class="people-drawer-head">
                 <div class="people-head-icon tone-{{ $current['tone'] ?? 'indigo' }}" id="drawerIcon">
@@ -245,7 +255,7 @@
                     <div class="people-role-picker mb-3">
                         @foreach($roleMeta as $value => $meta)
                             <input type="radio" class="btn-check" name="role" id="pick_{{ $value }}" value="{{ $value }}"
-                                   @checked(old('role', 'teacher') === $value)>
+                                   @checked(old('role', request('enquiry') ? 'student' : 'teacher') === $value)>
                             <label for="pick_{{ $value }}" class="people-role-option tone-{{ $meta['tone'] }}">
                                 <i class="bi {{ $meta['icon'] }}"></i>{{ $meta['one'] }}
                             </label>
@@ -274,7 +284,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-medium" for="fName">Full name <span class="text-danger">*</span></label>
                         <input type="text" name="name" id="fName" class="form-control {{ $err('name') }}"
-                               value="{{ old('name') }}" placeholder="e.g. Priya Sharma" required autocomplete="off">
+                               value="{{ old('name', request('name')) }}" placeholder="e.g. Priya Sharma" required autocomplete="off">
                     </div>
 
                     @if($classes->isNotEmpty())
@@ -353,7 +363,7 @@
                     <div class="row g-3 mb-3">
                         <div class="col-6">
                             <label class="form-label fw-medium" for="fFather">Father's name</label>
-                            <input type="text" name="father_name" id="fFather" class="form-control {{ $err('father_name') }}" value="{{ old('father_name') }}">
+                            <input type="text" name="father_name" id="fFather" class="form-control {{ $err('father_name') }}" value="{{ old('father_name', request('father_name')) }}">
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-medium" for="fMother">Mother's name</label>
@@ -363,7 +373,7 @@
                     <div class="mb-1">
                         <label class="form-label fw-medium" for="fParentPhone">Parent's mobile</label>
                         <input type="tel" name="parent_phone" id="fParentPhone" inputmode="tel" maxlength="20" class="form-control {{ $err('parent_phone') }}"
-                               value="{{ old('parent_phone') }}" placeholder="98765 43210">
+                               value="{{ old('parent_phone', request('parent_phone')) }}" placeholder="98765 43210">
                         <div class="form-text"><i class="bi bi-magic me-1"></i>Creates the parent's login automatically. A brother or sister already here? Use the same mobile and they're linked to the same parent.</div>
                     </div>
                     <div class="mt-3">

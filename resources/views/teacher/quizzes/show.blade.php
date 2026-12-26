@@ -55,7 +55,7 @@
             <div class="dash-chart-head"><span class="dash-chart-title"><i class="bi bi-question-circle me-2 text-army"></i>Questions ({{ $quiz->questions->count() }})</span></div>
             <div class="p-3">
                 @foreach($quiz->questions as $i => $q)
-                <div class="p-3 mb-2 rounded-3" style="background:rgba(61,107,44,.04);border:1px solid rgba(61,107,44,.1);">
+                <div class="p-3 mb-2 rounded-3" style="background:rgba(37,99,235,.04);border:1px solid rgba(37,99,235,.1);">
                     <div class="fw-semibold mb-2"><span class="text-army me-2">Q{{ $i+1 }}.</span>{{ $q->question }} <span class="tbl-sub-text">({{ $q->marks }}mk)</span></div>
                     <div class="row g-2">
                         @foreach(['a','b','c','d'] as $opt)
@@ -81,7 +81,7 @@
         <div class="dash-chart-card">
             <div class="dash-chart-head"><span class="dash-chart-title"><i class="bi bi-people me-2 text-army"></i>Student Attempts</span></div>
             <div class="table-responsive">
-                <table class="mod-table">
+                <table class="table table-modern mb-0 align-middle">
                     <thead><tr><th>Student</th><th>Score</th><th>%</th><th>Correct</th><th>Wrong</th><th>Time</th><th>Submitted</th></tr></thead>
                     <tbody>
                         @forelse($attempts as $att)

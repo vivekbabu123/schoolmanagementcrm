@@ -97,7 +97,9 @@ class FeeController extends Controller
         $payment    = $action->execute($collection, (float) $data['paid_amount'], $data['payment_mode'], $data['remarks'] ?? null, Auth::id());
         $collection = $payment->collection;
 
-        return back()->with('success', 'Payment of ₹' . number_format((float) $payment->amount, 2) . " recorded (Receipt {$payment->receipt_number}). Status: " . ucfirst($collection->status));
+        return back()
+            ->with('success', 'Payment of ₹' . number_format((float) $payment->amount, 2) . " recorded (Receipt {$payment->receipt_number}). Status: " . ucfirst($collection->status))
+            ->with('whatsapp_receipt', \App\Support\WhatsApp::receipt($payment));
     }
 
     // Change the late-fine rule. Open bills pick it up immediately; bills

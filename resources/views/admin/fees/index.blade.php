@@ -16,6 +16,9 @@
     <a href="{{ route('admin.fees.concessions.index') }}" class="btn btn-sm btn-outline-primary rounded-3 mt-2">
         <i class="bi bi-percent me-1"></i>Concessions
     </a>
+    <a href="{{ route('admin.fees.upi.index') }}" class="btn btn-sm btn-outline-primary rounded-3 mt-2">
+        <i class="bi bi-qr-code me-1"></i>UPI payments
+    </a>
 </div>
 
 {{-- Flash --}}

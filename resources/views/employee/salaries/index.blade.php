@@ -37,7 +37,7 @@
         <span class="dash-chart-title"><i class="bi bi-file-earmark-text me-2 text-army"></i>Salary History</span>
     </div>
     <div class="table-responsive">
-        <table class="mod-table">
+        <table class="table table-modern mb-0 align-middle">
             <thead>
                 <tr>
                     <th>Period</th>

@@ -11,12 +11,12 @@
 
             <a href="{{ route('home') }}" class="auth-brand">
                 <div class="auth-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <span class="auth-brand-name">EduSaaS</span>
+                <span class="auth-brand-name">{{ config('app.brand') }}</span>
             </a>
 
             <div class="auth-left-headline">
                 <h2>Start managing your<br>institute <span class="auth-highlight">today.</span></h2>
-                <p>Free forever for small institutes. No credit card needed. Goes live in 2 minutes.</p>
+                <p>Free trial to start. No credit card needed. Goes live in 2 minutes.</p>
             </div>
 
             <div class="auth-features">
@@ -30,12 +30,12 @@
                 <div class="auth-feature-item">
                     <div class="auth-feature-icon"><i class="bi bi-people-fill"></i></div>
                     <div>
-                        <div class="auth-feature-title">Unlimited users</div>
-                        <div class="auth-feature-sub">Add teachers, students, staff from dashboard</div>
+                        <div class="auth-feature-title">Every role gets a login</div>
+                        <div class="auth-feature-sub">Teachers, students, parents and staff - parents are free</div>
                     </div>
                 </div>
                 <div class="auth-feature-item">
-                    <div class="auth-feature-icon"><i class="bi bi-shield-check-fill"></i></div>
+                    <div class="auth-feature-icon"><i class="bi bi-shield-fill-check"></i></div>
                     <div>
                         <div class="auth-feature-title">Secure & isolated</div>
                         <div class="auth-feature-sub">Your data never mixes with other institutes</div>
@@ -45,7 +45,7 @@
                     <div class="auth-feature-icon"><i class="bi bi-gift-fill"></i></div>
                     <div>
                         <div class="auth-feature-title">Free to start</div>
-                        <div class="auth-feature-sub">No hidden charges, no credit card required</div>
+                        <div class="auth-feature-sub">Try every feature before you pay</div>
                     </div>
                 </div>
             </div>
@@ -53,16 +53,16 @@
             {{-- Stats --}}
             <div class="auth-stats">
                 <div class="auth-stat">
-                    <div class="auth-stat-val">500+</div>
-                    <div class="auth-stat-lbl">Institutes</div>
+                    <div class="auth-stat-val">{{ count(\App\Support\Modules::ALL) }}</div>
+                    <div class="auth-stat-lbl">Modules</div>
                 </div>
                 <div class="auth-stat">
-                    <div class="auth-stat-val">50K+</div>
-                    <div class="auth-stat-lbl">Students</div>
+                    <div class="auth-stat-val">5</div>
+                    <div class="auth-stat-lbl">Logins</div>
                 </div>
                 <div class="auth-stat">
-                    <div class="auth-stat-val">4.9★</div>
-                    <div class="auth-stat-lbl">Rating</div>
+                    <div class="auth-stat-val">2 min</div>
+                    <div class="auth-stat-lbl">Sign-up</div>
                 </div>
             </div>
 
@@ -76,7 +76,7 @@
             {{-- Mobile logo --}}
             <a href="{{ route('home') }}" class="auth-brand auth-brand-mobile d-flex d-lg-none">
                 <div class="auth-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <span class="auth-brand-name-dark">EduSaaS</span>
+                <span class="auth-brand-name-dark">{{ config('app.brand') }}</span>
             </a>
 
             <div class="auth-form-header">

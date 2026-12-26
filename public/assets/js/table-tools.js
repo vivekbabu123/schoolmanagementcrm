@@ -127,7 +127,7 @@
 
         const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>'
             + 'body{font-family:"Segoe UI",Arial,sans-serif;color:#111;margin:24px;font-size:12px}'
-            + '.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #4361ee;padding-bottom:8px;margin-bottom:14px}'
+            + '.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:14px}'
             + 'h1{font-size:18px;margin:0}.org{font-size:12px;color:#555;margin-top:2px}.meta{font-size:11px;color:#666;text-align:right}'
             + 'table{width:100%;border-collapse:collapse}th{background:#eef1fd;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em}'
             + 'th,td{border:1px solid #ccd3e0;padding:6px 8px;vertical-align:top}tr:nth-child(even) td{background:#fafbff}'

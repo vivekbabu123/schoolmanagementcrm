@@ -9,7 +9,7 @@
 
             <div class="auth-brand auth-brand-mobile d-flex">
                 <div class="auth-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <span class="auth-brand-name-dark">EduSaaS</span>
+                <span class="auth-brand-name-dark">{{ config('app.brand') }}</span>
             </div>
 
             <div class="auth-form-header">

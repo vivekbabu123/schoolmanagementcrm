@@ -16,7 +16,7 @@
     @include('partials.attendance_summary', ['month' => $classMonth, 'today' => $classToday])
     <div class="dash-chart-card mb-4">
         <div class="table-responsive">
-            <table class="mod-table">
+            <table class="table table-modern mb-0 align-middle">
                 <thead><tr><th>Date</th><th>Day</th><th>Status</th></tr></thead>
                 <tbody>
                     @foreach($classRecords as $att)

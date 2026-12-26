@@ -37,7 +37,7 @@
         <span class="dash-chart-title"><i class="bi bi-clipboard2-check me-2 text-army"></i>Result Sheet</span>
     </div>
     <div class="table-responsive">
-        <table class="mod-table">
+        <table class="table table-modern mb-0 align-middle">
             <thead>
                 <tr>
                     <th>Exam</th>

@@ -13,6 +13,14 @@ Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('ho
 Route::get('/login',   [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login',  [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/homework/{homework}/attachment', [App\Http\Controllers\HomeworkAttachmentController::class, 'show'])
+    ->middleware(['auth', 'account.ready'])->name('homework.attachment');
+Route::get('/users/{user}/photo', [App\Http\Controllers\Admin\IdCardController::class, 'showPhoto'])
+    ->middleware(['auth', 'account.ready'])->name('user.photo');
+// Public admission enquiry form, one per school
+Route::get('/admission-enquiry/{institute:slug}',  [App\Http\Controllers\Admin\EnquiryController::class, 'publicForm'])->name('enquiry-form.show');
+Route::post('/admission-enquiry/{institute:slug}', [App\Http\Controllers\Admin\EnquiryController::class, 'publicStore'])
+    ->middleware('throttle:5,10')->name('enquiry-form.store');
 Route::get('/institutes/{institute}/logo', [App\Http\Controllers\Admin\SchoolProfileController::class, 'logo'])->name('institute.logo');
 
 

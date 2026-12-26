@@ -10,6 +10,7 @@
     </div>
 </div>
 
+@include('fees._upi_modal', ['action' => route('student.fees.upi')])
 @if(session('success'))
     <div class="mod-alert mod-alert-success mb-3"><i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}</div>
 @endif
@@ -40,7 +41,7 @@
         <span class="dash-chart-title"><i class="bi bi-receipt-cutoff me-2 text-army"></i>Fee History</span>
     </div>
     <div class="table-responsive">
-        <table class="mod-table">
+        <table class="table table-modern mb-0 align-middle">
             <thead>
                 <tr>
                     <th>Fee Structure</th>
@@ -70,7 +71,7 @@
                     <td>{{ $fee->due_date?->format('d M Y') ?? '—' }}</td>
                     <td>{{ $fee->paid_date?->format('d M Y') ?? '—' }}</td>
                     <td>@include('fees._receipt_links', ['payments' => $fee->payments])</td>
-                    <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span></td>
+                    <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span>@include('fees._upi_pay')</td>
                 </tr>
                 @empty
                 <tr><td colspan="8" class="dash-empty-inline text-center py-4">No fee records found.</td></tr>

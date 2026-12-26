@@ -19,7 +19,7 @@
 <div class="row g-4 mb-4">
     <div class="col-md-4">
         <div class="dash-chart-card text-center p-4">
-            <div class="mb-2" style="font-size:3.5rem;font-weight:900;color:{{ $attempt->percentage() >= 50 ? '#3D6B2C' : '#ef4444' }};">
+            <div class="mb-2" style="font-size:3.5rem;font-weight:900;color:{{ $attempt->percentage() >= 50 ? '#2563eb' : '#ef4444' }};">
                 {{ $attempt->percentage() }}%
             </div>
             <div class="fw-bold mb-1">{{ $attempt->score }}/{{ $attempt->total_marks }} Marks</div>

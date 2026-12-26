@@ -50,6 +50,14 @@
     </div>
 </div>
 
+@module('homework')
+<div class="row g-3 mb-3">
+    <div class="col-12">
+        @include('homework._today_card', ['items' => $homework, 'link' => route('student.homework.index')])
+    </div>
+</div>
+@endmodule
+
 <div class="row g-3">
     {{-- Quick Actions --}}
     <div class="col-12 col-lg-4">

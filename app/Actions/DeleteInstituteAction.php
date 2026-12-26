@@ -30,6 +30,10 @@ class DeleteInstituteAction
             ->merge(DB::table('user_documents')->where('institute_id', $id)->pluck('file_path'))
             ->merge(DB::table('self_attendances')->where('institute_id', $id)->pluck('selfie_path'))
             ->merge(DB::table('study_materials')->where('institute_id', $id)->pluck('file_path'))
+            ->merge(DB::table('homeworks')->where('institute_id', $id)->pluck('attachment_path'))
+            ->merge(DB::table('fee_payment_requests')->where('institute_id', $id)->pluck('screenshot_path'))
+            ->merge(DB::table('expenses')->where('institute_id', $id)->pluck('bill_path'))
+            ->merge(DB::table('users')->where('institute_id', $id)->pluck('photo'))
             ->push($institute->logo)
             ->filter()
             ->unique()
@@ -45,6 +49,9 @@ class DeleteInstituteAction
             //  2. classes and sessions - fee_structures etc. CASCADE from
             //     institute_id but SET NULL from these.
             //  3. the institute itself, now only single-path cascades.
+            // UPI requests hang off both bills (cascade) and payments
+            // (set null) - remove them first so no delete meets both.
+            DB::table('fee_payment_requests')->where('institute_id', $id)->delete();
             DB::table('sections')
                 ->whereIn('edu_class_id', DB::table('edu_classes')->where('institute_id', $id)->select('id'))
                 ->delete();

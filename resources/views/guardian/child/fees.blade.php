@@ -3,6 +3,11 @@
 @section('page_title', 'Child Fees')
 
 @section('content')
+@include('fees._upi_modal', ['action' => route('guardian.child.fees.upi')])
+@if(session('success'))
+    <div class="mod-alert mod-alert-success mb-3"><i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}</div>
+@endif
+
 <div class="page-header-strip">
     <div>
         <h1 class="page-header-title">{{ $child->name }}'s Fee Status</h1>
@@ -37,7 +42,7 @@
         <span class="dash-chart-title"><i class="bi bi-receipt-cutoff me-2 text-army"></i>Fee Details</span>
     </div>
     <div class="table-responsive">
-        <table class="mod-table">
+        <table class="table table-modern mb-0 align-middle">
             <thead>
                 <tr><th>Fee Structure</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Receipts</th><th>Status</th></tr>
             </thead>
@@ -54,7 +59,7 @@
                     <td class="{{ $fee->balance() > 0 ? 'text-danger fw-semibold' : '' }}">₹{{ number_format($fee->balance(), 0) }}</td>
                     <td>{{ $fee->due_date?->format('d M Y') ?? '—' }}</td>
                     <td>@include('fees._receipt_links', ['payments' => $fee->payments])</td>
-                    <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span></td>
+                    <td><span class="{{ $fee->statusBadgeClass() }}">{{ ucfirst($fee->status) }}</span>@include('fees._upi_pay')</td>
                 </tr>
                 @empty
                 <tr><td colspan="7"class="dash-empty-inline text-center py-4">No fee records found.</td></tr>

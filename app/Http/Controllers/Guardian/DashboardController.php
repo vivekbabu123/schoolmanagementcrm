@@ -44,6 +44,13 @@ class DashboardController extends Controller
                 ->orWhereJsonContains('target_roles','parent'))
             ->orderByDesc('is_pinned')->latest()->take(5)->get();
 
-        return view('guardian.dashboard', compact('user','institute','children','child','childStats','notices','attendance'));
+        $homework = \App\Support\Modules::allowedFor($user, 'homework')
+            ? $children->mapWithKeys(fn ($ch) => [$ch->id => \App\Models\Homework::forStudent($ch)
+                ->where(fn ($q) => $q->whereDate('assigned_on', today())
+                    ->orWhereBetween('due_date', [today()->toDateString(), today()->addDay()->toDateString()]))
+                ->orderBy('subject')->get()])
+            : collect();
+
+        return view('guardian.dashboard', compact('homework', 'user','institute','children','child','childStats','notices','attendance'));
     }
 }

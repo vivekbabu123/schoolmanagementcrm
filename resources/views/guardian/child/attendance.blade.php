@@ -20,7 +20,7 @@
         <span class="dash-chart-title"><i class="bi bi-calendar-check me-2 text-army"></i>Daily Attendance (marked by class teacher)</span>
     </div>
     <div class="table-responsive">
-        <table class="mod-table">
+        <table class="table table-modern mb-0 align-middle">
             <thead>
                 <tr><th>Date</th><th>Day</th><th>Status</th><th>Marked By</th></tr>
             </thead>
@@ -49,7 +49,7 @@
         <span class="dash-chart-title"><i class="bi bi-camera me-2 text-army"></i>Recent Selfie Check-ins</span>
     </div>
     <div class="table-responsive">
-        <table class="mod-table">
+        <table class="table table-modern mb-0 align-middle">
             <thead><tr><th>Date</th><th>Time</th></tr></thead>
             <tbody>
                 @foreach($selfies as $s)

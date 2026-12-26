@@ -22,8 +22,13 @@
 </div>
 
 @if(session('success'))
-    <div class="mod-alert mod-alert-success">
-        <i class="bi bi-check-circle-fill"></i>{{ session('success') }}
+    <div class="mod-alert mod-alert-success d-flex flex-wrap align-items-center gap-2">
+        <span><i class="bi bi-check-circle-fill"></i>{{ session('success') }}</span>
+        @if(session('whatsapp_receipt'))
+            <a href="{{ session('whatsapp_receipt') }}" target="_blank" rel="noopener" class="btn btn-sm btn-success ms-auto">
+                <i class="bi bi-whatsapp me-1"></i>Send receipt on WhatsApp
+            </a>
+        @endif
     </div>
 @endif
 @if($errors->any())

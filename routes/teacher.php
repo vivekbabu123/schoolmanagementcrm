@@ -49,6 +49,12 @@ Route::middleware(['auth', 'role:teacher', 'account.ready'])
         Route::post('/attendance/mark',                      [TeacherSelfAttController::class, 'mark'])->name('attendance.mark');
         Route::get('/attendance/{attendance}/selfie',        [TeacherSelfAttController::class, 'selfiePreview'])->name('attendance.selfie_preview');
 
+        // Homework diary
+        Route::get('/homework',                              [\App\Http\Controllers\Teacher\HomeworkController::class, 'index'])->name('homework.index');
+        Route::post('/homework',                             [\App\Http\Controllers\Teacher\HomeworkController::class, 'store'])->name('homework.store');
+        Route::put('/homework/{homework}',                   [\App\Http\Controllers\Teacher\HomeworkController::class, 'update'])->name('homework.update');
+        Route::delete('/homework/{homework}',                [\App\Http\Controllers\Teacher\HomeworkController::class, 'destroy'])->name('homework.destroy');
+
         // Notice Board
         Route::get('/notices',                               [TeacherNoticeController::class, 'index'])->name('notices.index');
 

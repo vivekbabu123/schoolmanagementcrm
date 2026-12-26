@@ -103,8 +103,20 @@
     </div>
     @endforeach
 
-    {{-- Recent Notices --}}
-    <div class="col-md-8">
+    @module('homework')
+    @foreach($children as $ch)
+        <div class="col-md-{{ $children->count() > 1 ? 6 : 4 }}">
+            @include('homework._today_card', [
+                'items' => $homework[$ch->id] ?? collect(),
+                'link'  => route('guardian.homework.index', ['child' => $ch->id]),
+                'title' => ($children->count() > 1 ? $ch->name.' - ' : '')."Today's Homework",
+            ])
+        </div>
+    @endforeach
+    @endmodule
+
+    {{-- Recent Notices (shares the row with one child's cards) --}}
+    <div class="col-md-{{ $children->count() === 1 && \App\Support\Modules::allowedFor(auth()->user(), 'homework') ? 4 : 8 }}">
         <div class="dash-chart-card h-100">
             <div class="dash-chart-head">
                 <span class="dash-chart-title"><i class="bi bi-megaphone me-2 text-army"></i>Recent Notices</span>

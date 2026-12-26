@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') — Institute CRM</title>
+    <title>@yield('title', 'Dashboard') — {{ config('app.brand') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v={{ filemtime(public_path('assets/css/theme.css')) }}">
 
     {{-- Apply saved dark mode / mini sidebar before first paint (no flash) --}}
@@ -27,7 +27,7 @@
         })();
     </script>
 </head>
-<body class="panel-body" data-org-name="{{ auth()->user()->institute?->name ?? 'EduSaaS' }}">
+<body class="panel-body" data-org-name="{{ auth()->user()->institute?->name ?? config('app.brand') }}">
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -49,7 +49,7 @@
                 @endif
                 <div class="sidebar-brand-text">
                     {{-- A school sees its own name; the platform name is for the SuperAdmin. --}}
-                    <div class="sidebar-brand-name {{ $brandSchool ? 'is-school' : '' }}" title="{{ $brandSchool?->name }}">{{ $brandSchool?->name ?? 'EduSaaS' }}</div>
+                    <div class="sidebar-brand-name {{ $brandSchool ? 'is-school' : '' }}" title="{{ $brandSchool?->name }}">{{ $brandSchool?->name ?? config('app.brand') }}</div>
                     @if(auth()->user()->institute)
                         <div class="sidebar-type-label">{{ auth()->user()->institute->typeLabel() }}</div>
                     @elseif(auth()->user()->isSuperAdmin())
@@ -160,6 +160,25 @@
                             <i class="bi bi-briefcase me-2"></i> Employees
                         </a>
                     </li>
+                    @module('enquiries')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.enquiries.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.enquiries.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-lines-fill me-2"></i> Enquiries
+                            @if($sidebarDueEnquiries > 0)
+                                <span class="sidebar-badge">{{ $sidebarDueEnquiries }}</span>
+                            @endif
+                        </a>
+                    </li>
+                    @endmodule
+                    @module('id_cards')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.id-cards.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.id-cards.*', 'admin.certificates.*') ? 'active' : '' }}">
+                            <i class="bi bi-person-vcard me-2"></i> ID Cards & Certificates
+                        </a>
+                    </li>
+                    @endmodule
                     <li class="nav-item">
                         <a href="{{ route('admin.users.index') }}"
                            class="nav-link {{ request()->routeIs('admin.users.*') && ! (request()->routeIs('admin.users.index', 'admin.users.create') && in_array(request('role'), ['teacher', 'student', 'employee', 'parent'], true)) ? 'active' : '' }}">
@@ -202,6 +221,14 @@
                         </a>
                     </li>
                     @endmodule
+                    @module('homework')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.homework.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.homework.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-check me-2"></i> Homework
+                        </a>
+                    </li>
+                    @endmodule
                     @module('notices')
                     <li class="nav-item">
                         <a href="{{ route('admin.notices.index') }}"
@@ -233,12 +260,31 @@
                             <i class="bi bi-cash-coin me-2"></i> Fees
                         </a>
                     </li>
+                    @if($sidebarPendingUpi > 0 || auth()->user()->institute?->upi_id)
+                    <li class="nav-item">
+                        <a href="{{ route('admin.fees.upi.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.fees.upi.*') ? 'active' : '' }}">
+                            <i class="bi bi-qr-code me-2"></i> UPI Payments
+                            @if($sidebarPendingUpi > 0)
+                                <span class="sidebar-badge">{{ $sidebarPendingUpi }}</span>
+                            @endif
+                        </a>
+                    </li>
+                    @endif
                     @endmodule
                     @module('salaries')
                     <li class="nav-item">
                         <a href="{{ route('admin.salaries.index') }}"
                            class="nav-link {{ request()->routeIs('admin.salaries.*') ? 'active' : '' }}">
                             <i class="bi bi-wallet2 me-2"></i> Salaries
+                        </a>
+                    </li>
+                    @endmodule
+                    @module('expenses')
+                    <li class="nav-item">
+                        <a href="{{ route('admin.expenses.index') }}"
+                           class="nav-link {{ request()->routeIs('admin.expenses.*') ? 'active' : '' }}">
+                            <i class="bi bi-wallet me-2"></i> Expense Book
                         </a>
                     </li>
                     @endmodule
@@ -268,6 +314,14 @@
                         </a>
                     </li>
                     <li class="sidebar-section-label">Teaching</li>
+                    @module('homework')
+                    <li class="nav-item">
+                        <a href="{{ route('teacher.homework.index') }}"
+                           class="nav-link {{ request()->routeIs('teacher.homework.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-check me-2"></i> Homework
+                        </a>
+                    </li>
+                    @endmodule
                     @module('learning')
                     <li class="nav-item">
                         <a href="{{ route('teacher.videos.index') }}"
@@ -370,6 +424,14 @@
                         </a>
                     </li>
                     <li class="sidebar-section-label">Learning</li>
+                    @module('homework')
+                    <li class="nav-item">
+                        <a href="{{ route('student.homework.index') }}"
+                           class="nav-link {{ request()->routeIs('student.homework.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-check me-2"></i> Homework
+                        </a>
+                    </li>
+                    @endmodule
                     @module('learning')
                     <li class="nav-item">
                         <a href="{{ route('student.videos.index') }}"
@@ -527,6 +589,14 @@
                             <i class="bi bi-mortarboard me-2"></i> Child Overview
                         </a>
                     </li>
+                    @module('homework')
+                    <li class="nav-item">
+                        <a href="{{ route('guardian.homework.index') }}"
+                           class="nav-link {{ request()->routeIs('guardian.homework.*') ? 'active' : '' }}">
+                            <i class="bi bi-journal-check me-2"></i> Homework
+                        </a>
+                    </li>
+                    @endmodule
                     @module('notices')
                     <li class="nav-item">
                         <a href="{{ route('guardian.notices') }}"
@@ -713,7 +783,7 @@
             @yield('content')
         </main>
 
-        <footer class="panel-footer">© {{ date('Y') }} {{ auth()->user()->institute?->name ?? 'EduSaaS' }}. All rights reserved.</footer>
+        <footer class="panel-footer">© {{ date('Y') }} {{ auth()->user()->institute?->name ?? config('app.brand') }}. All rights reserved.</footer>
 
     </div>
     {{-- ── END PAGE CONTENT ─────────────────────────────────────── --}}

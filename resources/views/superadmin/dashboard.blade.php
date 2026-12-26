@@ -10,7 +10,7 @@
             <h1 class="dash-title">Platform Overview</h1>
             <p class="dash-subtitle">Manage all institutes and monitor platform activity.</p>
         </div>
-        <a href="{{ route('superadmin.institutes.index') }}" class="btn btn-dark btn-sm d-flex align-items-center gap-2 px-3">
+        <a href="{{ route('superadmin.institutes.index') }}" class="btn btn-primary btn-sm d-flex align-items-center gap-2 px-3">
             <i class="bi bi-building-fill-check"></i> Manage Institutes
         </a>
     </div>
@@ -85,10 +85,10 @@
                     <canvas id="typeChart" height="200"></canvas>
                 </div>
                 <div class="dash-chart-legend">
-                    <div class="legend-item"><span class="legend-dot" style="background:#0369a1;"></span>School ({{ $typeCounts['school'] }})</div>
-                    <div class="legend-item"><span class="legend-dot" style="background:#15803d;"></span>College ({{ $typeCounts['college'] }})</div>
-                    <div class="legend-item"><span class="legend-dot" style="background:#b45309;"></span>Coaching ({{ $typeCounts['coaching'] }})</div>
-                    <div class="legend-item"><span class="legend-dot" style="background:#6d28d9;"></span>University ({{ $typeCounts['university'] }})</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span>School ({{ $typeCounts['school'] }})</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span>College ({{ $typeCounts['college'] }})</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Coaching ({{ $typeCounts['coaching'] }})</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#7c3aed;"></span>University ({{ $typeCounts['university'] }})</div>
                 </div>
             </div>
         </div>
@@ -209,7 +209,7 @@ new Chart(document.getElementById('typeChart').getContext('2d'), {
         labels: ['School','College','Coaching','University'],
         datasets: [{
             data: [{{ $typeCounts['school'] }}, {{ $typeCounts['college'] }}, {{ $typeCounts['coaching'] }}, {{ $typeCounts['university'] }}],
-            backgroundColor: ['#0369a1','#15803d','#b45309','#6d28d9'],
+            backgroundColor: ['#2563eb','#16a34a','#f59e0b','#7c3aed'],
             borderWidth: 0,
             hoverOffset: 6,
         }]
@@ -232,7 +232,7 @@ new Chart(document.getElementById('growthChart').getContext('2d'), {
         datasets: [{
             label: 'New Institutes',
             data: {!! json_encode($growthCounts) !!},
-            backgroundColor: '#0369a1',
+            backgroundColor: '#2563eb',
             borderRadius: 6,
             maxBarThickness: 40,
         }]
@@ -255,7 +255,7 @@ new Chart(document.getElementById('memberChart').getContext('2d'), {
         labels: ['Admins','Teachers','Students','Employees','Parents'],
         datasets: [{
             data: [{{ $stats['total_admins'] }}, {{ $stats['total_teachers'] }}, {{ $stats['total_students'] }}, {{ $stats['total_employees'] }}, {{ $stats['total_guardians'] }}],
-            backgroundColor: ['#e11d48','#3D6B2C','#1d4ed8','#b45309','#6d28d9'],
+            backgroundColor: ['#e11d48','#2563eb','#16a34a','#f59e0b','#7c3aed'],
             borderWidth: 0,
             hoverOffset: 6,
         }]

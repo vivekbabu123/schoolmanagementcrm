@@ -159,6 +159,12 @@ class UserController extends Controller
 
         if ($isStudent) {
             $enrollAction->execute($user, $request->edu_class_id ? (int) $request->edu_class_id : null, $request->section_id ? (int) $request->section_id : null);
+
+            // Admitted from an admission enquiry
+            if ($request->filled('enquiry_id') && ($enquiry = \App\Models\Enquiry::find((int) $request->enquiry_id))) {
+                $enquiry->addNote("Admitted as {$user->name} ({$user->username})", $request->user());
+                $enquiry->forceFill(['status' => 'admitted', 'admitted_user_id' => $user->id, 'next_follow_up' => null])->save();
+            }
         }
 
         DB::commit();

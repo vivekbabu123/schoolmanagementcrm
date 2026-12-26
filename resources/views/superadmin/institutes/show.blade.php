@@ -92,7 +92,7 @@
         <div class="card-section-head">
             <span class="card-section-title"><i class="bi bi-gem me-2 text-primary"></i>Subscription</span>
             @if($institute->planExpired())
-                <span class="status-pill status-pill-blocked" style="color:#e7515a;background:rgba(231,81,90,.12)">Expired</span>
+                <span class="status-pill status-pill-blocked" style="color:#dc2626;background:rgba(231,81,90,.12)">Expired</span>
             @elseif($institute->status === \App\Enums\Status::Pending && ! $institute->plan_expires_at)
                 <span class="status-pill status-pill-pending">Starts on approval</span>
             @elseif($daysLeft !== null && $daysLeft <= 15)
@@ -129,7 +129,7 @@
                 </div>
 
                 <div class="col-md-7">
-                    <form method="POST" action="{{ route('superadmin.institutes.plan', $institute) }}" class="p-3 rounded-3" style="background:var(--t-soft-bg,#f6f7fb)">
+                    <form method="POST" action="{{ route('superadmin.institutes.plan', $institute) }}" class="p-3 rounded-3" style="background:var(--t-soft-bg,#f6f8fc)">
                         @csrf @method('PATCH')
                         <div class="fw-semibold mb-3"><i class="bi bi-arrow-repeat me-1"></i>Change plan / renew</div>
                         <div class="row g-3">

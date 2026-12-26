@@ -14,7 +14,7 @@
                 <div class="auth-brand-icon">
                     <i class="bi bi-mortarboard-fill"></i>
                 </div>
-                <span class="auth-brand-name">EduSaaS</span>
+                <span class="auth-brand-name">{{ config('app.brand') }}</span>
             </a>
 
             {{-- Headline --}}
@@ -40,7 +40,7 @@
                     </div>
                 </div>
                 <div class="auth-feature-item">
-                    <div class="auth-feature-icon"><i class="bi bi-shield-check-fill"></i></div>
+                    <div class="auth-feature-icon"><i class="bi bi-shield-fill-check"></i></div>
                     <div>
                         <div class="auth-feature-title">Fully secure & private</div>
                         <div class="auth-feature-sub">Each institute's data is completely isolated</div>
@@ -55,17 +55,17 @@
                 </div>
             </div>
 
-            {{-- Testimonial --}}
+            {{-- Highlight (real features, no invented reviews) --}}
             <div class="auth-testimonial">
                 <div class="auth-testimonial-stars">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    <i class="bi bi-patch-check-fill"></i>
                 </div>
-                <p class="auth-testimonial-text">"EduSaaS transformed how we manage our institute. Setup took just 5 minutes!"</p>
+                <p class="auth-testimonial-text">Fees, attendance, results and parent logins - your whole school in one app, on any phone.</p>
                 <div class="auth-testimonial-author">
-                    <div class="auth-testimonial-avatar">R</div>
+                    <div class="auth-testimonial-avatar"><i class="bi bi-mortarboard-fill"></i></div>
                     <div>
-                        <div class="auth-testimonial-name">Ramesh Kumar</div>
-                        <div class="auth-testimonial-role">Principal, Sunrise Public School</div>
+                        <div class="auth-testimonial-name">{{ config('app.brand') }}</div>
+                        <div class="auth-testimonial-role">School Management Software</div>
                     </div>
                 </div>
             </div>
@@ -80,7 +80,7 @@
             {{-- Mobile logo --}}
             <a href="{{ route('home') }}" class="auth-brand auth-brand-mobile d-flex d-lg-none">
                 <div class="auth-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <span class="auth-brand-name-dark">EduSaaS</span>
+                <span class="auth-brand-name-dark">{{ config('app.brand') }}</span>
             </a>
 
             <div class="auth-form-header">
@@ -139,7 +139,7 @@
 
             </form>
 
-            <div class="auth-divider"><span>New to EduSaaS?</span></div>
+            <div class="auth-divider"><span>New to {{ config('app.brand') }}?</span></div>
 
             <a href="{{ route('register') }}" class="auth-btn-secondary">
                 <i class="bi bi-building-add me-2"></i>Register Your Institute Free

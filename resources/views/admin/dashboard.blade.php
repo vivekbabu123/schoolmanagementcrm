@@ -16,7 +16,7 @@
         <h1 class="dash-title">Welcome back, {{ auth()->user()->name }}</h1>
         <p class="dash-subtitle">{{ $institute->name }} — Admin Dashboard</p>
     </div>
-    <a href="{{ route('admin.users.index', ['add' => 1]) }}" class="btn btn-dark btn-sm d-flex align-items-center gap-2 px-3">
+    <a href="{{ route('admin.users.index', ['add' => 1]) }}" class="btn btn-primary btn-sm d-flex align-items-center gap-2 px-3">
         <i class="bi bi-plus-lg"></i> Add Member
     </a>
 </div>
@@ -359,8 +359,8 @@
 <script>
 // Follow the panel's light/dark mode (see layouts/app.blade.php)
 const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
-Chart.defaults.font.family = "'Nunito', 'Inter', sans-serif";
-Chart.defaults.color = isDark() ? '#888ea8' : '#506690';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = isDark() ? '#64748b' : '#475569';
 
 // Role Distribution Donut
 const roleCtx = document.getElementById('roleChart').getContext('2d');
@@ -370,7 +370,7 @@ const roleChart = new Chart(roleCtx, {
         labels: ['Teachers','Students','Employees','Parents'],
         datasets: [{
             data: [{{ implode(',', $roleCounts) }}],
-            backgroundColor: ['#4361ee','#00ab55','#e2a03f','#805dca'],
+            backgroundColor: ['#2563eb','#16a34a','#f59e0b','#7c3aed'],
             borderWidth: 0,
             hoverOffset: 6,
         }]
@@ -392,8 +392,8 @@ const salaryChart = salCanvas && new Chart(salCanvas.getContext('2d'), {
     data: {
         labels: ['{{ now()->format("M Y") }}'],
         datasets: [
-            { label:'Paid', data:[{{ $salarySummary['paid'] }}], backgroundColor:'#00ab55', borderRadius:6 },
-            { label:'Pending', data:[{{ $salarySummary['pending'] }}], backgroundColor:'#e7515a', borderRadius:6 },
+            { label:'Paid', data:[{{ $salarySummary['paid'] }}], backgroundColor:'#16a34a', borderRadius:6 },
+            { label:'Pending', data:[{{ $salarySummary['pending'] }}], backgroundColor:'#dc2626', borderRadius:6 },
         ]
     },
     options: {
@@ -402,7 +402,7 @@ const salaryChart = salCanvas && new Chart(salCanvas.getContext('2d'), {
         plugins: { legend: { display: false } },
         scales: {
             x: { grid: { display: false }, ticks: { font: { size:11 } } },
-            y: { grid: { color: isDark() ? '#1b2e4b' : '#e0e6ed' }, ticks: { font: { size:11 }, callback: v => '₹' + (v>=1000 ? (v/1000)+'k' : v) } }
+            y: { grid: { color: isDark() ? '#1b2e4b' : '#e2e8f0' }, ticks: { font: { size:11 }, callback: v => '₹' + (v>=1000 ? (v/1000)+'k' : v) } }
         }
     }
 });
@@ -410,8 +410,8 @@ const salaryChart = salCanvas && new Chart(salCanvas.getContext('2d'), {
 // Re-colour axes when the user flips light/dark mode
 document.addEventListener('panel-theme-change', (e) => {
     const dark = e.detail.dark;
-    Chart.defaults.color = dark ? '#888ea8' : '#506690';
-    if (salaryChart) salaryChart.options.scales.y.grid.color = dark ? '#1b2e4b' : '#e0e6ed';
+    Chart.defaults.color = dark ? '#64748b' : '#475569';
+    if (salaryChart) salaryChart.options.scales.y.grid.color = dark ? '#1b2e4b' : '#e2e8f0';
     [roleChart, salaryChart].filter(Boolean).forEach(c => c.update());
 });
 </script>

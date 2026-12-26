@@ -5,9 +5,20 @@
 
 @section('content')
 
-    <div class="mb-4">
-        <h1 class="dash-title mb-1">Institutes</h1>
-        <p class="dash-subtitle mb-0">Every school, its plan, limits and status.</p>
+    @php $demo = \App\Actions\CreateDemoInstituteAction::find(); @endphp
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="dash-title mb-1">Institutes</h1>
+            <p class="dash-subtitle mb-0">Every school, its plan, limits and status.</p>
+        </div>
+        {{-- Sample school for sales demos; only the demo school is ever replaced --}}
+        <form method="POST" action="{{ route('superadmin.demo-school.store') }}" id="demoSchoolForm"
+              onsubmit="return confirm({{ $demo ? "'Reset the demo school? All its sample data is deleted and built again. Real schools are not touched.'" : "'Create a demo school with about 200 sample students?'" }}) && (this.querySelector('button').disabled = true, this.querySelector('button').innerHTML = 'Building... please wait', true)">
+            @csrf
+            <button type="submit" class="btn btn-outline-primary">
+                <i class="bi bi-{{ $demo ? 'arrow-repeat' : 'magic' }} me-1"></i>{{ $demo ? 'Reset demo school' : 'Create demo school' }}
+            </button>
+        </form>
     </div>
 
     @if(session('success'))

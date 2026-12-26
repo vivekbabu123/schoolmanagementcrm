@@ -24,6 +24,8 @@ Route::middleware(['auth', 'role:superadmin'])
         Route::post('institutes/{institute}/logout-all',
             [InstituteController::class, 'logoutAll'])->name('institutes.logout-all');
 
+        Route::post('demo-school', [App\Http\Controllers\SuperAdmin\DemoSchoolController::class, 'store'])->name('demo-school.store');
+
         Route::get('sessions', [SessionController::class, 'index'])->name('sessions.index');
         Route::delete('sessions/{device}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 

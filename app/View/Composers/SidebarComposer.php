@@ -21,6 +21,8 @@ class SidebarComposer
         $view->with([
             'sidebarPendingLeaves'   => $this->pendingLeavesCount($user),
             'sidebarPendingTasks'    => $this->pendingTasksCount($user),
+            'sidebarPendingUpi'      => $user?->role === Role::Admin ? \App\Models\FeePaymentRequest::where('status', 'pending')->count() : 0,
+            'sidebarDueEnquiries'    => $user?->role === Role::Admin ? \App\Models\Enquiry::whereIn('status', ['new', 'follow_up', 'visited'])->whereDate('next_follow_up', '<=', today())->count() : 0,
             'sidebarCurrentSession'  => $this->currentSession($user),
             'sidebarViewingSession'  => $this->viewingSession($user),
             'sidebarAllSessions'     => $this->allSessions($user),

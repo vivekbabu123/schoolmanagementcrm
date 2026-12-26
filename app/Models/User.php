@@ -80,6 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'father_name',
         'mother_name',
         'address',
+        'photo',
     ];
 
     protected $hidden = [

@@ -35,6 +35,14 @@ class DashboardController extends Controller
         $myLeaves = LeaveApplication::where('user_id', $user->id)
             ->latest()->take(5)->get();
 
-        return view('student.dashboard', compact('user','institute','stats','recentMaterials','myLeaves'));
+        // Today's homework, plus anything still to submit today or tomorrow.
+        $homework = \App\Support\Modules::allowedFor($user, 'homework')
+            ? \App\Models\Homework::forStudent($user)
+                ->where(fn ($q) => $q->whereDate('assigned_on', today())
+                    ->orWhereBetween('due_date', [today()->toDateString(), today()->addDay()->toDateString()]))
+                ->with('teacher')->orderBy('subject')->get()
+            : collect();
+
+        return view('student.dashboard', compact('user','institute','stats','recentMaterials','myLeaves','homework'));
     }
 }

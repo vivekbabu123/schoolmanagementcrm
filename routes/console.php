@@ -15,3 +15,13 @@ Artisan::command('fees:refresh-late-fines', function (RefreshLateFinesAction $ac
 })->purpose('Recalculate late fines on overdue unpaid fee bills');
 
 Schedule::command('fees:refresh-late-fines')->dailyAt('00:30')->withoutOverlapping();
+
+// A complete sample school for demos. Replaces the previous demo school
+// (and only that one - real institutes are never touched).
+Artisan::command('demo:school', function (App\Actions\CreateDemoInstituteAction $action) {
+    $this->info('Building the demo school... (about a minute)');
+    $result = $action->execute();
+    $this->info('Done: '.$result['institute']->name);
+    $this->table(['Role', 'Name', 'Login ID'], collect($result['logins'])->map(fn ($u, $role) => [$role, $u['name'], $u['login']])->values());
+    $this->line('Password for every demo login: '.App\Actions\CreateDemoInstituteAction::PASSWORD);
+})->purpose('Create (or reset) the demo school with sample data');

@@ -19,6 +19,9 @@ Route::middleware(['auth', 'role:student', 'account.ready'])
     ->group(function () {
         Route::get('/dashboard', [StudentDashboard::class, 'index'])->name('dashboard');
 
+        // Homework diary
+        Route::get('/homework', [\App\Http\Controllers\Student\HomeworkController::class, 'index'])->name('homework.index');
+
         // Video Lectures
         Route::get('/videos',                            [StudentVideoController::class, 'index'])->name('videos.index');
 
@@ -44,6 +47,7 @@ Route::middleware(['auth', 'role:student', 'account.ready'])
 
         // Fees
         Route::get('/fees',                                  [StudentFeeController::class, 'index'])->name('fees.index');
+        Route::post('/fees/upi',                             [\App\Http\Controllers\FeeUpiController::class, 'submit'])->name('fees.upi');
 
         // Exam Results
         Route::get('/exams',                                 [StudentExamController::class, 'index'])->name('exams.index');

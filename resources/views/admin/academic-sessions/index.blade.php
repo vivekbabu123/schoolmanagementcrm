@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <div class="card border-0 rounded-4 mt-3" style="background:var(--army-light,#E8F4DF);">
+        <div class="card border-0 rounded-4 mt-3" style="background:var(--army-light,#eff6ff);">
             <div class="card-body py-3">
                 <div class="d-flex align-items-start gap-2">
                     <i class="bi bi-info-circle-fill text-success mt-1"></i>

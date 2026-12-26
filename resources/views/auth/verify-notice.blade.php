@@ -8,7 +8,7 @@
         <div class="auth-left-inner">
             <a href="{{ route('home') }}" class="auth-brand">
                 <div class="auth-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <span class="auth-brand-name">EduSaaS</span>
+                <span class="auth-brand-name">{{ config('app.brand') }}</span>
             </a>
             <div class="auth-left-headline">
                 <h2>Almost there.</h2>
@@ -22,7 +22,7 @@
 
             <a href="{{ route('home') }}" class="auth-brand auth-brand-mobile d-flex d-lg-none">
                 <div class="auth-brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
-                <span class="auth-brand-name-dark">EduSaaS</span>
+                <span class="auth-brand-name-dark">{{ config('app.brand') }}</span>
             </a>
 
             @if(session('success'))

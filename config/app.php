@@ -15,6 +15,10 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // The product's brand, shown on the login page, website, sidebar and
+    // titles. Change it here (or with APP_BRAND) to rename everywhere.
+    'brand' => env('APP_BRAND', 'EduRaj'),
+
     // Shown to institutes whose plan has expired, so they can renew.
     'support_phone' => env('SUPPORT_PHONE'),
     'support_email' => env('SUPPORT_EMAIL'),

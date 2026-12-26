@@ -48,6 +48,10 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::get('/fees',                              [AdminFeeController::class, 'index'])->name('fees.index');
         Route::post('/fees',                             [AdminFeeController::class, 'store'])->name('fees.store');
         // Concessions - registered before /fees/{fee} so "concessions" isn't read as a fee id
+        Route::get('/fees/upi',                          [\App\Http\Controllers\FeeUpiController::class, 'index'])->name('fees.upi.index');
+        Route::post('/fees/upi/{upiRequest}/approve',    [\App\Http\Controllers\FeeUpiController::class, 'approve'])->name('fees.upi.approve');
+        Route::post('/fees/upi/{upiRequest}/reject',     [\App\Http\Controllers\FeeUpiController::class, 'reject'])->name('fees.upi.reject');
+        Route::get('/fees/upi/{upiRequest}/screenshot',  [\App\Http\Controllers\FeeUpiController::class, 'screenshot'])->name('fees.upi.screenshot');
         Route::get('/fees/concessions',                  [\App\Http\Controllers\Admin\FeeConcessionController::class, 'index'])->name('fees.concessions.index');
         Route::post('/fees/concessions',                 [\App\Http\Controllers\Admin\FeeConcessionController::class, 'store'])->name('fees.concessions.store');
         Route::delete('/fees/concessions/{concession}',  [\App\Http\Controllers\Admin\FeeConcessionController::class, 'destroy'])->name('fees.concessions.destroy');
@@ -78,6 +82,31 @@ Route::middleware(['auth', 'role:admin', 'account.ready'])
         Route::delete('/salaries/{salary}',              [AdminSalaryController::class, 'destroy'])->name('salaries.destroy');
 
         // Notice Board
+        // Homework diary - what each class got on a day
+        Route::get('/homework',                          [\App\Http\Controllers\Admin\HomeworkController::class, 'index'])->name('homework.index');
+        Route::post('/homework',                         [\App\Http\Controllers\Admin\HomeworkController::class, 'store'])->name('homework.store');
+        Route::put('/homework/{homework}',               [\App\Http\Controllers\Admin\HomeworkController::class, 'update'])->name('homework.update');
+        Route::delete('/homework/{homework}',            [\App\Http\Controllers\Admin\HomeworkController::class, 'destroy'])->name('homework.destroy');
+
+        // ID cards & certificates
+        Route::get('/id-cards',                          [\App\Http\Controllers\Admin\IdCardController::class, 'index'])->name('id-cards.index');
+        Route::get('/id-cards/print',                    [\App\Http\Controllers\Admin\IdCardController::class, 'print'])->name('id-cards.print');
+        Route::post('/id-cards/photo/{user}',            [\App\Http\Controllers\Admin\IdCardController::class, 'photo'])->name('id-cards.photo');
+        Route::get('/certificates/{user}',               [\App\Http\Controllers\Admin\IdCardController::class, 'certificate'])->name('certificates.show');
+
+        // Admission enquiries
+        Route::get('/enquiries',                         [\App\Http\Controllers\Admin\EnquiryController::class, 'index'])->name('enquiries.index');
+        Route::post('/enquiries',                        [\App\Http\Controllers\Admin\EnquiryController::class, 'store'])->name('enquiries.store');
+        Route::put('/enquiries/{enquiry}',               [\App\Http\Controllers\Admin\EnquiryController::class, 'update'])->name('enquiries.update');
+        Route::post('/enquiries/{enquiry}/note',         [\App\Http\Controllers\Admin\EnquiryController::class, 'note'])->name('enquiries.note');
+        Route::delete('/enquiries/{enquiry}',            [\App\Http\Controllers\Admin\EnquiryController::class, 'destroy'])->name('enquiries.destroy');
+
+        // Expense book
+        Route::get('/expenses',                          [\App\Http\Controllers\Admin\ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses',                         [\App\Http\Controllers\Admin\ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{expense}',             [\App\Http\Controllers\Admin\ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        Route::get('/expenses/{expense}/bill',           [\App\Http\Controllers\Admin\ExpenseController::class, 'bill'])->name('expenses.bill');
+
         Route::get('/notices',                           [AdminNoticeController::class, 'index'])->name('notices.index');
         Route::post('/notices',                          [AdminNoticeController::class, 'store'])->name('notices.store');
         Route::delete('/notices/{notice}',               [AdminNoticeController::class, 'destroy'])->name('notices.destroy');

@@ -31,6 +31,11 @@
                 <a href="{{ route('admin.reports.defaulters', array_filter(['edu_class_id' => $classId, 'export' => 1])) }}" class="btn btn-outline-success rounded-3">
                     <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
                 </a>
+                {{-- WhatsApp opens one chat at a time; this walks down the list --}}
+                <button type="button" class="btn btn-success rounded-3 ms-1" title="Opens WhatsApp for the next parent not yet reminded"
+                        onclick="const n = document.querySelector('.wa-remind.btn-success'); if (n) { n.click(); } else { alert('All parents on this page have been reminded.'); }">
+                    <i class="bi bi-whatsapp me-1"></i>Remind next parent
+                </button>
             </div>
         </div>
     </form>
@@ -63,7 +68,7 @@
                 <thead>
                     <tr>
                         <th>Student</th><th>Class</th><th>Guardian</th><th>Fee</th><th>Due Date</th>
-                        <th class="text-end">Overdue</th><th class="text-end">Amount</th><th class="text-end">Fine</th><th class="text-end">Paid</th><th class="text-end">Balance</th>
+                        <th class="text-end">Overdue</th><th class="text-end">Amount</th><th class="text-end">Fine</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th class="text-end">Remind</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -87,6 +92,16 @@
                             <td class="text-end {{ (float) $b->fine_amount > 0 ? 'text-danger' : 'text-muted' }}">₹{{ number_format((float) $b->fine_amount, 0) }}</td>
                             <td class="text-end">₹{{ number_format((float) $b->paid_amount, 0) }}</td>
                             <td class="text-end fw-bold text-danger">₹{{ number_format($b->balance(), 0) }}</td>
+                            <td class="text-end">
+                                @if($wa = \App\Support\WhatsApp::feeReminder($b))
+                                    <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-sm btn-success wa-remind" title="Send fee reminder on WhatsApp"
+                                       onclick="this.classList.replace('btn-success','btn-outline-success'); this.innerHTML='<i class=&quot;bi bi-check2&quot;></i> Sent'">
+                                        <i class="bi bi-whatsapp"></i>
+                                    </a>
+                                @else
+                                    <span class="text-muted small" title="No mobile number">—</span>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
